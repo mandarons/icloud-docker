@@ -2003,13 +2003,15 @@ class TestPostAuthFailuresAreNotSigninFailures(unittest.TestCase):
             patch.object(sync, "_log_sync_intervals_at_startup"),
             patch.object(sync, "_authenticate_and_get_api", return_value=api),
             patch.object(sync, "_maybe_warn_trust_expiring"),
-            patch.object(sync, "_perform_drive_sync", side_effect=error),
-            # True keeps the loop alive for a second pass, False ends the test.
-            patch.object(sync, "_handle_sync_error", side_effect=[True, False]) as handler,
+            patch.object(sync, "_perform_drive_sync", side_effect=error) as drive,
+            patch.object(sync.notify, "send_cycle_event"),
+            # The first sleep lets the loop run a second pass; the second ends the test.
+            patch.object(sync, "_interruptible_sleep", side_effect=[None, _StopLoop]),
             patch("src.config_parser.get_username", return_value="a@icloud.com"),
+            self.assertRaises(_StopLoop),
         ):
             sync.sync()
-        self.assertEqual(handler.call_count, 2)
+        self.assertEqual(drive.call_count, 2)
 
 
 class TestUnreadableConfigDoesNotKillTheDaemon(unittest.TestCase):
@@ -3080,3 +3082,212 @@ class TestSyncWebhookEvents(unittest.TestCase):
         self.assertEqual([p["event"] for p in posted], ["sync_started", "sync_succeeded"])
         self.assertEqual(posted[1]["data"]["drive"]["files_downloaded"], 4)
         self.assertFalse(posted[1]["data"]["has_errors"])
+
+
+class _StopLoop(BaseException):
+    """Raised from a patched sleep to end the forever loop in a test."""
+
+
+class TestFailedServiceRetriesSooner(unittest.TestCase):
+    """One dropped request must not cost a whole sync interval, or the other service.
+
+    A single 30-second read timeout listing the Drive root sent the whole
+    cycle to the shared error handler, which waited a full sync interval
+    (12 hours here) and skipped Photos for that cycle as well. A failed
+    service now retries on its own countdown, starting at the retry
+    interval and doubling up to its sync interval, and the other service
+    still runs."""
+
+    def _config(self, retry=600, interval=43200):
+        return {
+            "app": {"credentials": {"username": "a@icloud.com", "retry_login_interval": retry}},
+            "drive": {"destination": "drive", "sync_interval": interval},
+            "photos": {"destination": "photos", "sync_interval": interval},
+        }
+
+    def _timeout(self):
+        import requests
+
+        return requests.exceptions.ReadTimeout("Read timed out. (read timeout=30)")
+
+    def test_a_failed_service_retries_after_the_retry_interval(self):
+        from unittest.mock import MagicMock
+
+        from src import sync
+
+        state = sync.SyncState()
+        stats, failed = sync._run_service(  # noqa: SLF001
+            "drive",
+            MagicMock(side_effect=self._timeout()),
+            self._config(),
+            None,
+            state,
+            43200,
+        )
+        self.assertIsNone(stats)
+        self.assertTrue(failed)
+        self.assertEqual(state.drive_failures, 1)
+        self.assertEqual(state.drive_time_remaining, 600)
+        self.assertEqual(state.photos_failures, 0)
+
+    def test_the_delay_doubles_up_to_the_sync_interval(self):
+        from src import sync
+
+        delays = [sync._service_retry_delay(self._config(), 43200, n) for n in range(1, 10)]  # noqa: SLF001
+        self.assertEqual(delays, [600, 1200, 2400, 4800, 9600, 19200, 38400, 43200, 43200])
+
+    def test_a_tiny_retry_interval_still_waits_a_minute(self):
+        from src import sync
+
+        self.assertEqual(sync._service_retry_delay(self._config(retry=0), 43200, 1), 60)  # noqa: SLF001
+
+    def test_a_short_sync_interval_never_retries_faster_than_the_retry_interval(self):
+        from src import sync
+
+        self.assertEqual(sync._service_retry_delay(self._config(), 300, 5), 600)  # noqa: SLF001
+
+    def test_a_one_shot_service_is_capped_at_a_day(self):
+        from src import sync
+
+        self.assertEqual(sync._service_retry_delay(self._config(), -1, 20), 24 * 60 * 60)  # noqa: SLF001
+
+    def test_success_resets_the_failure_count(self):
+        from unittest.mock import MagicMock
+
+        from src import sync
+
+        state = sync.SyncState()
+        state.photos_failures = 3
+        stats = MagicMock()
+        result = sync._run_service("photos", MagicMock(return_value=stats), self._config(), None, state, 43200)  # noqa: SLF001
+        self.assertEqual(result, (stats, False))
+        self.assertEqual(state.photos_failures, 0)
+
+    def test_a_service_that_did_not_run_keeps_its_failure_count(self):
+        """None means not due or the mount marker is missing: not a success."""
+        from unittest.mock import MagicMock
+
+        from src import sync
+
+        state = sync.SyncState()
+        state.drive_failures = 2
+        sync._run_service("drive", MagicMock(return_value=None), self._config(), None, state, 43200)  # noqa: SLF001
+        self.assertEqual(state.drive_failures, 2)
+
+    def test_a_negative_retry_interval_still_propagates(self):
+        """retry_login_interval < 0 means stop on failure, as before."""
+        from unittest.mock import MagicMock
+
+        import requests
+
+        from src import sync
+
+        with self.assertRaises(requests.exceptions.ReadTimeout):
+            sync._run_service(  # noqa: SLF001
+                "drive",
+                MagicMock(side_effect=self._timeout()),
+                self._config(retry=-1),
+                None,
+                sync.SyncState(),
+                43200,
+            )
+
+    def test_other_errors_are_not_swallowed(self):
+        from unittest.mock import MagicMock
+
+        from src import sync
+
+        with self.assertRaises(KeyError):
+            sync._run_service(  # noqa: SLF001
+                "drive",
+                MagicMock(side_effect=KeyError("x")),
+                self._config(),
+                None,
+                sync.SyncState(),
+                43200,
+            )
+
+    def test_only_the_failed_service_is_due_at_the_retry(self):
+        from src import sync
+
+        state = sync.SyncState()
+        state.drive_time_remaining = 600
+        state.photos_time_remaining = 43200
+        self.assertEqual(sync._calculate_next_sync_schedule(self._config(), state), 600)  # noqa: SLF001
+        self.assertTrue(state.enable_sync_drive)
+        self.assertFalse(state.enable_sync_photos)
+
+    def test_one_shot_mode_waits_for_a_pending_retry(self):
+        from src import sync
+
+        config = self._config(interval=-1)
+        state = sync.SyncState()
+        self.assertTrue(sync._should_exit_oneshot_mode(config, state))  # noqa: SLF001
+        state.drive_failures = 1
+        self.assertFalse(sync._should_exit_oneshot_mode(config, state))  # noqa: SLF001
+
+    def _run_one_cycle(self, drive, photos):
+        from unittest.mock import MagicMock, patch
+
+        from src import sync
+
+        api = MagicMock()
+        api.requires_2sa = False
+        with (
+            patch.object(sync, "_load_configuration", return_value=self._config()),
+            patch.object(sync, "alive"),
+            patch.object(sync, "_log_sync_intervals_at_startup"),
+            patch.object(sync, "_authenticate_and_get_api", return_value=api),
+            patch.object(sync, "_maybe_refresh_trust"),
+            patch.object(sync, "_maybe_warn_trust_expiring"),
+            patch.object(sync, "_perform_drive_sync", side_effect=drive) as drive_sync,
+            patch.object(sync, "_perform_photos_sync", side_effect=photos) as photos_sync,
+            patch.object(sync, "_send_usage_statistics"),
+            patch.object(sync.notify, "send_cycle_event") as event,
+            patch.object(sync, "_handle_sync_error") as shared_handler,
+            patch.object(sync, "_interruptible_sleep", side_effect=_StopLoop) as slept,
+            patch("src.config_parser.get_username", return_value="a@icloud.com"),
+            self.assertRaises(_StopLoop),
+        ):
+            sync.sync()
+        return drive_sync, photos_sync, event, shared_handler, slept
+
+    def test_a_drive_failure_does_not_skip_photos(self):
+        def photos_ran(config, api, state, interval):
+            state.photos_time_remaining = interval  # as the real one does
+            return None
+
+        drive, photos, event, shared_handler, slept = self._run_one_cycle(self._timeout(), photos_ran)
+        drive.assert_called_once()
+        photos.assert_called_once()
+        shared_handler.assert_not_called()
+        slept.assert_called_once_with(600)
+        end = event.call_args_list[-1].kwargs
+        self.assertEqual(end["boundary"], "failure")
+        self.assertEqual(end["data"]["reason"], "sync_error")
+        self.assertEqual(end["message"], "iCloud sync cycle failed and will be retried")
+
+    def test_both_failing_is_a_sync_error_not_a_missing_mount_marker(self):
+        _, _, event, _, _ = self._run_one_cycle(self._timeout(), self._timeout())
+        self.assertEqual(event.call_args_list[-1].kwargs["data"]["reason"], "sync_error")
+
+    def test_a_failure_outside_the_services_still_uses_the_shared_handler(self):
+        from unittest.mock import MagicMock, patch
+
+        from src import sync
+
+        api = MagicMock()
+        api.requires_2sa = False
+        with (
+            patch.object(sync, "_load_configuration", return_value=self._config()),
+            patch.object(sync, "alive"),
+            patch.object(sync, "_log_sync_intervals_at_startup"),
+            patch.object(sync, "_authenticate_and_get_api", return_value=api),
+            patch.object(sync, "_maybe_refresh_trust"),
+            patch.object(sync, "_maybe_warn_trust_expiring", side_effect=self._timeout()),
+            # True keeps the loop alive for a second pass, False ends the test.
+            patch.object(sync, "_handle_sync_error", side_effect=[True, False]) as handler,
+            patch("src.config_parser.get_username", return_value="a@icloud.com"),
+        ):
+            sync.sync()
+        self.assertEqual(handler.call_count, 2)
