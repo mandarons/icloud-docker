@@ -476,6 +476,10 @@ class SyncState:
         # handlers need it because nothing in that mode can be fixed by
         # retrying with a password the container does not have.
         self.session_only = False
+        # Failures in a row for each service, so a service that keeps
+        # failing waits longer each time (see _service_retry_delay).
+        self.drive_failures = 0
+        self.photos_failures = 0
 
 
 def _load_configuration():
@@ -640,6 +644,61 @@ def _check_mount_marker(
             )
             all_present = False
     return all_present
+
+
+# Errors a service raises when iCloud or the network has a bad moment.
+# ServiceNotActivated subclasses the API-response one.
+_SERVICE_ERRORS = (
+    exceptions.ICloudPyAPIResponseException,
+    requests.exceptions.RequestException,
+)
+_MIN_SERVICE_RETRY_SEC = 60
+_MAX_SERVICE_RETRY_SEC = 24 * 60 * 60
+
+
+def _service_retry_delay(config, sync_interval: int, failures: int) -> int:
+    """How long a service waits after its ``failures``-th failure in a row.
+
+    The first retry comes after the retry interval, and each further failure
+    doubles it, up to the service's own sync interval. One dropped request
+    is retried within minutes, and a service that stays broken soon settles
+    back to its normal interval, so a long outage is not re-listed every few
+    minutes.
+    """
+    base = max(
+        config_parser.get_retry_login_interval(config=config, log_messages=False),
+        _MIN_SERVICE_RETRY_SEC,
+    )
+    cap = max(sync_interval if sync_interval > 0 else _MAX_SERVICE_RETRY_SEC, base)
+    return min(base * 2 ** (failures - 1), cap)
+
+
+def _run_service(name: str, perform, config, api, sync_state: SyncState, sync_interval: int):
+    """Run one service's sync so that its failure does not stop the other.
+
+    A failed service is scheduled for a retry (``_service_retry_delay``) and
+    the other service still runs this cycle. With a negative
+    retry_login_interval the error propagates as before, which exits.
+
+    Returns:
+        (stats, failed): the stats, or None when the service did not run or
+        failed, and whether it failed
+    """
+    try:
+        stats = perform(config, api, sync_state, sync_interval)
+    except _SERVICE_ERRORS as e:
+        if config_parser.get_retry_login_interval(config=config, log_messages=False) < 0:
+            raise
+        failures = getattr(sync_state, f"{name}_failures") + 1
+        setattr(sync_state, f"{name}_failures", failures)
+        delay = _service_retry_delay(config, sync_interval, failures)
+        setattr(sync_state, f"{name}_time_remaining", delay)
+        LOGGER.error(f"{name.capitalize()} sync failed and will be retried: {e!s}")
+        _log_retry_time(delay, what=f"{name} sync")
+        return None, True
+    if stats is not None:
+        setattr(sync_state, f"{name}_failures", 0)
+    return stats, False
 
 
 def _list_local_files(destination_path: str) -> set[str] | None:
@@ -1632,18 +1691,22 @@ def _log_sync_intervals_at_startup(config):
         config_parser.get_photos_sync_interval(config=config, log_messages=True)
 
 
-def _should_exit_oneshot_mode(config):
+def _should_exit_oneshot_mode(config, sync_state: SyncState | None = None):
     """
     Check if should exit in oneshot mode.
 
-    Oneshot mode exits when ALL configured sync intervals are negative.
+    Oneshot mode exits when ALL configured sync intervals are negative and
+    no service is waiting to retry a failure.
 
     Args:
         config: Configuration dictionary
+        sync_state: Current sync state, for pending retries
 
     Returns:
         bool: True if should exit
     """
+    if sync_state is not None and (sync_state.drive_failures or sync_state.photos_failures):
+        return False
 
     should_exit_drive = ("drive" not in config) or (
         config_parser.get_drive_sync_interval(config=config, log_messages=False) < 0
@@ -1778,19 +1841,25 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                     # Create summary for this sync cycle
                     summary = SyncSummary()
 
-                    # Perform syncs and collect statistics
-                    drive_stats = _perform_drive_sync(
+                    # Perform syncs and collect statistics. Each service
+                    # runs on its own: a Drive failure must not skip Photos.
+                    drive_stats, drive_failed = _run_service(
+                        "drive",
+                        _perform_drive_sync,
                         config,
                         api,
                         sync_state,
                         drive_sync_interval,
                     )
-                    photos_stats = _perform_photos_sync(
+                    photos_stats, photos_failed = _run_service(
+                        "photos",
+                        _perform_photos_sync,
                         config,
                         api,
                         sync_state,
                         photos_sync_interval,
                     )
+                    failed = drive_failed or photos_failed
 
                     # Populate summary with statistics
                     summary.drive_stats = drive_stats
@@ -1814,14 +1883,25 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                     # receiver should never have to infer why from the
                     # statistics. (Only Photos counts failed downloads, so
                     # has_errors never means a Drive failure today.)
-                    reason = nothing_reason or ("download_errors" if has_errors else None)
+                    # A failed service comes first: with both failing there
+                    # are no stats, which would otherwise read as a missing
+                    # mount marker.
+                    reason = (
+                        ("sync_error" if failed else None)
+                        or nothing_reason
+                        or ("download_errors" if has_errors else None)
+                    )
                     cycle_data = notify.summary_event_data(summary)
                     if reason:
                         cycle_data["reason"] = reason
                     notify.send_cycle_event(
                         config=config,
                         boundary="failure" if reason else "success",
-                        message=_cycle_end_message(has_errors, nothing_reason),
+                        message=(
+                            "iCloud sync cycle failed and will be retried"
+                            if failed
+                            else _cycle_end_message(has_errors, nothing_reason)
+                        ),
                         data=cycle_data,
                     )
 
@@ -1956,7 +2036,7 @@ def sync(dry_run: bool = False, check_files: int | None = None):
         sleep_for = _calculate_next_sync_schedule(config, sync_state)
         _log_next_sync_time(sleep_for)
 
-        if _should_exit_oneshot_mode(config):
+        if _should_exit_oneshot_mode(config, sync_state):
             LOGGER.info(
                 "All configured sync intervals are negative, exiting oneshot mode...",
             )
