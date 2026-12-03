@@ -1,0 +1,1 @@
+[38;5;226m2026-12-03 02:50:29,349 :: WARNING :: root :: config_logging.py :: 71 :: Invalid value '-1' at app > max_threads. Valid values: 'auto' or integer >= 1[0m
