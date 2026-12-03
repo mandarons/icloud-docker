@@ -27,6 +27,9 @@ The container system (`Dockerfile`, `docker-entrypoint.sh`, `init.sh`) manages t
 ## User Management
 
 - Creates `abc` user with configurable `PUID`/`PGID` (default 911:911)
+- Applies `UMASK` (default `022`) before creating directories or dropping privileges; invalid values
+  fall back to `022` with a warning. It is a per-process setting that survives `exec`, so the app and
+  every file it writes inherit it.
 - Uses `su-exec` for setuid execution (no S6 overlay)
 - Uses `shadow` package for user management
 
@@ -39,9 +42,15 @@ The container system (`Dockerfile`, `docker-entrypoint.sh`, `init.sh`) manages t
 
 ## Entrypoint Sequence
 
-1. `docker-entrypoint.sh` — sets UID/GID, creates user, migrates keyring
+1. `docker-entrypoint.sh` — applies `UMASK`, sets UID/GID, creates user, migrates keyring
 2. `su-exec abc /app/init.sh` — drops privileges
 3. `python src/main.py` — starts application
+
+> **`docker exec` bypasses the entrypoint.** A shell started with `docker exec` is spawned by the
+> container runtime, not by `docker-entrypoint.sh`, so it begins with Docker's `022` default
+> regardless of `UMASK`. Commands run that way — including the manual 2FA sign-in in the README —
+> create their files `0644`/`0755`. Prefix such a command with `umask 002 &&` inside the shell to
+> apply the mask to that session.
 
 ## Invariants
 
