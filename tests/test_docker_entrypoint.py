@@ -202,6 +202,14 @@ class TestUmask(unittest.TestCase):
         self.assertEqual(int(result.stdout.strip(), 8), 0o022)
         self.assertEqual(self._modes(), (0o644, 0o755))
 
+    def test_empty_value_uses_default(self):
+        """`UMASK=` (empty) behaves like unset, as a compose file can produce."""
+        result = self._run("")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("Invalid UMASK", result.stdout)
+        self.assertEqual(int(result.stdout.strip(), 8), 0o022)
+        self.assertEqual(self._modes(), (0o644, 0o755))
+
     def test_four_digit_value_is_accepted(self):
         """`0022` is a common compose spelling and must not warn."""
         result = self._run("0022")
