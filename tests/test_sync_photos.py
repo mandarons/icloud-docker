@@ -176,6 +176,35 @@ class TestSyncPhotos(unittest.TestCase):
     @patch(target="src.config_parser.get_username", return_value=data.AUTHENTICATED_USER)
     @patch("icloudpy.ICloudPyService")
     @patch("src.read_config")
+    def test_sync_photos_folder_format_in_albums_false_keeps_all_folder_format(
+        self,
+        mock_read_config,
+        mock_service,
+        mock_get_username,
+        mock_get_password,
+    ):
+        """The all folder is not an album and keeps folder_format when the switch is off."""
+        mock_service = self.service
+        config = self.config.copy()
+        config["photos"]["destination"] = self.destination_path
+        config["photos"]["all_albums"] = False
+        config["photos"]["filters"]["albums"] = []
+        config["photos"]["folder_format"] = "%Y/%m"
+        config["photos"]["folder_format_in_albums"] = False
+        mock_read_config.return_value = config
+
+        result = sync_photos.sync_photos(config=config, photos=mock_service.photos)
+
+        self.assertIsInstance(result, tuple)
+        # _sync_all_photos_in_library targets <destination>/all and must not
+        # be routed through the album resolver.
+        all_path = os.path.join(self.destination_path, "all")
+        self.assertTrue(os.path.isdir(os.path.join(all_path, "2020", "08")))
+
+    @patch(target="keyring.get_password", return_value=data.VALID_PASSWORD)
+    @patch(target="src.config_parser.get_username", return_value=data.AUTHENTICATED_USER)
+    @patch("icloudpy.ICloudPyService")
+    @patch("src.read_config")
     def test_sync_photos_folder_format_in_albums_without_folder_format(
         self,
         mock_read_config,
