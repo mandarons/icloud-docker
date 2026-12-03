@@ -1,0 +1,1 @@
+[38;5;226m2026-12-03 03:08:08,298 :: WARNING :: root :: drive_package_processing.py :: 200 :: Zip Slip blocked: refused to extract '../../escape.txt' -> '/tmp/escape.txt' (outside safety boundary '/tmp/tmpjb47t0kc/extract')[0m
