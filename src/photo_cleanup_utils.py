@@ -14,6 +14,19 @@ from src import DEFAULT_OBSOLETE_DELETE_LIMIT_PERCENT, get_logger
 LOGGER = get_logger()
 
 
+def _real(path: str) -> str:
+    """A path with symlinks resolved and the platform's case rule applied."""
+    return os.path.normcase(os.path.realpath(path))
+
+
+def _real_in(path: Path, real_parents: dict[Path, str]) -> str:
+    """The real path of a file, resolving each folder once rather than once per file."""
+    parent = path.parent
+    if parent not in real_parents:
+        real_parents[parent] = _real(str(parent))
+    return os.path.join(real_parents[parent], os.path.normcase(path.name))
+
+
 def remove_obsolete_files(
     destination_path: str | None,
     tracked_files: set[str] | None,
@@ -32,9 +45,11 @@ def remove_obsolete_files(
             protect the mount-marker sentinel file from cleanup.
         recycle_bin: ``RecycleBin`` to move removed files to instead of
             deleting them. The delete limit applies the same either way.
-        exclude_dirs: Folders (absolute paths) left out of the walk: their
-            files are neither removed nor counted. For a destination that
-            holds another library's folder.
+        exclude_dirs: Directories cleanup leaves alone: nothing under them is
+            removed or even stat'ed, and their files do not count towards the
+            delete limit. Used for ``Shared Albums``, which cleanup must not
+            touch however the libraries are laid out, and for a destination
+            that holds another library's folder.
 
     Returns:
         Set of paths that were removed
@@ -51,15 +66,19 @@ def remove_obsolete_files(
     # of a path in ``tracked_files`` -- so any bug that leaves paths
     # untracked reads as "the server no longer has these" and is acted on
     # at full speed. Counting first makes that recoverable.
+    # Compared by real path: a symlinked photos folder, or a destination spelled
+    # another way than the excluded folder, must not let cleanup into it.
+    skipped = tuple(os.path.join(_real(d), "") for d in exclude_dirs or ())
+    real_parents: dict[Path, str] = {}
     candidates = []
     present = 0
-    skipped = tuple(str(Path(d).absolute()) + os.sep for d in exclude_dirs or ())
     for path in Path(destination_path).rglob("*"):
+        # Before ``is_file``: an excluded file costs no stat (its folder resolves once).
+        if skipped and _real_in(path, real_parents).startswith(skipped):
+            continue
         if not path.is_file():
             continue
         local_file = str(path.absolute())
-        if skipped and local_file.startswith(skipped):
-            continue
         if recycle_bin and recycle_bin.contains(local_file):
             continue  # what is in the bin is not part of the library
         present += 1
