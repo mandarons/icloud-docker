@@ -143,6 +143,7 @@
         </div>
         {% if s.facts %}<div class="svc-facts">{{ s.facts }}</div>{% endif %}
         {% if s.immich_hearts_line %}<div class="svc-facts">{{ s.immich_hearts_line }}</div>{% endif %}
+        {% if s.shared_albums_line %}<div class="svc-facts">{{ s.shared_albums_line }}</div>{% endif %}
         {% if s.all_indexing %}<div class="svc-facts">Apple is still indexing {{ 'both libraries' if s.libraries | length == 2 else 'this library' }} · downloading, cleanup paused</div>{% endif %}
         {% if s.libraries %}
         <div class="libs">
