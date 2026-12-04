@@ -6,6 +6,8 @@ import os
 import shutil
 import unittest
 
+import pytest
+
 import tests
 from src import (
     DEFAULT_DRIVE_DESTINATION,
@@ -19,6 +21,7 @@ from src import (
     get_logger,
     read_config,
 )
+from src.shared_albums import SharedAlbumsConfig
 
 LOGGER = get_logger()
 
@@ -985,3 +988,37 @@ class TestWebhookHeaderEdgeCases(unittest.TestCase):
     def test_a_valueless_header_is_dropped(self):
         cfg = {"app": {"webhooks": {"headers": {"Authorization": None, "X-Token": "abc"}}}}
         self.assertEqual(config_parser.get_webhook_headers(config=cfg), {"X-Token": "abc"})
+
+
+def _shared_albums_config(value):
+    return {"photos": {"shared_albums": value}}
+
+
+class TestGetPhotosSharedAlbums:
+    """The ``photos.shared_albums`` setting."""
+
+    def test_true_gives_empty_exclude(self):
+        assert config_parser.get_photos_shared_albums(_shared_albums_config(True)) == SharedAlbumsConfig(exclude=frozenset())
+
+    def test_false_gives_none(self):
+        assert config_parser.get_photos_shared_albums(_shared_albums_config(False)) is None
+
+    def test_missing_key_gives_none(self):
+        assert config_parser.get_photos_shared_albums({"photos": {}}) is None
+        assert config_parser.get_photos_shared_albums({}) is None
+
+    def test_exclude_list(self):
+        result = config_parser.get_photos_shared_albums(_shared_albums_config({"exclude": ["Beach Week", "Alex's Party"]}))
+        assert result.exclude == frozenset({"Beach Week", "Alex's Party"})
+
+    def test_exclude_names_are_nfc_normalized(self):
+        result = config_parser.get_photos_shared_albums(_shared_albums_config({"exclude": ["Café"]}))
+        assert result.exclude == frozenset({"Café"})
+
+    def test_mapping_without_exclude_is_on(self):
+        assert config_parser.get_photos_shared_albums(_shared_albums_config({})) == SharedAlbumsConfig()
+
+    @pytest.mark.parametrize("bad", ["yes", 3, ["Beach Week"], {"exclude": "Beach Week"}, {"exclude": [1]}])
+    def test_bad_type_warns_and_gives_none(self, bad, caplog):
+        assert config_parser.get_photos_shared_albums(_shared_albums_config(bad)) is None
+        assert "Invalid value" in caplog.text

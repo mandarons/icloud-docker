@@ -75,6 +75,7 @@ photos:
   sync_interval: -1
   all_albums: false # Set back to default for existing tests
   use_hardlinks: false # Set to default for existing tests
+  shared_albums: false # Off for existing tests
   # folder_format: "%Y/%m" # optional, if set put photos in subfolders according to format. Format cheatsheet - https://strftime.org
   filters:
     libraries: # Optional, specify list of libraries to download photos from

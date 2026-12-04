@@ -8,6 +8,7 @@ and filesystem operations in filesystem_utils.py per SRP.
 __author__ = "Mandar Patil (mandarons@pm.me)"
 
 import multiprocessing
+import unicodedata
 from typing import Any
 
 from icloudpy.services.photos import PhotoAsset
@@ -39,6 +40,7 @@ from src.config_utils import (
     traverse_config_path,
 )
 from src.filesystem_utils import ensure_directory_exists, join_and_ensure_path
+from src.shared_albums import SharedAlbumsConfig
 
 # Configure icloudpy logging immediately after import
 configure_icloudpy_logging()
@@ -1117,6 +1119,36 @@ def get_photos_library_destinations(config: dict) -> dict[str, str]:
     if not mapping or not isinstance(mapping, dict):
         return {}
     return {str(k): str(v) for k, v in mapping.items()}
+
+
+def get_photos_shared_albums(config: dict) -> SharedAlbumsConfig | None:
+    """Get the ``photos.shared_albums`` setting.
+
+    .. code-block:: yaml
+
+        photos:
+          shared_albums: true               # every album
+          shared_albums: {exclude: ["Work offsite"]}
+
+    Returns:
+        ``SharedAlbumsConfig`` when the feature is on, ``None`` when it is
+        ``false``, missing, or not a valid value (which also logs a warning).
+    """
+    config_path = ["photos", "shared_albums"]
+    value = get_config_value_or_none(config=config, config_path=config_path)
+    if value is None or value is False:
+        return None
+    if value is True:
+        return SharedAlbumsConfig()
+    exclude = value.get("exclude", []) if isinstance(value, dict) else None
+    if isinstance(exclude, list) and all(isinstance(name, str) for name in exclude):
+        return SharedAlbumsConfig(exclude=frozenset(unicodedata.normalize("NFC", name) for name in exclude))
+    log_invalid_config_value(
+        config_path=config_path,
+        invalid_value=value,
+        valid_values="true, false, or {exclude: [album names]}",
+    )
+    return None
 
 
 def get_photos_libraries_filter(config: dict, base_config_path: list[str]) -> list[str] | None:
