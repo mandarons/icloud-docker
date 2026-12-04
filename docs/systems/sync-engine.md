@@ -30,6 +30,7 @@ The sync engine does NOT perform actual file downloads — it delegates to `sync
 | `_maybe_refresh_trust()` | Proactive trust-token refresh below `trust_refresh_days` |
 | `_perform_drive_sync()` | Wrap drive sync with stats collection |
 | `_perform_photos_sync()` | Wrap photos sync with stats collection |
+| `_perform_shared_albums()` | After the photo pass, run the Shared Albums step (`photos.shared_albums`); its errors are logged by type and never fail the photo pass |
 | `_perform_dry_run()` | Validate config without writing files |
 
 ## Invariants

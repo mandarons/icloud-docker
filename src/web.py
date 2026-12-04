@@ -299,6 +299,16 @@ def _get_configured_libraries(config: dict) -> list[str]:
     return list(dict.fromkeys(named + list(_get_library_destinations(config=config))))
 
 
+def _shared_albums_status(config: dict, service: str, state: dict) -> dict | None:
+    """The Photos card's Shared Albums record: shown only while the feature is on, "first run" until it reports.
+
+    Reads the raw setting so a bad value is not warned about on every page load.
+    """
+    if service != "photos" or not get_config_value_or_none(config=config, config_path=["photos", "shared_albums"]):
+        return None
+    return state.get("shared_albums") or {"first_run": True}
+
+
 def _build_service(config: dict, service: str, marker_filename: str) -> dict[str, Any]:
     """Compose a single service entry (Photos or Drive) for /api/status."""
     if service == "photos":
@@ -371,6 +381,10 @@ def _build_service(config: dict, service: str, marker_filename: str) -> dict[str
             else []
         ),
         "stats": stats,
+        # Written by the Shared Albums step into the same record, so no extra read.
+        # Until the step first finishes, a switched-on feature says its first
+        # run is the slow one.
+        "shared_albums": _shared_albums_status(config, service, state),
         "syncing_since_relative": (
             web_signals.format_relative_time(state["running_since"]) if state.get("running_since") else None
         ),
