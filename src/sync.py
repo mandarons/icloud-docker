@@ -26,6 +26,7 @@ from src import (
     sync_drive,
     sync_photos,
 )
+from src.shared_albums import SHARED_ALBUMS_FOLDER
 from src.sync_stats import SyncSummary
 from src.usage import alive
 
@@ -854,15 +855,49 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
         try:
             for item in os.listdir(destination_path):
                 item_path = os.path.join(destination_path, item)
-                if os.path.isdir(item_path):
+                if os.path.isdir(item_path) and item != SHARED_ALBUMS_FOLDER:
                     stats.albums_synced.append(item)
         except Exception:
             pass
+
+        # After the photo statistics, so album files never count as library downloads,
+        # and marked as running so the Photos card shows it is still busy.
+        _publish_running("photos", True)
+        try:
+            _perform_shared_albums(config, api, destination_path)
+        finally:
+            _publish_running("photos", False)
 
         # Reset countdown timer to the configured interval
         sync_state.photos_time_remaining = photos_sync_interval
         return stats
     return None
+
+
+def _perform_shared_albums(config, api, photos_destination: str) -> None:
+    """Back up Shared Albums after the photo pass, when ``photos.shared_albums`` is on.
+
+    Runs in its own try: whatever goes wrong here is logged and never fails the
+    photo pass that has just succeeded. The log carries the error's type only;
+    the detail can hold a URL.
+    """
+    try:
+        from src.shared_albums.step import sync_shared_albums
+
+        sync_shared_albums(config, api, photos_destination)
+    except Exception as e:  # noqa: BLE001 - the photo pass must not fail because of this step
+        LOGGER.warning(f"Shared Albums could not run this cycle ({type(e).__name__}); it will try again next cycle.")
+        _publish_shared_albums_problem("failed")
+
+
+def _publish_shared_albums_problem(problem: str) -> None:
+    """Tell the Photos card the Shared Albums step failed. Best-effort."""
+    try:
+        from src import web_signals
+
+        web_signals.record_shared_albums_problem(problem)
+    except Exception as e:  # pragma: no cover - signalling is advisory
+        LOGGER.warning(f"Could not publish the Shared Albums state: {e!s}")
 
 
 def _perform_dry_run(config, api, check_files: int | None = None) -> None:

@@ -258,6 +258,7 @@ photos:
   all_albums: false # Optional, default false. If true preserve album structure. If same photo is in multiple albums creates duplicates on filesystem
   use_hardlinks: false # Optional, default false. If true and all_albums is true, create hard links for duplicate photos instead of separate copies. Saves storage space.
   folder_format: "%Y/%m" # optional, if set put photos in subfolders according to format. Format cheatsheet - https://strftime.org
+  # shared_albums: true # Optional, default false. Back up every Shared Album you see into "<photos destination>/Shared Albums/<Album>/" with a "<Album>.json" manifest beside it. Or {exclude: ["Album name"]} to skip some. Albums are saved as Apple stores them (photos about 2048 px, videos 720p); photos you added yourself are in your library at full size.
   # enumeration_chunk_size: 1000 # Optional, default 1000. Photos buffered per streaming chunk. Lower = lower peak memory on huge libraries, slightly more per-chunk overhead.
   # Optional: refuse to sync if a marker file is missing in the destination.
   # require_mount_marker: false
@@ -473,6 +474,24 @@ photos:
 **Storage Impact Example:**
 - **Without hard links**: Same photo in 3 albums = 3 separate files (3× storage usage)
 - **With hard links**: Same photo in 3 albums = 1 file + 2 hard links (1× storage usage)
+
+### Shared Albums
+
+With `photos.shared_albums: true`, every Shared Album your account sees is backed up once, into `<photos destination>/Shared Albums/<Album>/`, with a manifest `<Album>.json` beside the folder. The manifest lists every photo in album order, where its file is, who added it, and the album's `created`, `added` and `removed` dates. An album or photo that disappears from iCloud stays on disk and is marked `removed` in the manifest; nothing in the Shared Albums folder is ever cleaned up as obsolete.
+
+Photos are saved as Apple stores them for sharing: about 2048 px for photos and 720p for videos. For anything you added yourself, the full-size original is in your own library, and the manifest says so.
+
+```yaml
+photos:
+  shared_albums: true                       # every album
+  # shared_albums: {exclude: ["Beach Week"]} # every album except these
+```
+
+Shared Albums needs an iCloudPy that provides `shared_albums`; with an older one the step logs that once and does nothing. The first run lists every album once, which can take a while; later cycles read each album's change tag and list only the albums that changed. An album or photo that disappears from iCloud stays on disk and is marked `removed` in its manifest; the only file the feature ever removes is an album copy replaced by the library original, as below.
+
+When you save an album photo to a library, the album copy is replaced by the library original on a later cycle (through the recycle bin if you use one), and the manifest points at the library file. An edited library photo never replaces the album copy, because the album shows the edit and the library backup keeps the original. Photos that are probably the same but share no name or exact time are compared by how they look (Pillow, included in the image); without Pillow, those photos are kept as separate copies.
+
+While this is on, the photo pass also writes `photo-index.json` beside the other state files in `/config`, a list of your library photos used to recognise album photos you already have. It reads no files and adds no network calls.
 
 ### Streaming Album Enumeration (Memory Optimization)
 
