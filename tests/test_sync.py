@@ -3146,10 +3146,13 @@ class TestFailedServiceRetriesSooner(unittest.TestCase):
 
         self.assertEqual(sync._service_retry_delay(self._config(), 300, 5), 600)  # noqa: SLF001
 
-    def test_a_one_shot_service_is_capped_at_a_day(self):
+    def test_a_one_shot_service_retries_at_the_retry_interval(self):
+        """No schedule to settle back to, so no back-off: a one-shot run whose
+        network recovers should finish within one retry interval."""
         from src import sync
 
-        self.assertEqual(sync._service_retry_delay(self._config(), -1, 20), 24 * 60 * 60)  # noqa: SLF001
+        for failures in (1, 2, 20):
+            self.assertEqual(sync._service_retry_delay(self._config(), -1, failures), 600)  # noqa: SLF001
 
     def test_success_resets_the_failure_count(self):
         from unittest.mock import MagicMock

@@ -653,7 +653,6 @@ _SERVICE_ERRORS = (
     requests.exceptions.RequestException,
 )
 _MIN_SERVICE_RETRY_SEC = 60
-_MAX_SERVICE_RETRY_SEC = 24 * 60 * 60
 
 
 def _service_retry_delay(config, sync_interval: int, failures: int) -> int:
@@ -663,13 +662,16 @@ def _service_retry_delay(config, sync_interval: int, failures: int) -> int:
     doubles it, up to the service's own sync interval. One dropped request
     is retried within minutes, and a service that stays broken soon settles
     back to its normal interval, so a long outage is not re-listed every few
-    minutes.
+    minutes. A one-shot service has no interval to settle back to and is
+    waiting to finish, so it keeps retrying at the retry interval, as before.
     """
     base = max(
         config_parser.get_retry_login_interval(config=config, log_messages=False),
         _MIN_SERVICE_RETRY_SEC,
     )
-    cap = max(sync_interval if sync_interval > 0 else _MAX_SERVICE_RETRY_SEC, base)
+    if sync_interval <= 0:
+        return base
+    cap = max(sync_interval, base)
     return min(base * 2 ** (failures - 1), cap)
 
 
