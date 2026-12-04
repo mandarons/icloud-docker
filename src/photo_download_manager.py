@@ -25,6 +25,7 @@ from src.photo_path_utils import (
     rename_legacy_file_if_exists,
     version_record_id,
 )
+from src.shared_albums import photo_index
 
 LOGGER = get_logger()
 
@@ -103,6 +104,10 @@ class DownloadTaskInfo:
         self.failure: dict = {}
         # Paths the run owns, granted only after a verified write (or hardlink).
         self.files: set[str] | None = None
+        # The photo index recorder of the pass that queued this task, and the
+        # library it was queued for. The file is indexed only once it is written.
+        self.recorder = photo_index.current()
+        self.library = self.recorder.library if self.recorder else None
 
 
 def get_max_threads_for_download(config) -> int:
@@ -310,9 +315,7 @@ def collect_download_task(
     from src.photo_file_utils import check_photo_exists
 
     if check_photo_exists(photo, file_size, photo_path):
-        if files is not None:
-            with files_lock:
-                files.add(photo_path)
+        _own(photo, file_size, photo_path, files, photo_index.current())
         return None
 
     # Filename-collision fallback (``simple`` mode only): a plain
@@ -365,9 +368,7 @@ def collect_download_task(
             f"using suffix path {photo_path} to preserve both photos.",
         )
         if check_photo_exists(photo, file_size, photo_path):
-            if files is not None:
-                with files_lock:
-                    files.add(photo_path)
+            _own(photo, file_size, photo_path, files, photo_index.current())
             return None
 
     if claimed_paths is not None:
@@ -390,11 +391,25 @@ def collect_download_task(
     return task
 
 
+def _own(photo, file_size: str, path: str, files: set[str] | None, recorder=None, library: str | None = None) -> None:
+    """The run owns a verified file: keep it from obsolete cleanup, and index it when Shared Albums is on."""
+    if recorder is not None:
+        recorder.record(photo, file_size, path, library)
+    if files is not None:
+        with files_lock:
+            files.add(path)
+
+
 def _claim_owned(task_info: DownloadTaskInfo) -> None:
     """Record the task's path as owned once its write (or hardlink) succeeded."""
-    if task_info.files is not None:
-        with files_lock:
-            task_info.files.add(task_info.photo_path)
+    _own(
+        task_info.photo,
+        task_info.file_size,
+        task_info.photo_path,
+        task_info.files,
+        task_info.recorder,
+        task_info.library,
+    )
 
 
 def execute_download_task(task_info: DownloadTaskInfo) -> bool:
@@ -431,8 +446,11 @@ def execute_download_task(task_info: DownloadTaskInfo) -> bool:
         )
         if result:
             _claim_owned(task_info)
-        elif task_info.failure:
-            get_download_report().record(task_info.failure)
+        else:
+            if task_info.recorder is not None:
+                task_info.recorder.note_failure()
+            if task_info.failure:
+                get_download_report().record(task_info.failure)
 
         if result and task_info.hardlink_registry is not None:
             # Register for future hard links if enabled
@@ -447,6 +465,8 @@ def execute_download_task(task_info: DownloadTaskInfo) -> bool:
 
     except Exception as e:
         LOGGER.error(f"[Thread] Failed to process {task_info.photo_path}: {e!s}")
+        if task_info.recorder is not None:
+            task_info.recorder.note_failure()
         return False
 
 
