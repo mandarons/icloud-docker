@@ -556,3 +556,511 @@ class TestLivePhotosKeepTheirVideo:
         env.cycle(service)
         assert os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_8812.MOV"))
         assert env.manifest("Beach Week")["items"][0]["live_video"] == "Shared Albums/Beach Week/IMG_8812.MOV"
+
+
+class TestPermanentFailures:
+    def _album_with_a_file_that_never_arrives(self):
+        album = _beach()
+        album.assets_list[1].body = _fails()
+        return album
+
+    def test_a_file_that_keeps_failing_is_marked_unavailable_and_stops_holding_tags_back(self, env):
+        beach = self._album_with_a_file_that_never_arrives()
+        service = FakeSharedStreams([beach])
+
+        for cycle in (1, 2):
+            result = env.cycle(service)
+            assert result.failed == 1, cycle
+            assert env.state().albums["A1"].ctag is None
+            assert env.state().rootctag is None
+        assert env.state().failures[beach.assets_list[1].id]["count"] == 2
+
+        result = env.cycle(service)  # the third failure in a row
+
+        assert result.failed == 0, "it no longer counts as something to retry"
+        item = env.manifest("Beach Week")["items"][1]
+        assert item["file"] is None
+        assert item["unavailable"] == "download_error"
+        assert item["id"] == "S2", "still listed"
+        state = env.state()
+        assert state.albums["A1"].ctag == "t1"
+        assert state.rootctag == "r1"
+
+        listed = beach.listed
+        env.cycle(service)
+        assert beach.listed == listed, "an unchanged album with an unavailable file is left alone"
+
+    def test_a_later_success_clears_it(self, env):
+        beach = self._album_with_a_file_that_never_arrives()
+        service = FakeSharedStreams([beach])
+        for _ in range(3):
+            env.cycle(service)
+        beach.assets_list[1].body = None
+        beach.ctag = "t2"
+
+        result = env.cycle(service)
+
+        assert result.new == 1
+        item = env.manifest("Beach Week")["items"][1]
+        assert item["file"] == "Shared Albums/Beach Week/IMG_8813.JPG"
+        assert "unavailable" not in item
+        assert env.state().failures == {}
+
+    def test_a_photo_apple_has_no_original_for_is_unavailable_with_that_reason(self, env):
+        album = _beach()
+        del album.assets_list[1].versions["original"]
+        service = FakeSharedStreams([album])
+        for _ in range(3):
+            env.cycle(service)
+        assert env.manifest("Beach Week")["items"][1]["unavailable"] == "not offered by Apple"
+
+    def test_a_pointer_at_a_file_that_failed_for_good_is_unavailable_too(self, env):
+        beach, hike = _beach(), _hike()
+        beach.assets_list[0].body = _fails()
+        service = FakeSharedStreams([beach, hike])
+        for _ in range(3):
+            env.cycle(service)
+        pointer = env.manifest("Hike")["items"][0]
+        assert pointer["file"] is None
+        assert pointer["unavailable"] == "download_error"
+        assert env.state().albums["A2"].ctag == "t5"
+
+    def test_an_unavailable_live_video_leaves_the_still(self, env):
+        live = {"size": 40, "type": "com.apple.quicktime-movie"}
+        album = FakeSharedAlbum("A1", "Beach Week", assets=[FakeAsset("S1", live_video=live, body=_fails(only="live_video"))])
+        service = FakeSharedStreams([album])
+        for _ in range(3):
+            env.cycle(service)
+        item = env.manifest("Beach Week")["items"][0]
+        assert item["file"] == "Shared Albums/Beach Week/IMG_8812.JPG"
+        assert "live_video" not in item
+        assert item["unavailable"] == "download_error"
+
+    def test_a_pointer_at_a_file_that_is_still_being_retried_withholds_the_tag(self, env):
+        beach, hike = _beach(), _hike()
+        beach.assets_list[0].body = _fails()
+        service = FakeSharedStreams([beach, hike])
+        env.cycle(service)
+        assert env.state().albums["A2"].ctag is None
+
+
+class TestLostFiles:
+    def test_a_photo_deleted_from_the_library_gets_its_album_copy_with_the_tag_unchanged(self, env):
+        library_file = env.library_copy()
+        beach = _beach()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        assert env.manifest("Beach Week")["items"][1]["in_library"] is True
+        os.remove(library_file)
+        listed = beach.listed
+
+        result = env.cycle(service)  # the tag has not moved
+
+        assert beach.listed == listed + 1
+        assert result.new == 1
+        item = env.manifest("Beach Week")["items"][1]
+        assert item["file"] == "Shared Albums/Beach Week/IMG_8813.JPG"
+        assert "in_library" not in item
+        assert os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_8813.JPG"))
+        assert env.state().albums["A1"].ctag == "t1"
+
+    def test_an_empty_library_file_counts_as_lost(self, env):
+        library_file = env.library_copy()
+        beach = _beach()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        open(library_file, "wb").close()
+        assert env.cycle(service).new == 1
+
+    def test_an_album_copy_someone_deleted_is_fetched_again(self, env):
+        beach = _beach()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        os.remove(env.path("Shared Albums", "Beach Week", "IMG_8812.JPG"))
+        assert env.cycle(service).new == 1
+        assert os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_8812.JPG"))
+
+    def test_a_deleted_manifest_is_written_again_without_waiting_for_a_change(self, env):
+        beach = _beach()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        os.remove(os.path.join(env.root, "Beach Week.json"))
+        listed = beach.listed
+        env.cycle(service)
+        assert beach.listed == listed + 1
+        assert [i["id"] for i in env.manifest("Beach Week")["items"]] == ["S1", "S2"]
+        assert env.state().albums["A1"].ctag == "t1"
+
+    def test_an_unreadable_manifest_is_set_aside_and_written_again(self, env):
+        beach = _beach()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        manifest_path = os.path.join(env.root, "Beach Week.json")
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            f.write("{not json")
+        env.cycle(service)
+        assert os.path.exists(manifest_path + ".corrupt")
+        assert [i["id"] for i in env.manifest("Beach Week")["items"]] == ["S1", "S2"]
+        assert beach.listed == 2
+
+    def test_nothing_lost_means_nothing_listed(self, env):
+        env.library_copy()
+        beach = _beach()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        listed = beach.listed
+        env.cycle(service)
+        assert beach.listed == listed
+
+    def test_a_vanished_photos_deleted_file_does_not_force_a_listing(self, env):
+        beach = _beach()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        gone = beach.assets_list.pop(0)
+        beach.ctag = "t2"
+        env.cycle(service)
+        assert env.manifest("Beach Week")["items"][-1]["removed"]
+        os.remove(env.path("Shared Albums", "Beach Week", "IMG_8812.JPG"))
+        listed = beach.listed
+        env.cycle(service)
+        assert beach.listed == listed
+        assert gone.id == "S1"
+
+
+class TestWhatWeWrote:
+    def test_downloads_are_recorded_as_ours(self, env):
+        env.cycle(FakeSharedStreams([_beach()]))
+        assert env.state().written == {
+            "Shared Albums/Beach Week/IMG_8812.JPG",
+            "Shared Albums/Beach Week/IMG_8813.JPG",
+        }
+
+    def test_an_adopted_file_is_never_recorded_as_ours(self, env):
+        folder = os.path.join(env.root, "Beach Week")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "IMG_8812.JPG"), "wb") as f:
+            f.write(b"x" * 1000)  # already there, exactly the declared size
+        result = env.cycle(FakeSharedStreams([_beach()]))
+        assert result.new == 1
+        assert env.state().written == {"Shared Albums/Beach Week/IMG_8813.JPG"}
+
+    def test_a_file_that_is_gone_stops_being_ours(self, env):
+        service = FakeSharedStreams([_beach()])
+        env.cycle(service)
+        os.remove(env.path("Shared Albums", "Beach Week", "IMG_8812.JPG"))
+        service.albums = []  # nothing else touches the file this cycle
+        env.cycle(service)
+        assert "Shared Albums/Beach Week/IMG_8812.JPG" not in env.state().written
+
+    def test_a_failed_download_is_not_ours(self, env):
+        album = _beach()
+        album.assets_list[1].body = _fails()
+        env.cycle(FakeSharedStreams([album]))
+        assert env.state().written == {"Shared Albums/Beach Week/IMG_8812.JPG"}
+
+
+@pytest.fixture
+def config(env):
+    """Shared Albums on, with one backed-up library, so the index can vouch for it."""
+    return {
+        "photos": {"destination": env.photos, "shared_albums": True, "filters": {"libraries": ["PrimarySync"]}},
+    }
+
+
+class TestOneCopyAcrossCycles:
+    """Library copy appears, is deleted, appears again; the album copy follows without ever fighting."""
+
+    LIBRARY = "Sam/2025/IMG_8812.HEIC"
+
+    def _library(self, env, present):
+        """The state of the library after a finished photo pass."""
+        env.library_copy(
+            self.LIBRARY, present, complete=True, taken=TAKEN, fingerprint="library-fp", asset_id="L1",
+        )
+
+    def _album(self):
+        return FakeSharedAlbum("A1", "Beach Week", assets=[FakeAsset("S1")])
+
+    def test_the_album_copy_follows_the_library_copy(self, env, config):
+        album = self._album()
+        service = FakeSharedStreams([album])
+        album_file = env.path("Shared Albums", "Beach Week", "IMG_8812.JPG")
+
+        self._library(env, present=False)
+        assert env.cycle(service, config).new == 1
+        assert os.path.exists(album_file), "no library copy yet, so the album copy is kept"
+
+        self._library(env, present=True)  # saved to the library; the next photo pass indexed it
+        result = env.cycle(service, config)
+        assert result.new == 0
+        assert not os.path.exists(album_file), "the library original replaces the album copy"
+        item = env.manifest("Beach Week")["items"][0]
+        assert (item["file"], item["in_library"], item["match"]) == (self.LIBRARY, True, "time and name")
+        assert album_file.replace(env.photos + "/", "") not in env.state().written
+
+        self._library(env, present=False)  # deleted from the library
+        result = env.cycle(service, config)
+        assert result.new == 1, "restored, not left with no copy"
+        assert os.path.exists(album_file)
+        item = env.manifest("Beach Week")["items"][0]
+        assert item["file"] == "Shared Albums/Beach Week/IMG_8812.JPG"
+        assert "in_library" not in item
+
+        self._library(env, present=True)  # and back again
+        env.cycle(service, config)
+        assert not os.path.exists(album_file)
+        assert env.manifest("Beach Week")["items"][0]["file"] == self.LIBRARY
+
+    def test_a_file_restored_this_cycle_is_not_removed_this_cycle(self, env, config):
+        album = self._album()
+        service = FakeSharedStreams([album])
+        album_file = env.path("Shared Albums", "Beach Week", "IMG_8812.JPG")
+        self._library(env, present=False)
+        env.cycle(service, config)
+        self._library(env, present=True)
+        env.cycle(service, config)
+        # The library file is deleted but the index still lists it (a stale index): no match, no delete.
+        os.remove(env.path(*self.LIBRARY.split("/")))
+        env.cycle(service, config)
+        assert os.path.exists(album_file)
+
+    def test_nothing_is_removed_when_the_index_does_not_cover_every_library(self, env, config):
+        album = self._album()
+        service = FakeSharedStreams([album])
+        album_file = env.path("Shared Albums", "Beach Week", "IMG_8812.JPG")
+        self._library(env, present=False)
+        env.cycle(service, config)
+        self._library(env, present=True)
+        index = PhotoIndex.load(env.index_path)
+        index.mark_complete(set())  # the last photo pass did not finish the library
+        index.save()
+        env.cycle(service, config)
+        assert os.path.exists(album_file)
+
+    @pytest.mark.parametrize(
+        "filters",
+        [{"albums": ["Favorites"]}, {"extensions": ["jpg"]}, {"file_sizes": ["medium"]}],
+        ids=["albums", "extensions", "no original"],
+    )
+    def test_nothing_is_removed_when_filters_hide_some_photos(self, env, config, filters):
+        config["photos"]["filters"].update(filters)
+        service = FakeSharedStreams([self._album()])
+        album_file = env.path("Shared Albums", "Beach Week", "IMG_8812.JPG")
+        self._library(env, present=False)
+        env.cycle(service, config)
+        self._library(env, present=True)
+        env.cycle(service, config)
+        assert os.path.exists(album_file), "the index cannot say the library is complete"
+
+    def test_with_no_filters_every_listed_library_must_be_complete(self, env):
+        album = self._album()
+        service = FakeSharedStreams([album])
+        album_file = env.path("Shared Albums", "Beach Week", "IMG_8812.JPG")
+        self._library(env, present=False)
+        env.cycle(service)
+        self._library(env, present=True)
+        api = SimpleNamespace(
+            shared_albums=service,
+            photos=SimpleNamespace(libraries={"PrimarySync": 1, "SharedSync-1": 2}),
+        )
+        with (
+            patch("src.shared_albums.state.state_file_path", return_value=env.state_path),
+            patch("src.shared_albums.photo_index.default_path", return_value=env.index_path),
+        ):
+            sync_shared_albums(env.config, api, env.photos)
+        assert os.path.exists(album_file), "SharedSync-1 was not covered by the index"
+        api.photos.libraries = {"PrimarySync": 1}
+        with (
+            patch("src.shared_albums.state.state_file_path", return_value=env.state_path),
+            patch("src.shared_albums.photo_index.default_path", return_value=env.index_path),
+        ):
+            sync_shared_albums(env.config, api, env.photos)
+        assert not os.path.exists(album_file)
+
+    def test_a_removal_uses_the_recycle_bin_when_it_is_configured(self, env, tmp_path):
+        config = {
+            "app": {"root": str(tmp_path / "app"), "recycle_bin": {"enabled": True}},
+            "photos": {"destination": env.photos, "shared_albums": True, "filters": {"libraries": ["PrimarySync"]}},
+        }
+        album = self._album()
+        service = FakeSharedStreams([album])
+        self._library(env, present=False)
+        env.cycle(service, config)
+        self._library(env, present=True)
+        env.cycle(service, config)
+        assert not os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_8812.JPG"))
+        assert list((tmp_path / "app").rglob("IMG_8812.JPG"))
+
+
+class TestVisualCheckEndToEnd:
+    """An unsure pair (same second, another name) is settled by how the two look, then reconciled."""
+
+    LIBRARY = "Sam/2025/DSC_0001.HEIC"
+    SHIFTED = "Sam/2025/IMG_5555.HEIC"
+
+    def _scene(self, env, library_image):
+        from tests.test_looks_same import FakeSession, _api, _beach, _jpeg
+
+        session = FakeSession(
+            {"https://thumbs.invalid/S1": _jpeg(_beach()), "https://lib.invalid/L1": library_image(_jpeg, _beach)},
+        )
+        album = FakeSharedAlbum("A1", "Beach Week", assets=[FakeAsset("S1", filename="IMG_5555.JPG")])
+        service = FakeSharedStreams([album], session=session)
+        return album, service, session, _api(session).photos
+
+    def _run(self, env, config, album, service, photos, **library):
+        env.cycle(service, config, photos)  # downloads the album copy: no library copy yet
+        env.library_copy(**{"path": self.LIBRARY, "taken": TAKEN, "complete": True, "asset_id": "L1", **library})
+        album.ctag = "t2"  # listed again, which is when the candidate pair is found
+        env.cycle(service, config, photos)
+
+    def test_a_time_zone_shifted_pair_that_looks_the_same_lets_the_album_copy_go(self, env, config):
+        album, service, session, photos = self._scene(env, lambda jpeg, beach: jpeg(beach(), size=(80, 60)))
+        self._run(env, config, album, service, photos, path=self.SHIFTED, taken=TAKEN + timedelta(hours=7))
+        assert env.state().pairs == {"S1|L1": True}
+        item = env.manifest("Beach Week")["items"][0]
+        assert (item["file"], item["match"]) == (self.SHIFTED, "looked the same")
+        assert not os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_5555.JPG"))
+
+    def test_a_burst_frame_that_looks_the_same_keeps_the_album_copy(self, env, config):
+        album, service, session, photos = self._scene(env, lambda jpeg, beach: jpeg(beach(), size=(80, 60)))
+        self._run(env, config, album, service, photos)
+        assert env.state().pairs == {"S1|L1": True}
+        item = env.manifest("Beach Week")["items"][0]
+        assert (item["file"], item["match"]) == ("Shared Albums/Beach Week/IMG_5555.JPG", "possible duplicate")
+        assert os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_5555.JPG"))
+
+    def test_a_pair_that_looks_different_keeps_the_album_copy_and_is_not_checked_again(self, env, config):
+        from tests.test_looks_same import _mountains
+
+        album, service, session, photos = self._scene(env, lambda jpeg, beach: jpeg(_mountains()))
+        self._run(env, config, album, service, photos)
+        assert env.state().pairs == {"S1|L1": False}
+        assert os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_5555.JPG"))
+        assert env.manifest("Beach Week")["items"][0]["file"] == "Shared Albums/Beach Week/IMG_5555.JPG"
+        fetched = len(session.gets)
+        album.ctag = "t3"
+        env.cycle(service, config, photos)
+        assert len(session.gets) == fetched
+
+    def test_without_pillow_the_album_copy_is_kept(self, env, config):
+        from src.shared_albums import looks_same
+
+        album, service, session, photos = self._scene(env, lambda jpeg, beach: jpeg(beach()))
+        with patch.object(looks_same, "Image", None):
+            self._run(env, config, album, service, photos)
+        assert env.state().pairs == {}
+        assert os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_5555.JPG"))
+
+
+class TestOneAlbumAtATime:
+    def test_each_album_is_downloaded_before_the_next_is_listed(self, env):
+        # Apple's download URLs expire; listing every album first would let them die while waiting.
+        events = []
+        beach, hike = _beach(), _hike()
+        for album in (beach, hike):
+            listed = album.assets
+
+            def logged_listing(page_size=500, album=album, listed=listed):
+                events.append(("list", album.guid))
+                yield from listed(page_size)
+
+            album.assets = logged_listing
+            for asset in album.assets_list:
+                fetch = asset.download
+
+                def logged_fetch(version="original", asset=asset, fetch=fetch, **kwargs):
+                    events.append(("get", asset.id))
+                    return fetch(version, **kwargs)
+
+                asset.download = logged_fetch
+
+        one_thread = {"app": {"max_threads": 1}, "photos": {"destination": env.photos, "shared_albums": True}}
+        env.cycle(FakeSharedStreams([beach, hike]), config=one_thread)
+
+        assert events == [("list", "A1"), ("get", "S1"), ("get", "S2"), ("list", "A2"), ("get", "S3")]
+
+    def test_the_second_album_points_at_a_file_the_first_downloaded(self, env):
+        env.cycle(FakeSharedStreams([_beach(), _hike()]))
+        assert env.manifest("Hike")["items"][0]["file"] == "Shared Albums/Beach Week/IMG_8812.JPG"
+
+    def test_an_album_that_cannot_be_listed_does_not_hold_up_the_ones_after_it(self, env):
+        beach, hike = _beach(), _hike()
+        beach.error = TimeoutError("page 2")
+        result = env.cycle(FakeSharedStreams([beach, hike]))
+        assert result == SharedAlbumsResult(albums=2, new=2, failed=1)
+        assert os.path.exists(os.path.join(env.root, "Hike.json"))
+
+
+class TestExpiredUrls:
+    def test_an_expired_url_is_listed_again_and_never_counts_toward_unavailable(self, env):
+        beach = _beach()
+        beach.assets_list[1].body = _fails("Gone (410)", error=OSError)
+        service = FakeSharedStreams([beach])
+
+        for _ in range(5):
+            result = env.cycle(service)
+            assert result.failed == 1
+
+        state = env.state()
+        assert state.failures == {}
+        assert state.albums["A1"].ctag is None, "so the next cycle lists it, and Apple signs fresh URLs"
+        assert state.rootctag is None
+        item = env.manifest("Beach Week")["items"][1]
+        assert item["file"] is None
+        assert "unavailable" not in item
+
+        beach.assets_list[1].body = None
+        assert env.cycle(service).new == 1
+        assert env.manifest("Beach Week")["items"][1]["file"] == "Shared Albums/Beach Week/IMG_8813.JPG"
+        assert env.state().albums["A1"].ctag == "t1"
+
+    def test_an_expired_url_keeps_the_count_of_other_failures_where_it_was(self, env):
+        beach = _beach()
+        beach.assets_list[1].body = _fails()
+        service = FakeSharedStreams([beach])
+        env.cycle(service)
+        beach.assets_list[1].body = _fails("Gone (410)", error=OSError)
+        env.cycle(service)
+        assert env.state().failures["S2"]["count"] == 1
+
+
+class TestOddAssets:
+    def test_one_odd_asset_leaves_the_rest_of_the_cycle_alone(self, env):
+        class Odd:
+            id = "S7"
+            position = 3
+
+            @property
+            def filename(self):
+                msg = "odd"
+                raise ValueError(msg)
+
+        beach = _beach()
+        beach.assets_list.append(Odd())
+        service = FakeSharedStreams([beach, _hike()])
+
+        result = env.cycle(service)
+
+        assert result == SharedAlbumsResult(albums=2, new=3, failed=1)
+        items = env.manifest("Beach Week")["items"]
+        assert [i["id"] for i in items] == ["S1", "S2", "S7"]
+        assert items[2]["file"] is None
+        assert "unavailable" not in items[2]
+        state = env.state()
+        assert state.albums["A1"].ctag is None, "listed again next cycle"
+        assert state.albums["A2"].ctag == "t5"
+        assert state.rootctag is None
+
+
+class TestServiceNotActivated:
+    def test_a_missing_webservice_is_said_once_and_skipped(self, env, caplog):
+        class Api:
+            @property
+            def shared_albums(self):
+                raise ICloudPyServiceNotActivatedException(NO_SERVICE)
+
+        assert sync_shared_albums(env.config, Api(), env.photos) is None
+        assert sync_shared_albums(env.config, Api(), env.photos) is None
+        assert caplog.text.count("Shared Albums is on") == 1
+        assert not os.path.exists(env.photos)
