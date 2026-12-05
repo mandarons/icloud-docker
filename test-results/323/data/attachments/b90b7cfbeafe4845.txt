@@ -1,0 +1,1 @@
+ERROR    root:sync.py:639 Drive mount marker missing: /tmp/tmprueaop6w/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmprueaop6w/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.

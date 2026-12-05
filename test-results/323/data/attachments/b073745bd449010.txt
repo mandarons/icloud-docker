@@ -1,0 +1,12 @@
+[38;21m2026-12-05 07:01:42,060 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-05 07:01:42,060 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-05 07:01:42,060 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-05 07:01:42,060 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-05 07:01:42,061 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: http://test.com[0m
+[38;21m2026-12-05 07:01:42,061 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: http://test.com[0m
+[38;21m2026-12-05 07:01:42,061 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: f76704f5-a99d-4037-a257-5fb8dd8d2ed9[0m
+[38;21m2026-12-05 07:01:42,061 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: f76704f5-a99d-4037-a257-5fb8dd8d2ed9[0m
+[38;21m2026-12-05 07:01:42,061 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-05 07:01:42,061 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-05 07:01:42,062 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-05 07:01:42,062 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m

@@ -1,0 +1,191 @@
+[38;5;226m2026-12-05 07:01:35,036 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,036 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,037 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,037 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,037 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,037 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,037 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,037 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,037 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,037 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,038 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,038 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,038 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,038 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,039 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,039 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,039 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,039 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,039 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,039 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,040 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,040 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,040 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,040 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,040 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,040 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,040 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,040 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,041 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,041 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,041 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,041 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,041 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,041 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,041 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,041 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,041 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,041 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+u[38;5;226m2026-12-05 07:01:35,043 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,043 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,043 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,043 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,043 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,043 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,044 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,044 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,044 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,044 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,044 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,044 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,045 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,045 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,045 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,045 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,045 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,045 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,045 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,045 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,046 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,046 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,046 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,046 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,046 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,046 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,046 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,046 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,047 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,047 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,047 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,047 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,047 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,047 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,047 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,047 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,047 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,047 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+u[38;5;226m2026-12-05 07:01:35,051 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,051 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,052 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,052 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,052 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,052 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,052 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,052 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,053 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,053 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,053 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,053 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,053 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,053 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,054 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,054 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,054 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,054 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,054 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,054 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,054 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,054 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,055 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,055 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,055 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,055 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,055 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,055 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,056 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,056 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,056 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,056 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,056 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,056 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,056 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,056 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,056 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,056 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+u[38;5;226m2026-12-05 07:01:35,057 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,057 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,058 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,058 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,058 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,058 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,058 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,058 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,058 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,058 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,059 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,059 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,059 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,059 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,235 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,235 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,235 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,235 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,235 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,235 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,235 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,235 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,236 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,236 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,236 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,236 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,236 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,236 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,237 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,237 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,237 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,237 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,237 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,237 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,237 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,237 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,237 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,237 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+u[38;5;226m2026-12-05 07:01:35,239 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,239 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-05 07:01:35,239 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,239 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,239 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,239 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,240 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,240 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,240 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,240 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,240 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,240 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,241 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,241 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,241 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,241 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,241 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,241 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,241 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,241 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,242 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,242 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-05 07:01:35,242 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;21m2026-12-05 07:01:35,242 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_sdfamgwv/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:35,242 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-05 07:01:35,242 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:35,242 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:35,242 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;5;196m2026-12-05 07:01:35,243 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,243 :: ERROR :: icloudpy.base :: base.py :: 176 :: Unknown reason[0m
+[38;5;196m2026-12-05 07:01:35,243 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;196m2026-12-05 07:01:35,243 :: ERROR :: root :: sync.py :: 1481 :: Sign-in failed and will be retried: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Unknown reason'))[0m
+[38;5;39m2026-12-05 07:01:35,243 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,243 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-05 07:01:35,243 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;39m2026-12-05 07:01:35,243 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Sat Dec  5 07:31:35 2026 ...[0m
+[38;5;226m2026-12-05 07:01:35,244 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-05 07:01:35,244 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+u

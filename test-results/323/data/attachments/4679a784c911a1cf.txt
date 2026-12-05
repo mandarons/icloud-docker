@@ -1,0 +1,6 @@
+[38;5;196m2026-12-05 07:01:34,996 :: ERROR :: root :: sync.py :: 1754 :: Config file could not be read, retrying: could not parse yaml[0m
+[38;5;196m2026-12-05 07:01:34,996 :: ERROR :: root :: sync.py :: 1754 :: Config file could not be read, retrying: could not parse yaml[0m
+[38;5;39m2026-12-05 07:01:34,997 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Sat Dec  5 07:01:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,997 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Sat Dec  5 07:01:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,997 :: INFO :: root :: sync.py :: 2042 :: All configured sync intervals are negative, exiting oneshot mode...[0m
+[38;5;39m2026-12-05 07:01:34,997 :: INFO :: root :: sync.py :: 2042 :: All configured sync intervals are negative, exiting oneshot mode...[0m

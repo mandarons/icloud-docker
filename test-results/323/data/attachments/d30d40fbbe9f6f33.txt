@@ -1,0 +1,4 @@
+[38;5;196m2026-12-05 07:01:34,977 :: ERROR :: root :: sync.py :: 1544 :: Sync failed and will be retried: boom[0m
+[38;5;196m2026-12-05 07:01:34,977 :: ERROR :: root :: sync.py :: 1544 :: Sync failed and will be retried: boom[0m
+[38;5;39m2026-12-05 07:01:34,978 :: INFO :: root :: sync.py :: 1624 :: Retrying sync at Sat Dec  5 07:11:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,978 :: INFO :: root :: sync.py :: 1624 :: Retrying sync at Sat Dec  5 07:11:34 2026 ...[0m

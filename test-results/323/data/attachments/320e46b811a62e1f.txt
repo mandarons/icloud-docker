@@ -1,0 +1,12 @@
+[38;5;196m2026-12-05 07:01:34,985 :: ERROR :: root :: sync.py :: 698 :: Drive sync failed and will be retried: 500 Server Error[0m
+[38;5;196m2026-12-05 07:01:34,985 :: ERROR :: root :: sync.py :: 698 :: Drive sync failed and will be retried: 500 Server Error[0m
+[38;5;39m2026-12-05 07:01:34,985 :: INFO :: root :: sync.py :: 1624 :: Retrying drive sync at Sat Dec  5 07:11:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,985 :: INFO :: root :: sync.py :: 1624 :: Retrying drive sync at Sat Dec  5 07:11:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,985 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Sat Dec  5 07:11:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,985 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Sat Dec  5 07:11:34 2026 ...[0m
+[38;5;196m2026-12-05 07:01:34,986 :: ERROR :: root :: sync.py :: 698 :: Drive sync failed and will be retried: 500 Server Error[0m
+[38;5;196m2026-12-05 07:01:34,986 :: ERROR :: root :: sync.py :: 698 :: Drive sync failed and will be retried: 500 Server Error[0m
+[38;5;39m2026-12-05 07:01:34,986 :: INFO :: root :: sync.py :: 1624 :: Retrying drive sync at Sat Dec  5 07:21:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,986 :: INFO :: root :: sync.py :: 1624 :: Retrying drive sync at Sat Dec  5 07:21:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,986 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Sat Dec  5 07:21:34 2026 ...[0m
+[38;5;39m2026-12-05 07:01:34,986 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Sat Dec  5 07:21:34 2026 ...[0m

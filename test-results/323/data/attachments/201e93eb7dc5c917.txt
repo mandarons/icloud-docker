@@ -1,0 +1,4 @@
+[38;5;39m2026-12-05 07:01:28,173 :: INFO :: root :: drive_package_processing.py :: 250 :: Unpacking /tmp/tmp1bgwpky6/Untitled.numbers.zip to /tmp/tmp1bgwpky6/Untitled.numbers[0m
+[38;5;39m2026-12-05 07:01:28,174 :: INFO :: root :: drive_package_processing.py :: 260 :: Successfully unpacked the package /tmp/tmp1bgwpky6/Untitled.numbers.zip.[0m
+[38;5;39m2026-12-05 07:01:28,174 :: INFO :: root :: drive_package_processing.py :: 250 :: Unpacking /tmp/tmp1bgwpky6/Untitled 6.numbers.zip to /tmp/tmp1bgwpky6/Untitled 6.numbers[0m
+[38;5;39m2026-12-05 07:01:28,175 :: INFO :: root :: drive_package_processing.py :: 260 :: Successfully unpacked the package /tmp/tmp1bgwpky6/Untitled 6.numbers.zip.[0m

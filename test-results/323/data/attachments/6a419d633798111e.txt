@@ -1,0 +1,22 @@
+[38;21m2026-12-05 07:01:31,139 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /config/session_data/aicloudcom.session[0m
+[38;5;39m2026-12-05 07:01:31,139 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-05 07:01:31,139 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as a@icloud.com[0m
+[38;21m2026-12-05 07:01:31,161 :: DEBUG :: icloudpy.base.http :: base.py :: 76 :: POST https://idmsa.apple.com/appleauth/auth/signin/init {"a": "I9EBAZqWzLkLQovTA9cLE92/9xr2wuZ8fWAtHpiQCHisKxIyAOL7dbW/TMZLjc/G/Kal/4b5BMm/y3YK9sjt5VSbTCRUvZsF0bzhPKYqCdF6DXBzVtxMYH0ViV+r9F0iPEMS3LA7003muOdn87KTOZaaPQqxMSdud01Pmlv/AUcO7O3kiWLB+WZoKdRHuSqwifc4wwSFZ6tzxDNVwmDDJ9NIg/KrE4X2SFSZ6HdezpPU4zFuSFNzZR/jIVLYzvy+OuvAIYldChVNBQAzGen0xhl4tZMuQ7pqOAwUGPLYbEg7YZng3OVQrmMpie6F4BYkdU6hItgw/jRV7T3eokE+iw==", "accountName": "a@icloud.com", "protocols": ["s2k", "s2k_fo"]}[0m
+[38;21m2026-12-05 07:01:31,163 :: DEBUG :: urllib3.connectionpool :: connectionpool.py :: 1081 :: Starting new HTTPS connection (1): idmsa.apple.com:443[0m
+[38;21m2026-12-05 07:01:31,503 :: DEBUG :: urllib3.connectionpool :: connectionpool.py :: 550 :: https://idmsa.apple.com:443 "POST /appleauth/auth/signin/init HTTP/1.1" 200 None[0m
+[38;21m2026-12-05 07:01:31,504 :: DEBUG :: icloudpy.base :: base.py :: 95 :: Saved session data to file[0m
+[38;21m2026-12-05 07:01:31,505 :: DEBUG :: icloudpy.base :: base.py :: 99 :: Cookies saved to /config/session_data/aicloudcom[0m
+[38;21m2026-12-05 07:01:31,505 :: DEBUG :: icloudpy.base.http :: base.py :: 138 :: {'iteration': 1750, 'salt': 'ZHA6hSrPE+mM5tR/mpsrwg==', 'protocol': 's2k_fo', 'b': 'nXCHl/e14TfHpWShBevszh3zjPu5Ws82Xz4LkDF8V0ZD1MjB4bTvOVAKALHaLk1GEvVq5Nf6ALzEuaOn7WXmrL3O6oS7XFXngzk62Epu6KEfIQfeOE+IFGAlJstlNU4Sry3Fun/EHWASJfkKhd8II1cyhp2Lwsx0gREvyBvPnhXQ4gBsYhIOvNU6p8nIBu+6jO2OSbr/cQF+uyoAgJgfBzFlW3Y287a8lN4pGAmayjmlnVibz8O48/FlsgkW0u3+TtUuBl8UXcewQYQfGnSiAxT5etDVgHghGuYB6lRKbDBw7wmeDkFETIj2r6l/Nec0pTy8vdzlxjtx3E1ThMbLiw==', 'c': 'i-5a-b3435775-f079-11f1-8630-f9b528bd570a:PRN'}[0m
+[38;21m2026-12-05 07:01:31,508 :: DEBUG :: icloudpy.base.http :: base.py :: 76 :: POST https://idmsa.apple.com/appleauth/auth/signin/complete {"accountName": "a@icloud.com", "c": "i-5a-b3435775-f079-11f1-8630-f9b528bd570a:PRN", "m1": "KYl3kJW62WcQMoZqnYK7ylTu5F7M5kWDuZnNQSB9/tM=", "m2": "oP3dCneWvEQscAdtKrdD0i6vbu44FjiRGrRXDTQccpM=", "rememberMe": true, "trustTokens": []}[0m
+[38;21m2026-12-05 07:01:31,687 :: DEBUG :: urllib3.connectionpool :: connectionpool.py :: 550 :: https://idmsa.apple.com:443 "POST /appleauth/auth/signin/complete?isRememberMeEnabled=true HTTP/1.1" 403 None[0m
+[38;21m2026-12-05 07:01:31,688 :: DEBUG :: icloudpy.base :: base.py :: 95 :: Saved session data to file[0m
+[38;21m2026-12-05 07:01:31,689 :: DEBUG :: icloudpy.base :: base.py :: 99 :: Cookies saved to /config/session_data/aicloudcom[0m
+[38;21m2026-12-05 07:01:31,689 :: DEBUG :: icloudpy.base.http :: base.py :: 138 :: {'serviceErrors': [{'code': '-20209', 'message': 'This Apple Account has been\xa0locked\xa0for security reasons. Visit iForgot to reset your account (https://iforgot.apple.com).', 'suppressDismissal': False}]}[0m
+[38;21m2026-12-05 07:01:31,690 :: DEBUG :: icloudpy.base.http :: base.py :: 76 :: POST https://setup.icloud.com/setup/ws/1/accountLogin {"accountCountryCode": null, "dsWebAuthToken": null, "extended_login": true, "trustToken": ""}[0m
+[38;21m2026-12-05 07:01:31,691 :: DEBUG :: urllib3.connectionpool :: connectionpool.py :: 1081 :: Starting new HTTPS connection (1): setup.icloud.com:443[0m
+[38;21m2026-12-05 07:01:31,853 :: DEBUG :: urllib3.connectionpool :: connectionpool.py :: 550 :: https://setup.icloud.com:443 "POST /setup/ws/1/accountLogin HTTP/1.1" 400 50[0m
+[38;21m2026-12-05 07:01:31,854 :: DEBUG :: icloudpy.base :: base.py :: 95 :: Saved session data to file[0m
+[38;21m2026-12-05 07:01:31,854 :: DEBUG :: icloudpy.base :: base.py :: 99 :: Cookies saved to /config/session_data/aicloudcom[0m
+[38;21m2026-12-05 07:01:31,854 :: DEBUG :: icloudpy.base.http :: base.py :: 138 :: {'success': False, 'error': 'Missing apple_id field'}[0m
+[38;5;196m2026-12-05 07:01:31,855 :: ERROR :: icloudpy.base :: base.py :: 176 :: Missing apple_id field[0m
+[38;5;226m2026-12-05 07:01:31,855 :: WARNING :: root :: web.py :: 1690 :: Web UI: session failed to authenticate: ('Invalid authentication token.', ICloudPyAPIResponseException('Missing apple_id field'))[0m
