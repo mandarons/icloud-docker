@@ -4,7 +4,7 @@
 <h1 class="page-title">{{ account.label }}</h1>
 <p class="page-sub">{{ account.username or "No Apple ID yet" }} · {% if session_saved %}signed in{% else %}not signed in{% endif %}</p>
 
-<p style="font-size: 14px; color: var(--text-secondary); margin: 0 0 16px;">Photos{% if backup.drive.on %} and iCloud Drive{% endif %}. {% if backup.shared_library %}<span title="In {{ backup.shared_library }}, beside the main account's.">Their Shared Library too.</span>{% elif shared_folder %}<span title="In {{ shared_folder }}, so it isn't copied twice.">Shared Library is in the main backup.</span>{% else %}Shared Library isn't backed up.{% endif %}</p>
+<p style="font-size: 14px; color: var(--text-secondary); margin: 0 0 16px;">Photos{% if backup.drive.on %} and iCloud Drive{% endif %}. {% if backup.shared_library %}<span title="In {{ backup.shared_library }}, inside their folder.">Their Shared Library too.</span>{% elif backup.shared_by %}Shared Library is backed up by {{ backup.shared_by }}, so it isn't copied twice.{% elif shared_folder %}<span title="In {{ shared_folder }}, so it isn't copied twice.">Shared Library is in the main backup.</span>{% else %}Shared Library isn't backed up.{% endif %}</p>
 
 {% if backup.drive.available %}
 <form action="/household/{{ account.id }}/drive" method="post"{% if backup.drive.on %} onsubmit="return confirm(this.dataset.ask)" data-ask="Stop backing up {{ account.label }}'s iCloud Drive? Files already backed up stay here."{% endif %} class="card" style="max-width: 640px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 16px 20px;">
