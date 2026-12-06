@@ -335,6 +335,8 @@ def _move_wait(config: dict) -> str | None:
             "The main account's folder setting changed after its files moved. "
             f"Put it back, or rename the folder in {destination} by hand and update the setting."
         )
+    if move == "unavailable":
+        return f"Waiting for the main account's folders: {household_move.unavailable(config)}."
     text = f"Waiting for the main account's files to move into {where}."
     error = household_move.last_error()
     return f"{text} The move stopped: {error}." if move == "error" and error else text

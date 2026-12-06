@@ -16,7 +16,16 @@ from unittest.mock import MagicMock, patch
 from icloudpy import exceptions
 
 import tests  # noqa: F401 - sets ENV_CONFIG_FILE_PATH via tests/__init__
-from src import accounts, config_parser, member_report, member_sync, photo_adopt, sync_photos, web_signals
+from src import (
+    accounts,
+    config_parser,
+    household_move,
+    member_report,
+    member_sync,
+    photo_adopt,
+    sync_photos,
+    web_signals,
+)
 from tests.test_photo_adopt import MEMBER, UTC, _config, _Dirs, _photo, _write
 
 
@@ -126,7 +135,8 @@ class TestMemberThread(_Dirs):
     def setUp(self):
         super().setUp()
         os.makedirs(os.path.join(self.root, "photos"))
-        _write(os.path.join(self.root, "photos", ".mounted"), 0)
+        for service in ("photos", "drive"):
+            _write(os.path.join(self.root, service, ".mounted"), 0)
         self.entry = {"id": "member", "username": MEMBER}
         self.config = _config(self.root, self.entry)
         self.config["photos"]["require_mount_marker"] = True
@@ -181,6 +191,8 @@ class TestMemberThread(_Dirs):
 
     def test_missing_mount_marker(self):
         self._sign_in()
+        # Settle the move first: a missing marker would otherwise hold members back earlier.
+        self.assertEqual(household_move.state(self.config), "done")
         os.unlink(os.path.join(self.root, "photos", ".mounted"))
         self._run(_fake_api([]))
         self.assertEqual(self._member_state()["status"], "blocked")
@@ -340,6 +352,8 @@ class TestMembersSharedLibrary(_Dirs):
     def setUp(self):
         super().setUp()
         os.makedirs(os.path.join(self.root, "photos"))
+        for service in ("photos", "drive"):
+            _write(os.path.join(self.root, service, ".mounted"), 0)
         self.config = _config(self.root, {"id": "member", "username": MEMBER})
         self.config["photos"]["library_destinations"] = {"PrimarySync": "Main"}
         announce = patch.object(member_sync, "_announce")

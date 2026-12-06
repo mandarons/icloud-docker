@@ -228,7 +228,7 @@
 {% if status.household_move %}
 <a class="card acct member" href="/household/move">
   <div class="acct-head">
-    <div class="acct-name">Move the main account's files<span class="acct-id">{% if status.household_move.state == 'requested' %}Moves at the start of the next backup.{% elif status.household_move.state == 'error' %}Stopped: {{ status.household_move.error }}.{% elif status.household_move.state == 'renamed' %}The folder setting changed after the move.{% else %}Needed before anyone else can back up.{% endif %}</span></div>
+    <div class="acct-name">Move the main account's files<span class="acct-id">{% if status.household_move.state == 'requested' %}Moves at the start of the next backup.{% elif status.household_move.state == 'error' %}Stopped: {{ status.household_move.error }}.{% elif status.household_move.state == 'unavailable' %}{{ status.household_move.reason }}.{% elif status.household_move.state == 'renamed' %}The folder setting changed after the move.{% else %}Needed before anyone else can back up.{% endif %}</span></div>
     <div class="acct-state tone-warn"><span class="dot"></span>{{ 'Review the move' if status.household_move.state in ('needed', 'error') else 'Details' }}</div>
   </div>
   <span class="chev" aria-hidden="true">›</span>

@@ -55,12 +55,44 @@ class TestState(_Move):
 
     def test_a_fresh_install_is_done_at_once(self):
         _write(os.path.join(self.photos, ".mounted"), 0)
+        _write(os.path.join(self.drive, ".mounted"), 0)
         os.makedirs(os.path.join(self.photos, "alex"))
         os.makedirs(os.path.join(self.photos, "@eaDir"))
         os.makedirs(os.path.join(self.drive, "#recycle"))
         self.assertEqual(household_move.state(self.config), "done")
         self.assertEqual(self._marker()["folder"], "main")
         self.assertTrue(self._marker()["moved"])
+        self.assertEqual(household_move.state(self.config), "done")
+
+    def _never_marked(self, expected):
+        self.assertEqual(household_move.state(self.config), "unavailable")
+        self.assertIn(expected, household_move.unavailable(self.config))
+        self.assertFalse(os.path.exists(accounts.move_marker_path()))
+
+    def test_a_missing_folder_is_never_taken_for_an_empty_one(self):
+        self._never_marked("photos doesn't exist or can't be read")
+
+    def test_an_unreadable_folder_is_never_taken_for_an_empty_one(self):
+        _write(os.path.join(self.photos, ".mounted"), 0)
+        _write(os.path.join(self.drive, ".mounted"), 0)
+        real = os.scandir
+
+        def deny(path):
+            if os.fspath(path) == self.drive:
+                raise PermissionError(13, "Permission denied")
+            return real(path)
+
+        with patch.object(os, "scandir", side_effect=deny):
+            self._never_marked("drive doesn't exist or can't be read")
+        self.assertEqual(household_move.state(self.config), "done")
+
+    def test_a_folder_without_its_mount_marker_is_never_taken_for_an_empty_one(self):
+        os.makedirs(self.photos)
+        os.makedirs(self.drive)
+        self._never_marked("photos has no .mounted file")
+        _write(os.path.join(self.photos, ".mounted"), 0)
+        self._never_marked("drive has no .mounted file")
+        _write(os.path.join(self.drive, ".mounted"), 0)
         self.assertEqual(household_move.state(self.config), "done")
 
     def test_an_old_install_needs_the_move(self):
@@ -233,6 +265,19 @@ class TestRun(_Move):
             household_move.run(self.config)
         self.assertIn("couldn't move main: Permission denied", household_move.last_error())
 
+    def test_a_move_waits_for_a_folder_that_isnt_mounted(self):
+        self._old_install()
+        os.remove(os.path.join(self.drive, ".mounted"))
+        household_move.request()
+        with self.assertLogs(household_move.LOGGER, "WARNING") as logs:
+            household_move.run(self.config)
+        self.assertIn("drive has no .mounted file", logs.output[0])
+        self.assertTrue(os.path.exists(os.path.join(self.photos, "loose.txt")))
+        self.assertTrue(os.path.exists(household_move.request_path()))
+        _write(os.path.join(self.drive, ".mounted"), 0)
+        household_move.run(self.config)
+        self.assertEqual(household_move.state(self.config), "done")
+
     def test_a_stale_request_is_dropped(self):
         self._old_install()
         household_move.request()
@@ -296,6 +341,15 @@ class TestMembersWait(_Move):
         self._old_install()
         del self.config["photos"]
         self.assertIn("move into drive/main", self._run()["detail"])
+
+    def test_an_unavailable_folder_holds_them_back_with_the_reason(self):
+        state = self._run()
+        self.assertEqual(state["status"], "blocked")
+        self.assertEqual(
+            state["detail"],
+            "Waiting for the main account's folders: photos doesn't exist or can't be read.",
+        )
+        self.assertFalse(os.path.exists(accounts.move_marker_path()))
 
     def test_after_the_move_they_go_ahead(self):
         self._old_install()
