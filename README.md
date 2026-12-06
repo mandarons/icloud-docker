@@ -372,7 +372,7 @@ drive/me    drive/alex    drive/sam
       SharedLibrary: "{folder}/Shared"
   ```
 
-  Any other path works the same way. A path that is empty, starts with `/` or reaches above `photos` is refused with an error in the log, and that library goes to `photos/me/<library>` instead. So does a library you don't list. Files are not moved for these: they are already where the paths say. A person's folder can't be the first name of one of these paths, and the entry says which setting to change.
+  Any other path works the same way. An empty path or `.` means the main account's folder, so an older `PrimarySync: ""` keeps working: its files move into `photos/me` with the move. A path that starts with `/` or reaches above `photos` is refused with an error in the log, and that library goes to `photos/me/<library>` instead. So does a library you don't list. Files are not moved for these: they are already where the paths say. A person's folder can't be the first name of one of these paths, and the entry says which setting to change.
 - **Photos** for a person go to `photos/<folder>` and **iCloud Drive** to `drive/<folder>`. Drive is on whenever the main account syncs Drive; turn it off on the person's page or with `drive: false`.
 - **The first backup waits for you.** A first pass compares iCloud with what's already in the folder and reports what it would download. Nothing is written until you start the backup.
 - **Shared Libraries download once.** The main account backs up its own as it always has. A person's Shared Library goes into a `Shared` folder inside their own, and only when no other account (the main one first) already backs it up; their page says who does.

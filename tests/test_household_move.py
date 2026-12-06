@@ -224,6 +224,19 @@ class TestRun(_Move):
         self.assertEqual(effective["photos"]["destination"], "photos")
         self.assertEqual(effective["drive"]["destination"], "drive/main")
 
+    def test_an_install_mapped_to_the_root_moves_its_tree_in_and_shared_stays(self):
+        self.config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "Shared"}
+        self._old_install()
+        inode = os.stat(os.path.join(self.photos, "All Photos")).st_ino
+        household_move.request()
+        household_move.run(self.config)
+        self.assertEqual(household_move.state(self.config), "done")
+        self.assertEqual(sorted(os.listdir(self.photos)), [".mounted", "Shared", "main"])
+        self.assertEqual(os.stat(os.path.join(self.photos, "main", "All Photos")).st_ino, inode)
+        self.assertTrue(os.path.isfile(os.path.join(self.photos, "Shared", "x.jpg")))
+        effective = accounts.primary_config(self.config)
+        self.assertEqual(effective["photos"]["library_destinations"], {"PrimarySync": "main", "SharedLibrary": "Shared"})
+
     def test_a_library_already_in_the_main_folder_takes_the_rest_in(self):
         self.config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "Shared"}
         self._old_install()
