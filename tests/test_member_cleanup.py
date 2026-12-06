@@ -235,7 +235,7 @@ class TestHouseholdPage(_Dirs):
 
     def test_says_where_the_shared_library_is(self):
         config = _config(self.root, {"id": "member", "username": MEMBER})
-        config["photos"]["library_destinations"] = {"PrimarySync": "Main", "SharedLibrary": "Shared"}
+        config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "{folder}/Shared"}
         page = self._page(config)
         self.assertIn("Shared Library is in the main backup", page)
         self.assertIn("photos/main/Shared", page)

@@ -22,7 +22,11 @@ the sign-in pages (``src.member_signin``) and resumed by the member sync
 
 An account's space is ``<photos destination>/<folder>`` and
 ``<drive destination>/<folder>``. Everything else about the main
-account's config applies inside its space (``primary_config``); a member
+account's config applies inside its space (``primary_config``), except
+that when it maps libraries with ``library_destinations`` the values are
+paths from the photos root, where ``{folder}`` and ``{id}`` stand for its
+folder and id: its photos destination stays the root and nothing of its
+photos moves. A member
 backs up their personal photo library into the root of theirs and their
 iCloud Drive into the Drive space (``member_config``). Spaces are single
 folder names, so one can never sit inside another and no account's
@@ -146,23 +150,54 @@ def primary_folder(config: dict | None) -> str:
     return str(value).strip()
 
 
-def outside_folders(config: dict | None) -> set[str]:
-    """Top-level photo folders the main account maps a library to, outside its own.
-
-    In household mode a ``library_destinations`` value is relative to the
-    main account's folder; ``../Shared`` points one level up, at
-    ``photos/Shared``, so a Shared Library can stay where other apps
-    already find it. Only that form counts: a value reaching above the
-    photos folder is dropped by ``primary_config``.
-    """
+def _mapping(config: dict | None) -> dict:
     photos = (config or {}).get("photos")
     mapping = photos.get("library_destinations") if isinstance(photos, dict) else None
-    names = set()
-    for value in (mapping or {}).values() if isinstance(mapping, dict) else ():
-        parts = os.path.normpath(str(value)).split(os.sep)
-        if len(parts) >= 2 and parts[0] == os.pardir and parts[1] not in ("", os.curdir, os.pardir):
-            names.add(parts[1])
-    return names
+    return mapping if isinstance(mapping, dict) else {}
+
+
+def _expand(value: object, folder: str, account_id: str) -> str | None:
+    """A ``library_destinations`` value as a path from the photos root, or None if it can't be one.
+
+    ``{folder}`` and ``{id}`` stand for the main account's. Empty, ``.``,
+    absolute, or reaching above the root is refused.
+    """
+    text = str(value).replace("{folder}", folder).replace("{id}", account_id).strip()
+    path = os.path.normpath(text) if text else ""
+    if path in ("", os.curdir, os.pardir) or os.path.isabs(path) or path.startswith(os.pardir + os.sep):
+        return None
+    return path
+
+
+def library_paths(config: dict | None, log: bool = False) -> dict[str, str]:
+    """Where the main account keeps each library it maps, as paths from the photos root.
+
+    A value that can't be a path (``_expand``) puts that library in
+    ``<folder>/<library>`` instead; ``log`` says so, once, where the
+    config is applied.
+    """
+    folder, account_id = primary_folder(config), primary_id(config)
+    paths = {}
+    for library, value in _mapping(config).items():
+        path = _expand(value, folder, account_id)
+        if path is None:
+            path = os.path.join(folder, str(library))
+            if log:
+                LOGGER.error(
+                    f"photos.library_destinations.{library}: {value!r} is empty, absolute or reaches above "
+                    f"the photos folder. Paths start at the photos folder. Using {path}.",
+                )
+        paths[str(library)] = path
+    return paths
+
+
+def outside_folders(config: dict | None) -> set[str]:
+    """Top-level photo folders the main account's mapped libraries use.
+
+    The move keeps them where they are, and no member can take one as
+    their folder.
+    """
+    return {path.split(os.sep)[0] for path in library_paths(config).values()}
 
 
 def _same_folder(a: str, b: str) -> bool:
@@ -444,41 +479,44 @@ def primary_config(config: dict | None) -> dict | None:
     if not config or not household_mode(config):
         return config
     folder = primary_folder(config)
-    if not move_done(folder):
+    done = move_done(folder)
+    if not done:
         old = moved_folder()
-        if old is None:
-            return config
-        return {**config, HOLD_KEY: old}
+        if old is not None:
+            return {**config, HOLD_KEY: old}
+    mapped = bool(_mapping(config))
+    if not done and not mapped:
+        return config
     effective = copy.deepcopy(config)
-    for section, default in (("photos", DEFAULT_PHOTOS_DESTINATION), ("drive", DEFAULT_DRIVE_DESTINATION)):
-        if section in effective:
-            value = effective[section]
-            value = dict(value) if isinstance(value, dict) else {}
-            value["destination"] = os.path.join(_destination(value, default), folder)
-            effective[section] = value
-    photos = effective.get("photos")
-    mapping = photos.get("library_destinations") if isinstance(photos, dict) else None
-    if isinstance(mapping, dict):
-        for library, value in list(mapping.items()):
-            parts = os.path.normpath(str(value)).split(os.sep)
-            if parts[0] == os.pardir and (len(parts) < 2 or parts[1] in (os.curdir, os.pardir)):
-                inside = os.path.basename(os.path.normpath(str(value)).replace(os.pardir, "").strip(os.sep)) or library
-                LOGGER.error(
-                    f"photos.library_destinations.{library}: {value} reaches above the photos folder; "
-                    f"use ../<folder> for a folder beside the accounts' ones. Using {inside} inside the main account's folder.",
-                )
-                mapping[library] = inside
-    effective[SPACE_KEY] = folder
+    if mapped:
+        # Paths from the photos root: its files are already where they say,
+        # before the move and after, so the photos destination stays the root.
+        effective["photos"]["library_destinations"] = library_paths(config, log=True)
+        effective[ROOT_KEY] = folder
+    if done:
+        sections = (("drive", DEFAULT_DRIVE_DESTINATION),)
+        if not mapped:
+            sections = (("photos", DEFAULT_PHOTOS_DESTINATION), *sections)
+        for section, default in sections:
+            if section in effective:
+                value = effective[section]
+                value = dict(value) if isinstance(value, dict) else {}
+                value["destination"] = os.path.join(_destination(value, default), folder)
+                effective[section] = value
+        effective[SPACE_KEY] = folder
     return effective
 
 
-def marker_dir(config: dict, destination: str) -> str:
+def marker_dir(config: dict, destination: str, service: str) -> str:
     """Where the ``.mounted`` marker for a destination lives.
 
     At the top of ``photos/`` or ``drive/``: the mount is that folder,
-    not an account's space inside it.
+    not an account's space inside it. Photos for a main account that maps
+    its libraries from the root have no space: the destination is the top.
     """
-    return os.path.dirname(destination) if config.get(SPACE_KEY) else destination
+    if not config.get(SPACE_KEY) or (service == "photos" and config.get(ROOT_KEY)):
+        return destination
+    return os.path.dirname(destination)
 
 
 def _drive_entry(config: dict | None, account_id: str) -> dict:
@@ -537,7 +575,10 @@ def shared_library_folder(config: dict | None) -> str | None:
         return None
     destination = str(photos.get("destination") or "photos").strip("/")
     mapping = photos.get("library_destinations") if isinstance(photos.get("library_destinations"), dict) else {}
-    subdir = next((str(folder) for name, folder in mapping.items() if _is_shared(str(name))), "")
+    subdir = next((str(folder) for name, folder in mapping.items() if _is_shared(str(name))), None)
+    if subdir is None:
+        # With paths from the photos root, a library the mapping doesn't name is kept in the main folder.
+        subdir = str(config.get(ROOT_KEY) or "")
     subdir = subdir.strip("/")
     if os.path.basename(subdir).startswith("SharedSync-"):
         subdir = os.path.dirname(subdir)
