@@ -360,7 +360,7 @@ def sync_album(
     return result
 
 
-def remove_obsolete(destination_path, files):
+def remove_obsolete(destination_path, files, exclude_dirs=None):
     """Remove local obsolete file.
 
     Legacy function - now delegates to photo_cleanup_utils.
@@ -368,11 +368,12 @@ def remove_obsolete(destination_path, files):
     Args:
         destination_path: Path to search for obsolete files
         files: Set of files that should be kept
+        exclude_dirs: Directories to leave alone, such as the Shared Albums folder
 
     Returns:
         Set of removed file paths
     """
-    return remove_obsolete_files(destination_path, files)
+    return remove_obsolete_files(destination_path, files, exclude_dirs=exclude_dirs)
 
 
 def sync_photos(config, photos):
