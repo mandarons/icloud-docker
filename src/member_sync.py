@@ -168,7 +168,7 @@ def _mount_ok(member: dict) -> bool:
 
     destination = config_parser.prepare_photos_destination(config=member)
     return _check_mount_marker(
-        destinations=[accounts.marker_dir(member, destination)],
+        destinations=[accounts.marker_dir(member, destination, "photos")],
         marker_filename=config_parser.get_mount_marker_filename(config=member),
         required=config_parser.get_photos_require_mount_marker(config=member),
         service_name="Photos",
@@ -201,7 +201,7 @@ def _drive_mounted(member: dict) -> bool:
         config_parser.get_root_destination_path(config=member),
         config_parser.get_drive_destination_path(config=member),
     )
-    return os.path.isfile(os.path.join(accounts.marker_dir(member, path), marker))
+    return os.path.isfile(os.path.join(accounts.marker_dir(member, path, "drive"), marker))
 
 
 def _drive_pass(api, member: dict) -> str | None:
