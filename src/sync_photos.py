@@ -11,7 +11,7 @@ import os
 import requests
 from icloudpy import exceptions
 
-from src import config_parser, configure_icloudpy_logging, get_logger, recycle_bin
+from src import accounts, config_parser, configure_icloudpy_logging, get_logger, recycle_bin
 from src.album_sync_orchestrator import sync_album_photos
 from src.download_report import log_download_summary, reset_download_report
 from src.hardlink_registry import create_hardlink_registry
@@ -514,6 +514,10 @@ def sync_photos(config, photos):
         exclude = {marker_filename}
         limit = config_parser.get_photos_obsolete_delete_limit_percent(config=config)
         bin_ = recycle_bin.from_config(config, "photos")
+        # In an account's own space the root can be cleaned too: nothing
+        # else of anyone's is in it.
+        space = config.get(accounts.SPACE_KEY) or ""
+        root_cleaned = False
         if library_destinations:
             for library in libraries:
                 if library in failed_libraries:
@@ -530,7 +534,26 @@ def sync_photos(config, photos):
                     )
                     continue
                 lib_dest = _library_destination(destination_path, library, library_destinations)
-                if lib_dest == destination_path:
+                exclude_dirs = None
+                if space and _is_mapped(library, library_destinations) and _lands_at(destination_path, lib_dest):
+                    # Mapped to the space's own root (``""``): clean the root,
+                    # but not the folders other libraries are mapped to.
+                    if root_cleaned:
+                        continue
+                    if _root_libraries_unsafe(
+                        libraries,
+                        destination_path,
+                        library_destinations,
+                        failed_libraries | indexing_libraries,
+                    ):
+                        LOGGER.warning(
+                            f"Skipping obsolete-file cleanup of {destination_path}: a library "
+                            f"that is stored there could not be read, or is still being indexed.",
+                        )
+                        continue
+                    root_cleaned = True
+                    exclude_dirs = _mapped_directories(destination_path, library_destinations)
+                elif lib_dest == destination_path:
                     # An unmapped library falls through to the shared root,
                     # which holds every other library's tree -- and anything
                     # else the user keeps there. Cleaning it on behalf of one
@@ -543,12 +566,16 @@ def sync_photos(config, photos):
                         f"shared root and cleaning it would affect other libraries.",
                     )
                     continue
+                subfolder = _bin_subfolder(lib_dest, destination_path, library)
+                if space:
+                    subfolder = os.path.normpath(os.path.join(space, subfolder))
                 remove_obsolete_files(
                     lib_dest,
                     files,
                     exclude_filenames=exclude,
                     limit_percent=limit,
-                    recycle_bin=bin_ and bin_.within(_bin_subfolder(lib_dest, destination_path, library)),
+                    recycle_bin=bin_ and bin_.within(subfolder),
+                    exclude_dirs=exclude_dirs,
                 )
         elif failed_libraries:
             # One shared destination: ``files`` cannot say which library a
@@ -572,11 +599,51 @@ def sync_photos(config, photos):
                 files,
                 exclude_filenames=exclude,
                 limit_percent=limit,
-                recycle_bin=bin_,
+                recycle_bin=bin_.within(space) if bin_ and space else bin_,
             )
 
     log_download_summary()
     return total_successful, total_failed
+
+
+def _is_mapped(library: str, library_destinations: dict) -> bool:
+    """Whether ``library_destinations`` names this library, as ``_library_destination`` reads it."""
+    return library in library_destinations or (
+        library.startswith("SharedSync-") and "SharedLibrary" in library_destinations
+    )
+
+
+def _lands_at(destination_path: str, lib_dest: str) -> bool:
+    """Whether a library's resolved folder is the destination itself (``""`` joins to ``dest/``)."""
+    return os.path.normpath(lib_dest) == os.path.normpath(destination_path)
+
+
+def _root_libraries_unsafe(libraries, destination_path: str, library_destinations: dict, unsafe: set) -> bool:
+    """Whether a library stored at the destination's root failed or is indexing.
+
+    Cleaning the root judges every file under it, so one such library
+    makes the whole walk untrustworthy.
+    """
+    return any(
+        library in unsafe
+        and _lands_at(destination_path, _library_destination(destination_path, library, library_destinations))
+        for library in libraries
+    )
+
+
+def _mapped_directories(destination_path: str, library_destinations: dict) -> set[str]:
+    """Folders under the destination that libraries are mapped to, for the root walk to leave alone.
+
+    Every mapping counts, synced or not: a library filtered out of this
+    run still keeps its files there.
+    """
+    root = os.path.normpath(destination_path)
+    directories = set()
+    for subdir in library_destinations.values():
+        path = os.path.normpath(os.path.join(root, subdir))
+        if path != root and path.startswith(root + os.sep):
+            directories.add(path)
+    return directories
 
 
 def _bin_subfolder(lib_dest: str, destination_path: str, library: str) -> str:
