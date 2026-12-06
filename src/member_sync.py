@@ -167,7 +167,7 @@ def _mount_ok(member: dict) -> bool:
 
     destination = config_parser.prepare_photos_destination(config=member)
     return _check_mount_marker(
-        destinations=[destination],
+        destinations=[accounts.marker_dir(member, destination)],
         marker_filename=config_parser.get_mount_marker_filename(config=member),
         required=config_parser.get_photos_require_mount_marker(config=member),
         service_name="Photos",
@@ -186,26 +186,29 @@ def _report(api, member: dict) -> None:
     _status("review", None, report=report, checked=None, total=None)
 
 
-def _drive_mounted(config: dict, member: dict) -> bool:
+def _drive_mounted(member: dict) -> bool:
     """Whether the Drive volume is there, checked before anything is created.
 
-    The member's own marker counts, and so does the main account's: their
-    folders sit side by side on the same volume. Creating the member's
-    folder first would, with the volume missing, write into the container.
+    The marker sits at the top of the Drive folder, above the member's
+    own. Creating the member's folder first would, with the volume
+    missing, write into the container.
     """
     if not config_parser.get_drive_require_mount_marker(config=member):
         return True
     marker = config_parser.get_mount_marker_filename(config=member)
-    folders = [accounts.drive_folder(member), accounts.drive_folder(config)]
-    return any(folder and os.path.isfile(os.path.join(folder, marker)) for folder in folders)
+    path = os.path.join(
+        config_parser.get_root_destination_path(config=member),
+        config_parser.get_drive_destination_path(config=member),
+    )
+    return os.path.isfile(os.path.join(accounts.marker_dir(member, path), marker))
 
 
-def _drive_pass(api, config: dict, member: dict) -> str | None:
+def _drive_pass(api, member: dict) -> str | None:
     """Back up the member's Drive; a sentence for their card when it can't."""
     from src import sync_drive
     from src.sync import _list_local_files
 
-    if not _drive_mounted(config, member):
+    if not _drive_mounted(member):
         LOGGER.warning("Member sync: Drive skipped, its folder's .mounted marker is missing")
         return "Drive is paused: its folder isn't mounted."
     destination = config_parser.prepare_drive_destination(config=member)
@@ -230,7 +233,7 @@ def _drive_pass(api, config: dict, member: dict) -> str | None:
     return None
 
 
-def _pass(api, config: dict, member: dict, adopt: str | None, drive_problem: str | None = None) -> None:
+def _pass(api, member: dict, adopt: str | None) -> None:
     from src import photo_adopt, sync_photos
 
     _status("syncing")
@@ -250,7 +253,7 @@ def _pass(api, config: dict, member: dict, adopt: str | None, drive_problem: str
         errors=failed,
         duration_seconds=time.time() - started,
     )
-    detail = _drive_pass(api, config, member) if "drive" in member else drive_problem
+    detail = _drive_pass(api, member) if "drive" in member else None
     _status("ok", detail, adopted=adopter.adopted if adopter else None)
 
 
@@ -272,24 +275,24 @@ def _shared_owners(members: list[accounts.Account]) -> dict[str, str]:
 
 def _with_own_shared_library(
     api,
-    config: dict,
     member: dict,
     account: accounts.Account,
     owners: dict[str, str],
-    others: list[str],
 ) -> dict:
     """Add the Shared Library this member owns, unless another account backs it up.
 
     Only a library's owner lists it among their own libraries, so this is
     the member's own. Each library goes to exactly one account, which
-    ``owners`` tracks across the cycle.
+    ``owners`` tracks across the cycle. It lands in ``Shared`` inside the
+    member's folder (``Shared/<zone>`` when there is more than one), the
+    personal library keeping the folder's root.
     """
     try:
         zones = [name for name in api.photos.libraries if str(name).startswith("SharedSync-")]
     except Exception as e:  # noqa: BLE001 - the personal library still syncs
         LOGGER.warning(f"Member sync: could not list {account.id}'s libraries: {e!s}")
         return member
-    shared = None
+    mine = []
     for zone in zones:
         owner = owners.setdefault(zone, account.id)
         if owner != account.id:
@@ -297,26 +300,20 @@ def _with_own_shared_library(
                 f"Member sync: {account.id}'s Shared Library is already backed up by {owner or 'the main account'}.",
             )
             continue
-        folder = accounts.shared_zone_folder(config, zone, account.id)
-        problem = accounts.folder_conflict(config, member, others, folder=accounts.photos_path(member, folder))
-        if problem:
-            LOGGER.warning(f"Member sync: not backing up {account.id}'s Shared Library: {problem}")
-            continue
+        mine.append(zone)
+    shared = None
+    if mine:
         photos = member["photos"]
-        photos["filters"]["libraries"].append(zone)
-        photos["library_destinations"][zone] = folder
-        shared = folder
+        mapping = photos["library_destinations"] = {"PrimarySync": ""}
+        for zone in mine:
+            photos["filters"]["libraries"].append(zone)
+            mapping[zone] = "Shared" if len(mine) == 1 else os.path.join("Shared", zone)
+        shared = mapping[mine[0]]
     web_signals.record_member(shared_library=shared)
     return member
 
 
-def run_member(
-    config: dict,
-    account: accounts.Account,
-    others: list[str],
-    other_drives: list[str] = (),
-    owners: dict[str, str] | None = None,
-) -> None:
+def run_member(config: dict, account: accounts.Account, owners: dict[str, str] | None = None) -> None:
     """One cycle for one member, inside their state and log context."""
     member = accounts.member_config(config, account)
     with web_signals.as_account(account.id):
@@ -326,16 +323,6 @@ def run_member(
                 "Photos isn't set up for the main account, so there is nothing to share.",
             )
             return
-        conflict = accounts.folder_conflict(config, member, others)
-        if conflict:
-            LOGGER.error(f"Member sync: not syncing {account.id}: {conflict}")
-            _status("blocked", f"Not syncing: {conflict}.")
-            return
-        drive_problem = accounts.drive_conflict(config, member, other_drives)
-        if drive_problem:
-            # Photos carry on; only Drive waits for a safe folder.
-            LOGGER.warning(f"Member sync: {account.id}: {drive_problem}")
-            member.pop("drive", None)
         if not account.username or not accounts.session_saved(account.id):
             _status("needs_sign_in", "Waiting for the first sign-in.")
             return
@@ -351,8 +338,8 @@ def run_member(
             if not state.get("report"):
                 _report(api, member)
             return
-        member = _with_own_shared_library(api, config, member, account, {} if owners is None else owners, others)
-        _pass(api, config, member, adopt, drive_problem)
+        member = _with_own_shared_library(api, member, account, {} if owners is None else owners)
+        _pass(api, member, adopt)
 
 
 def run_once(config: dict | None) -> None:
@@ -360,15 +347,10 @@ def run_once(config: dict | None) -> None:
     if not config:
         return
     members = accounts.get_accounts(config)
-    configs = {a.id: accounts.member_config(config, a) for a in members}
-    folders = {i: accounts.member_folder(c) for i, c in configs.items()}
-    drives = {i: accounts.drive_folder(c) for i, c in configs.items()}
     owners = _shared_owners(members)
     for account in members:
-        others = [folder for other, folder in folders.items() if other != account.id]
-        other_drives = [folder for other, folder in drives.items() if other != account.id and folder]
         try:
-            run_member(config, account, others, other_drives, owners)
+            run_member(config, account, owners)
         except Exception as e:  # noqa: BLE001 - one member must not stop the others
             LOGGER.exception(f"Member sync: {account.id} failed")
             with web_signals.as_account(account.id):

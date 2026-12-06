@@ -17,6 +17,7 @@ from src import (
     DEFAULT_RETRY_LOGIN_INTERVAL_SEC,
     ENV_CONFIG_FILE_PATH_KEY,
     ENV_ICLOUD_PASSWORD_KEY,
+    accounts,
     apply_default_request_timeout,
     config_parser,
     configure_icloudpy_logging,
@@ -780,7 +781,7 @@ def _perform_drive_sync(config, api, sync_state: SyncState, drive_sync_interval:
         # at zero sleep into a tight busy loop that floods logs and
         # burns CPU until the user touches the marker.
         if not _check_mount_marker(
-            destinations=[destination_path],
+            destinations=[accounts.marker_dir(config, destination_path)],
             marker_filename=config_parser.get_mount_marker_filename(config=config),
             required=config_parser.get_drive_require_mount_marker(config=config),
             service_name="Drive",
@@ -863,7 +864,7 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
         # without advancing the countdown so the next interval re-checks
         # once the user fixes the mount + touches the marker file.
         if not _check_mount_marker(
-            destinations=[destination_path],
+            destinations=[accounts.marker_dir(config, destination_path)],
             marker_filename=config_parser.get_mount_marker_filename(config=config),
             required=config_parser.get_photos_require_mount_marker(config=config),
             service_name="Photos",
@@ -1792,6 +1793,8 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                 return
             sleep(DEFAULT_RETRY_LOGIN_INTERVAL_SEC)
             continue
+        # Household mode: the main account's files live in its own folder.
+        config = accounts.primary_config(config)
 
         # Log sync intervals once at startup
         if not startup_logged:

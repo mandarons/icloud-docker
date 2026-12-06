@@ -29,14 +29,14 @@ ME = accounts.Account("member", MEMBER)
 
 
 class TestMemberDrive(_Dirs):
-    def test_beside_the_main_accounts_folder(self):
+    def test_in_a_folder_of_its_own(self):
         member = accounts.member_config(_with_drive(self.root), ME)
-        self.assertEqual(member["drive"]["destination"], "drive/member")
+        self.assertEqual(member["drive"]["destination"], "drive/Main/member")
         self.assertNotIn("filters", member["drive"])
         self.assertNotIn("ignore", member["drive"])
         self.assertFalse(member["drive"]["remove_obsolete"])
         self.assertEqual(member["drive"]["sync_interval"], 600)
-        self.assertEqual(accounts.drive_folder(member), os.path.join(self.root, "drive", "member"))
+        self.assertEqual(member[accounts.SPACE_KEY], "member")
 
     def test_entry_settings(self):
         entry = {
@@ -50,12 +50,14 @@ class TestMemberDrive(_Dirs):
         }
         with self.assertLogs(accounts.LOGGER, "WARNING") as logs:
             member = accounts.member_config(_with_drive(self.root, entry), ME)
+        # The folder setting replaces a destination of its own.
         self.assertEqual(
             (member["drive"]["destination"], member["drive"]["remove_obsolete"]),
-            ("drive/M", True),
+            ("drive/Main/member", True),
         )
         self.assertNotIn("enabled", member["drive"])
         self.assertIn("drive.filters", "\n".join(logs.output))
+        self.assertIn("drive.destination", "\n".join(logs.output))
 
     def test_on_and_off(self):
         for value, on in (
@@ -72,27 +74,6 @@ class TestMemberDrive(_Dirs):
         no_drive = _config(self.root)
         no_drive.pop("drive")
         self.assertFalse(accounts.drive_enabled(no_drive, ME))
-        self.assertIsNone(accounts.drive_folder(no_drive))
-        self.assertIsNone(accounts.drive_conflict(no_drive, accounts.member_config(no_drive, ME)))
-
-    def test_folder_safety(self):
-        config = _with_drive(self.root)
-        member = accounts.member_config(config, ME)
-        self.assertIsNone(accounts.drive_conflict(config, member))
-        other = os.path.join(self.root, "drive", "member")
-        self.assertIn("another member", accounts.drive_conflict(config, member, [other]))
-        # The main account's Drive at the volume root: no folder beside it.
-        rooted = _with_drive(self.root, destination="drive")
-        self.assertIn(
-            "fills the whole drive folder",
-            accounts.drive_conflict(rooted, accounts.member_config(rooted, ME)),
-        )
-        # An entry pointing inside the main account's folder.
-        inside = _with_drive(self.root, {"id": "member", "username": MEMBER, "drive": {"destination": "drive/Main/x"}})
-        self.assertIn(
-            "inside the main account's",
-            accounts.drive_conflict(inside, accounts.member_config(inside, ME)),
-        )
 
 
 class TestDriveSwitchInConfig(_Dirs):
@@ -124,6 +105,7 @@ class TestMemberDrivePass(_Dirs):
         self.config = _with_drive(self.root)
         self.member = accounts.member_config(self.config, ME)
         self.main_marker = os.path.join(self.root, "drive", "Main", ".mounted")
+        self.folder = os.path.join(self.root, "drive", "Main", "member")
 
     def test_mount_check_before_anything_is_created(self):
         with patch.object(
@@ -131,22 +113,25 @@ class TestMemberDrivePass(_Dirs):
             "get_drive_require_mount_marker",
             return_value=True,
         ):
-            self.assertFalse(member_sync._drive_mounted(self.config, self.member))  # noqa: SLF001
-            note = member_sync._drive_pass(MagicMock(), self.config, self.member)  # noqa: SLF001
+            self.assertFalse(member_sync._drive_mounted(self.member))  # noqa: SLF001
+            note = member_sync._drive_pass(MagicMock(), self.member)  # noqa: SLF001
             self.assertIn("isn't mounted", note)
-            self.assertFalse(os.path.exists(os.path.join(self.root, "drive", "member")))
+            self.assertFalse(os.path.exists(self.folder))
+            # The marker sits at the top of the Drive folder, not in the member's.
+            _write(os.path.join(self.root, "drive", "Main", "member", ".mounted"), 0)
+            self.assertFalse(member_sync._drive_mounted(self.member))  # noqa: SLF001
             _write(self.main_marker, 0)
-            self.assertTrue(member_sync._drive_mounted(self.config, self.member))  # noqa: SLF001
+            self.assertTrue(member_sync._drive_mounted(self.member))  # noqa: SLF001
         with patch.object(
             member_sync.config_parser,
             "get_drive_require_mount_marker",
             return_value=False,
         ):
-            self.assertTrue(member_sync._drive_mounted(self.config, {}))  # noqa: SLF001
+            self.assertTrue(member_sync._drive_mounted({}))  # noqa: SLF001
 
     def _run(self, effect=None):
         _write(self.main_marker, 0)
-        folder = os.path.join(self.root, "drive", "member")
+        folder = self.folder
 
         def fake(config, drive):
             _write(os.path.join(folder, "new.txt"), 3)
@@ -158,7 +143,7 @@ class TestMemberDrivePass(_Dirs):
             patch("src.sync_drive.sync_drive", side_effect=fake),
         ):
             _write(os.path.join(folder, "old.txt"), 1)
-            note = member_sync._drive_pass(MagicMock(), self.config, self.member)  # noqa: SLF001
+            note = member_sync._drive_pass(MagicMock(), self.member)  # noqa: SLF001
             return note, web_signals.get_sync_state("drive")
 
     def test_counts(self):
@@ -176,22 +161,6 @@ class TestMemberDrivePass(_Dirs):
         self.assertEqual(note, "Drive's last pass failed: gone")
         self.assertFalse(state.get("running_since"))
 
-    def test_a_drive_problem_leaves_photos_running(self):
-        config = _with_drive(self.root, destination="drive")
-        _write(os.path.join(accounts.cookie_directory("member"), "s"), 1)
-        _write(os.path.join(self.root, "photos", ".mounted"), 0)
-        api = MagicMock()
-        api.requires_2fa = False
-        with (
-            patch.object(member_sync, "_resume", return_value=api),
-            patch.object(member_sync, "_pass") as real_pass,
-            self.assertLogs(member_sync.LOGGER, "WARNING"),
-        ):
-            member_sync.run_member(config, ME, [])
-        member, problem = real_pass.call_args.args[2], real_pass.call_args.args[4]
-        self.assertNotIn("drive", member)
-        self.assertIn("fills the whole drive folder", problem)
-
     def test_the_pass_runs_drive_after_photos(self):
         api = MagicMock()
         with (
@@ -199,12 +168,12 @@ class TestMemberDrivePass(_Dirs):
             patch("src.sync_photos.sync_photos", return_value=(1, 0)),
             patch.object(member_sync, "_drive_pass", return_value="Drive is paused.") as drive,
         ):
-            member_sync._pass(api, self.config, self.member, None)  # noqa: SLF001
+            member_sync._pass(api, self.member, None)  # noqa: SLF001
             self.assertEqual(web_signals.get_member()["detail"], "Drive is paused.")
             drive.assert_called_once()
             self.member.pop("drive")
-            member_sync._pass(api, self.config, self.member, None, "Drive is off: x.")  # noqa: SLF001
-            self.assertEqual(web_signals.get_member()["detail"], "Drive is off: x.")
+            member_sync._pass(api, self.member, None)  # noqa: SLF001
+            self.assertIsNone(web_signals.get_member().get("detail"))
 
 
 class _Web(_Dirs):
