@@ -17,10 +17,12 @@ from src import (
     DEFAULT_RETRY_LOGIN_INTERVAL_SEC,
     ENV_CONFIG_FILE_PATH_KEY,
     ENV_ICLOUD_PASSWORD_KEY,
+    accounts,
     apply_default_request_timeout,
     config_parser,
     configure_icloudpy_logging,
     get_logger,
+    household_move,
     notify,
     read_config,
     sync_drive,
@@ -202,6 +204,38 @@ def _publish_running(service: str, running: bool) -> None:
         web_signals.record_service_running(service, running=running)
     except Exception as e:  # pragma: no cover - signalling is advisory
         LOGGER.warning(f"Could not publish {service} sync state: {e!s}")
+
+
+def _record_completion(service: str, stats) -> None:
+    """Persist a finished pass's numbers for the web dashboard.
+
+    Best-effort: a failed write never affects the sync. ``stats`` is None
+    when the service did not run this cycle, and nothing is recorded.
+    """
+    if stats is None:
+        return
+    try:
+        from src import web_signals
+
+        if service == "drive":
+            web_signals.record_sync_completion(
+                service="drive",
+                files_downloaded=stats.files_downloaded,
+                files_skipped=stats.files_skipped,
+                files_removed=stats.files_removed,
+                errors=len(stats.errors),
+                duration_seconds=stats.duration_seconds,
+            )
+        else:
+            web_signals.record_sync_completion(
+                service="photos",
+                files_downloaded=stats.photos_downloaded,
+                files_skipped=stats.photos_skipped,
+                errors=len(stats.errors),
+                duration_seconds=stats.duration_seconds,
+            )
+    except Exception as e:
+        LOGGER.debug(f"web_signals: record_sync_completion raised: {e!s}")
 
 
 def _maybe_refresh_trust(config, api) -> None:
@@ -717,6 +751,20 @@ def _list_local_files(destination_path: str) -> set[str] | None:
     return files
 
 
+def _held_back(config, service: str) -> bool:
+    """Whether the main account's pass waits for a renamed household folder.
+
+    The folder setting no longer names the folder its files moved into, so
+    syncing now would download everything again at the old root.
+    """
+    if not config.get(accounts.HOLD_KEY):
+        return False
+    from src import household_move
+
+    LOGGER.warning(f"Skipping {service}: {household_move.renamed_message(config)}.")
+    return True
+
+
 def _perform_drive_sync(config, api, sync_state: SyncState, drive_sync_interval: int):
     """
     Execute drive synchronization if enabled.
@@ -735,6 +783,10 @@ def _perform_drive_sync(config, api, sync_state: SyncState, drive_sync_interval:
 
         from src.sync_stats import DriveStats
 
+        if _held_back(config, "drive"):
+            sync_state.drive_time_remaining = drive_sync_interval
+            return None
+
         start_time = time.time()
         stats = DriveStats()
 
@@ -748,7 +800,7 @@ def _perform_drive_sync(config, api, sync_state: SyncState, drive_sync_interval:
         # at zero sleep into a tight busy loop that floods logs and
         # burns CPU until the user touches the marker.
         if not _check_mount_marker(
-            destinations=[destination_path],
+            destinations=[accounts.marker_dir(config, destination_path, "drive")],
             marker_filename=config_parser.get_mount_marker_filename(config=config),
             required=config_parser.get_drive_require_mount_marker(config=config),
             service_name="Drive",
@@ -822,6 +874,10 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
 
         from src.sync_stats import PhotoStats
 
+        if _held_back(config, "photos"):
+            sync_state.photos_time_remaining = photos_sync_interval
+            return None
+
         start_time = time.time()
         stats = PhotoStats()
 
@@ -831,7 +887,7 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
         # without advancing the countdown so the next interval re-checks
         # once the user fixes the mount + touches the marker file.
         if not _check_mount_marker(
-            destinations=[destination_path],
+            destinations=[accounts.marker_dir(config, destination_path, "photos")],
             marker_filename=config_parser.get_mount_marker_filename(config=config),
             required=config_parser.get_photos_require_mount_marker(config=config),
             service_name="Photos",
@@ -1760,6 +1816,13 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                 return
             sleep(DEFAULT_RETRY_LOGIN_INTERVAL_SEC)
             continue
+        # Household mode: a requested move of the main account's files into
+        # its own folder happens here, before anything syncs.
+        try:
+            household_move.run(config)
+        except Exception as e:  # noqa: BLE001 -- a failed move must not stop the sync
+            LOGGER.error(f"Household move failed: {e!s}")
+        config = accounts.primary_config(config)
 
         # Log sync intervals once at startup
         if not startup_logged:
@@ -1853,6 +1916,10 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                         sync_state,
                         drive_sync_interval,
                     )
+                    # Recorded as each service finishes, not at the end of
+                    # the cycle: otherwise the dashboard's Drive card shows
+                    # the previous pass until a long Photos pass ends.
+                    _record_completion("drive", drive_stats)
                     photos_stats, photos_failed = _run_service(
                         "photos",
                         _perform_photos_sync,
@@ -1862,6 +1929,7 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                         photos_sync_interval,
                     )
                     failed = drive_failed or photos_failed
+                    _record_completion("photos", photos_stats)
 
                     # Populate summary with statistics
                     summary.drive_stats = drive_stats
@@ -1906,38 +1974,6 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                         ),
                         data=cycle_data,
                     )
-
-                    # Persist per-service last-sync state for the web
-                    # dashboard. Best-effort — if the JSON write fails
-                    # the sync itself is unaffected.
-                    try:
-                        from src import web_signals as _ws
-
-                        if drive_stats is not None:
-                            _ws.record_sync_completion(
-                                service="drive",
-                                files_downloaded=drive_stats.files_downloaded,
-                                files_skipped=drive_stats.files_skipped,
-                                files_removed=drive_stats.files_removed,
-                                errors=len(drive_stats.errors),
-                                duration_seconds=drive_stats.duration_seconds,
-                            )
-                        if photos_stats is not None:
-                            _ws.record_sync_completion(
-                                service="photos",
-                                files_downloaded=photos_stats.photos_downloaded,
-                                files_skipped=photos_stats.photos_skipped,
-                                errors=len(photos_stats.errors),
-                                duration_seconds=photos_stats.duration_seconds,
-                            )
-                    except (
-                        ImportError
-                    ):  # pragma: no cover — best-effort fallback for builds without web_signals
-                        pass
-                    except Exception as e:
-                        LOGGER.debug(
-                            f"web_signals: record_sync_completion raised: {e!s}",
-                        )
 
                     # Send usage statistics (anonymized summary data)
                     try:

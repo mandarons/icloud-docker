@@ -6,6 +6,7 @@ that are no longer on the server.
 
 ___author___ = "Mandar Patil <mandarons@pm.me>"
 
+import os
 from pathlib import Path
 
 from src import DEFAULT_OBSOLETE_DELETE_LIMIT_PERCENT, get_logger
@@ -19,6 +20,7 @@ def remove_obsolete_files(
     exclude_filenames: set[str] | None = None,
     limit_percent: int = DEFAULT_OBSOLETE_DELETE_LIMIT_PERCENT,
     recycle_bin=None,
+    exclude_dirs: set[str] | None = None,
 ) -> set[str]:
     """Remove local obsolete files that are no longer on server.
 
@@ -30,6 +32,9 @@ def remove_obsolete_files(
             protect the mount-marker sentinel file from cleanup.
         recycle_bin: ``RecycleBin`` to move removed files to instead of
             deleting them. The delete limit applies the same either way.
+        exclude_dirs: Folders (absolute paths) left out of the walk: their
+            files are neither removed nor counted. For a destination that
+            holds another library's folder.
 
     Returns:
         Set of paths that were removed
@@ -48,10 +53,13 @@ def remove_obsolete_files(
     # at full speed. Counting first makes that recoverable.
     candidates = []
     present = 0
+    skipped = tuple(str(Path(d).absolute()) + os.sep for d in exclude_dirs or ())
     for path in Path(destination_path).rglob("*"):
         if not path.is_file():
             continue
         local_file = str(path.absolute())
+        if skipped and local_file.startswith(skipped):
+            continue
         if recycle_bin and recycle_bin.contains(local_file):
             continue  # what is in the bin is not part of the library
         present += 1
