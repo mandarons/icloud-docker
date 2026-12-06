@@ -210,7 +210,7 @@ class TestPrimaryPaths(_Pages):
         self._old_install()
         household_move.request()
         household_move.run(self.config)
-        self.config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "Shared"}
+        self.config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "{folder}/Shared"}
         page = self._get("/household/alex")
         self.assertIn("photos/main/Shared", page)
 

@@ -75,7 +75,7 @@ class TestState(_Move):
             self.config[service]["require_mount_marker"] = True
 
     def test_a_folder_a_library_points_at_stays(self):
-        self.config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "../Shared"}
+        self.config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "Shared"}
         self._old_install()
         moving = {e["service"]: e for e in household_move.plan(self.config)}
         # All Photos and loose.txt move; Shared stays where it is.

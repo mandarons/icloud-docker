@@ -337,7 +337,7 @@ def _build_service(config: dict, service: str, marker_filename: str) -> dict[str
         name = "Drive"
         library_destinations = {}
 
-    marker_path = os.path.join(accounts.marker_dir(config, destination), marker_filename)
+    marker_path = os.path.join(accounts.marker_dir(config, destination, service), marker_filename)
     state = web_signals.get_sync_state(service=service)
     stats = None
     if state:

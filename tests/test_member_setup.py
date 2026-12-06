@@ -130,6 +130,7 @@ class TestIdentity(_Dirs):
 class TestCollisions(_Dirs):
     def _config(self, *entries):
         config = _config(self.root)
+        del config["photos"]["library_destinations"]
         config["accounts"] = list(entries)
         return config
 
@@ -163,7 +164,7 @@ class TestCollisions(_Dirs):
 
     def test_a_folder_the_main_account_points_a_library_at(self):
         config = self._config({"id": "alex"}, {"id": "sam", "folder": "shared"})
-        config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "../Shared"}
+        config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "Shared/lib"}
         with self.assertLogs(accounts.LOGGER, "WARNING"):
             self.assertEqual([a.id for a in accounts.get_accounts(config)], ["alex"])
         self.assertIn("main account keeps a library", accounts.get_blocked(config)["sam"])
@@ -198,10 +199,11 @@ class TestPrimaryConfig(_Dirs):
         self._moved()
         self.assertIs(accounts.primary_config(config), config)
         self.assertIsNone(accounts.primary_config(None))
-        self.assertEqual(accounts.marker_dir(config, "/x/photos"), "/x/photos")
+        self.assertEqual(accounts.marker_dir(config, "/x/photos", "photos"), "/x/photos")
 
     def test_unmoved_means_unchanged(self):
         config = _config(self.root)
+        del config["photos"]["library_destinations"]
         self.assertIs(accounts.primary_config(config), config)
         self._moved("someone-else")
         # Moved into another folder: held, not synced at the old root.
@@ -211,38 +213,74 @@ class TestPrimaryConfig(_Dirs):
 
     def test_moved_puts_everything_inside_its_folder(self):
         config = _config(self.root)
+        del config["photos"]["library_destinations"]
         config["photos"]["destination"] = "pics"
         del config["drive"]["destination"]
         self._moved()
         effective = accounts.primary_config(config)
         self.assertEqual(effective["photos"]["destination"], "pics/main")
         self.assertEqual(effective["drive"]["destination"], "drive/main")
-        self.assertEqual(effective["photos"]["library_destinations"], config["photos"]["library_destinations"])
         self.assertEqual(effective[accounts.SPACE_KEY], "main")
+        self.assertNotIn(accounts.ROOT_KEY, effective)
         self.assertEqual(config["photos"]["destination"], "pics")
         self.assertNotIn(accounts.SPACE_KEY, config)
-        self.assertEqual(accounts.marker_dir(effective, "/x/pics/main"), "/x/pics")
+        self.assertEqual(accounts.marker_dir(effective, "/x/pics/main", "photos"), "/x/pics")
+        self.assertEqual(accounts.marker_dir(effective, "/x/drive/main", "drive"), "/x/drive")
 
-    def test_a_library_can_sit_beside_the_accounts_folders(self):
+    def _mapped(self, mapping):
         config = _config(self.root)
-        config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "../Shared/lib", "x": "Albums"}
-        self._moved()
-        self.assertEqual(accounts.outside_folders(config), {"Shared"})
+        config["photos"]["library_destinations"] = mapping
+        return config
+
+    def test_mapped_paths_start_at_the_photos_root(self):
+        config = self._mapped({"PrimarySync": "{folder}", "SharedLibrary": "Shared", "Other": "{id}/Other/"})
+        config["photos"]["destination"] = "pics"
+        for _ in range(2):
+            # Before the move and after: the files are where the paths say.
+            effective = accounts.primary_config(config)
+            self.assertEqual(
+                effective["photos"]["library_destinations"],
+                {"PrimarySync": "main", "SharedLibrary": "Shared", "Other": "main/Other"},
+            )
+            self.assertEqual(effective["photos"]["destination"], "pics")
+            self.assertEqual(effective[accounts.ROOT_KEY], "main")
+            self.assertEqual(accounts.marker_dir(effective, "/x/pics", "photos"), "/x/pics")
+            self._moved()
+        # Drive is in the folder once moved, with its marker at the top.
+        self.assertEqual(effective["drive"]["destination"], "drive/main")
+        self.assertEqual(effective[accounts.SPACE_KEY], "main")
+        self.assertEqual(accounts.marker_dir(effective, "/x/drive/main", "drive"), "/x/drive")
+        self.assertEqual(config["photos"]["library_destinations"]["PrimarySync"], "{folder}")
+
+    def test_before_the_move_drive_is_where_it_was(self):
+        effective = accounts.primary_config(self._mapped({"PrimarySync": "{folder}"}))
+        self.assertEqual(effective["drive"]["destination"], "drive")
+        self.assertNotIn(accounts.SPACE_KEY, effective)
+        self.assertEqual(accounts.marker_dir(effective, "/x/drive", "drive"), "/x/drive")
+
+    def test_a_folder_name_can_be_a_path_from_the_root(self):
+        config = self._mapped({"PrimarySync": "{folder}", "SharedLibrary": "{folder}/Shared", "x": "Albums"})
+        self.assertEqual(accounts.outside_folders(config), {"main", "Albums"})
         effective = accounts.primary_config(config)
-        self.assertEqual(effective["photos"]["library_destinations"]["SharedLibrary"], "../Shared/lib")
-        self.assertEqual(accounts.shared_library_folder(effective), "photos/Shared/lib")
+        self.assertEqual(accounts.shared_library_folder(effective), "photos/main/Shared")
         self.assertEqual(accounts.outside_folders({"photos": None}), set())
         self.assertEqual(accounts.outside_folders({"photos": {"library_destinations": ["junk"]}}), set())
 
-    def test_a_library_never_reaches_above_the_photos_folder(self):
-        config = _config(self.root)
-        config["photos"]["library_destinations"] = {"SharedLibrary": "../../elsewhere", "other": ".."}
-        self._moved()
+    def test_a_shared_library_the_mapping_doesnt_name_is_in_the_main_folder(self):
+        effective = accounts.primary_config(self._mapped({"PrimarySync": "{folder}"}))
+        self.assertEqual(accounts.shared_library_folder(effective), "photos/main")
+
+    def test_a_path_that_cannot_be_one_goes_in_the_main_folder(self):
+        bad = {"A": "", "B": ".", "C": "/abs", "D": "..", "E": "../up", "F": "{folder}/../..", "G": "x/../y"}
+        config = self._mapped(bad)
+        self.assertEqual(accounts.outside_folders(config), {"main", "y"})
         with self.assertLogs(accounts.LOGGER, "ERROR") as logs:
             effective = accounts.primary_config(config)
-        self.assertEqual(effective["photos"]["library_destinations"], {"SharedLibrary": "elsewhere", "other": "other"})
-        self.assertIn("reaches above the photos folder", logs.output[0])
-        self.assertEqual(accounts.outside_folders(config), set())
+        paths = effective["photos"]["library_destinations"]
+        self.assertEqual({k: v for k, v in paths.items() if k != "G"}, {k: f"main/{k}" for k in "ABCDEF"})
+        self.assertEqual(paths["G"], "y")
+        self.assertEqual(len(logs.output), 6)
+        self.assertIn("Paths start at the photos folder", logs.output[0])
 
     def test_a_section_the_config_lacks_stays_off(self):
         config = _config(self.root)
@@ -254,12 +292,20 @@ class TestPrimaryConfig(_Dirs):
         self.assertEqual(effective["photos"], {"destination": "photos/main"})
 
     def test_the_main_accounts_passes_check_the_marker_at_the_top(self):
+        self._passes_check_the_marker(mapped=False)
+
+    def test_the_marker_is_at_the_photos_folder_itself_when_libraries_are_mapped(self):
+        self._passes_check_the_marker(mapped=True)
+
+    def _passes_check_the_marker(self, mapped):
         from unittest.mock import MagicMock, patch
 
         from src import sync
         from tests.test_photo_adopt import _write
 
         config = _config(self.root)
+        if not mapped:
+            del config["photos"]["library_destinations"]
         config["photos"]["require_mount_marker"] = True
         config["drive"]["require_mount_marker"] = True
         self._moved()
@@ -279,7 +325,7 @@ class TestPrimaryConfig(_Dirs):
             self.assertIsNotNone(sync._perform_drive_sync(effective, MagicMock(), state, 60))  # noqa: SLF001
             photos.assert_called_once()
             drive.assert_called_once()
-        self.assertTrue(os.path.isdir(os.path.join(self.root, "photos", "main")))
+        self.assertEqual(os.path.isdir(os.path.join(self.root, "photos", "main")), not mapped)
 
     def test_the_marker(self):
         self.assertFalse(accounts.move_done("main"))
