@@ -394,6 +394,7 @@ class TestMembersSharedLibrary(_Dirs):
         self.assertNotIn("library_destinations", seen["member"])
         self.assertIn("already backed up by the main account", "\n".join(logs.output))
         self.assertNotIn("shared_library", self._state())
+        self.assertEqual(self._state()["shared_by"], "the main account")
 
     def test_never_twice_between_members(self):
         self.config["accounts"] = [
@@ -409,6 +410,8 @@ class TestMembersSharedLibrary(_Dirs):
         seen = self._passes(apis)
         self.assertIn(ZONE, seen["member"]["filters"]["libraries"])
         self.assertEqual(seen["second"]["filters"]["libraries"], ["PrimarySync"])
+        self.assertEqual(self._state("second")["shared_by"], "Member")
+        self.assertNotIn("shared_by", self._state())
         # Next cycle it stays with the member who has been backing it up,
         # whatever order the accounts run in.
         with web_signals.as_account("member"):

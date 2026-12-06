@@ -572,6 +572,7 @@ def _member_backup(account_id: str, config: dict | None = None) -> dict[str, Any
         "files_downloaded": photos.get("files_downloaded"),
         "adopted": member.get("adopted"),
         "shared_library": member.get("shared_library"),
+        "shared_by": member.get("shared_by"),
         "drive": {
             # None when the config wasn't read: the switch is then not shown.
             "on": accounts.drive_enabled(config, account) if account else None,
