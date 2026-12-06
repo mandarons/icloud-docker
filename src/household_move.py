@@ -56,8 +56,10 @@ def _roots(config: dict) -> dict[str, str]:
 
 
 def _kept(config: dict) -> set[str]:
-    """Names that stay where they are: every account's folder, and the mount marker."""
+    """Names that stay where they are: every account's folder, a folder the main
+    account points a library at (``../Shared``), and the mount marker."""
     names = {accounts.primary_folder(config)} | {a.folder for a in accounts.get_accounts(config)}
+    names |= accounts.outside_folders(config)
     return {n.casefold() for n in names} | {config_parser.get_mount_marker_filename(config=config).casefold()}
 
 
