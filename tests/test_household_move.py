@@ -59,6 +59,7 @@ class TestState(_Move):
         os.makedirs(os.path.join(self.photos, "alex"))
         os.makedirs(os.path.join(self.photos, "@eaDir"))
         os.makedirs(os.path.join(self.drive, "#recycle"))
+        _write(os.path.join(self.photos, ".uuid"), 1)
         self.assertEqual(household_move.state(self.config), "done")
         self.assertEqual(self._marker()["folder"], "main")
         self.assertTrue(self._marker()["moved"])
