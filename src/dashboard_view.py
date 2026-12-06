@@ -184,7 +184,9 @@ def _member(member: dict) -> dict[str, Any]:
     page = f"/household/{member['id']}"
     action = None
     detail = None
-    if not member.get("session_saved"):
+    if member.get("blocked"):
+        tone, sentence, detail = "err", "Not backing up", member["blocked"]
+    elif not member.get("session_saved"):
         tone, sentence = "idle", "Not signed in yet"
         action = {"label": "Sign in", "href": page}
     elif status == "review":
@@ -213,6 +215,8 @@ def _member(member: dict) -> dict[str, Any]:
         tone, sentence = "err", ("Not backing up" if status == "blocked" else "The last backup failed")
         detail = backup.get("detail")
         action = {"label": "Open", "href": page}
+        if member.get("move"):
+            action = {"label": "Review the move", "href": "/household/move"}
     else:
         tone, sentence = "idle", "First backup starts soon"
     return {

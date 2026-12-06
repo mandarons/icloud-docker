@@ -225,7 +225,25 @@
   {% endif %}
 </section>
 
+{% if status.household_move %}
+<a class="card acct member" href="/household/move">
+  <div class="acct-head">
+    <div class="acct-name">Move the main account's files<span class="acct-id">{% if status.household_move.state == 'requested' %}Moves at the start of the next backup.{% elif status.household_move.state == 'error' %}Stopped: {{ status.household_move.error }}.{% elif status.household_move.state == 'renamed' %}The folder setting changed after the move.{% else %}Needed before anyone else can back up.{% endif %}</span></div>
+    <div class="acct-state tone-warn"><span class="dot"></span>{{ 'Review the move' if status.household_move.state in ('needed', 'error') else 'Details' }}</div>
+  </div>
+  <span class="chev" aria-hidden="true">›</span>
+</a>
+{% endif %}
+
 {% for m in status.household %}
+{% if m.blocked %}
+<div class="card acct">
+  <div class="acct-head">
+    <div class="acct-name">{{ m.name }}<span class="acct-id">{{ m.blocked }}</span></div>
+    <div class="acct-state tone-err"><span class="dot"></span>Not syncing</div>
+  </div>
+</div>
+{% else %}
 <a class="card acct member" href="/household/{{ m.id }}">
   <div class="acct-head">
     <div class="acct-name">{{ m.name }}<span class="acct-id">{{ m.username or "No Apple ID yet" }}</span></div>
@@ -234,6 +252,7 @@
   </div>
   <span class="chev" aria-hidden="true">›</span>
 </a>
+{% endif %}
 {% endfor %}
 
 {% if auth != 'not_configured' %}

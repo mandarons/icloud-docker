@@ -44,6 +44,7 @@ from src import (
     config_parser,
     dashboard_view,
     get_logger,
+    household_move,
     read_config,
     settings_view,
     web_signals,
@@ -336,7 +337,7 @@ def _build_service(config: dict, service: str, marker_filename: str) -> dict[str
         name = "Drive"
         library_destinations = {}
 
-    marker_path = os.path.join(destination, marker_filename)
+    marker_path = os.path.join(accounts.marker_dir(config, destination), marker_filename)
     state = web_signals.get_sync_state(service=service)
     stats = None
     if state:
@@ -436,6 +437,9 @@ def _build_status(config: dict | None) -> dict[str, Any]:
             "services": [],
         }
 
+    # Household mode: where the main account's files are once they have moved.
+    household_config = config
+    config = accounts.primary_config(household_config)
     marker_filename = _get_marker_filename(config=config)
     services = []
     if "photos" in config:
@@ -494,16 +498,46 @@ def _build_status(config: dict | None) -> dict[str, Any]:
         "trust_days_remaining": trust_days_remaining,
         # Other Apple IDs in the household, and whether each has signed in.
         # A directory listing per account; no network.
-        "household": [
-            {
-                "id": a.id,
-                "name": a.label,
-                "username": a.username,
-                "session_saved": accounts.session_saved(a.id),
-                "backup": _member_backup(a.id, config),
-            }
-            for a in accounts.get_accounts(config)
-        ],
+        "household": _household_rows(household_config),
+        "household_move": _move_view(household_config),
+    }
+
+
+def _household_rows(config: dict) -> list[dict[str, Any]]:
+    """The members, then entries held back because an id or folder is taken."""
+    move = household_move.state(config)
+    rows = [
+        {
+            "id": a.id,
+            "name": a.label,
+            "username": a.username,
+            "session_saved": accounts.session_saved(a.id),
+            "backup": _member_backup(a.id, config),
+            "move": move if move in ("needed", "error") else None,
+        }
+        for a in accounts.get_accounts(config)
+    ]
+    rows += [
+        {
+            "id": account_id,
+            "name": account_id.replace("_", " ").title(),
+            "username": None,
+            "blocked": f"{text[:1].upper()}{text[1:]}.",
+        }
+        for account_id, text in accounts.get_blocked(config).items()
+    ]
+    return rows
+
+
+def _move_view(config: dict) -> dict[str, Any] | None:
+    """The move of the main account's files, while it is still to do; else None."""
+    state = household_move.state(config)
+    if state in ("off", "done"):
+        return None
+    return {
+        "state": state,
+        "folder": accounts.primary_folder(config),
+        "error": household_move.last_error(),
     }
 
 
@@ -1588,11 +1622,48 @@ def create_app(testing: bool = False) -> Flask:
             if request.args.get("signed_in")
             else None,
             backup=_member_backup(account.id, config),
-            shared_folder=accounts.shared_library_folder(config),
+            move=_move_view(config),
+            shared_folder=accounts.shared_library_folder(accounts.primary_config(config)),
             active_nav="dashboard",
             version=os.environ.get("APP_VERSION", ""),
             csrf_token=_get_csrf_token(),
         )
+
+    @app.route("/household/move", methods=["GET"])
+    def household_move_page():
+        """Review the one-time move of the main account's files into its folder."""
+        config = _load_current_config()
+        move = _move_view(config) if config else None
+        if move is None:
+            return redirect(url_for("auth_form"))
+        return render_template(
+            "household_move.html",
+            move=move,
+            plan=household_move.plan(config),
+            destination=config_parser.get_photos_destination_path(config=config)
+            if "photos" in config
+            else config_parser.get_drive_destination_path(config=config),
+            active_nav="auth",
+            version=os.environ.get("APP_VERSION", ""),
+            csrf_token=_get_csrf_token(),
+        )
+
+    @app.route("/household/move", methods=["POST"])
+    def household_move_start():
+        """Ask the main sync to move the files at the start of its next cycle."""
+        rejection = _require_csrf()
+        if rejection is not None:
+            return rejection
+        config = _load_current_config()
+        move = _move_view(config) if config else None
+        if move is not None and move["state"] in ("needed", "error"):
+            household_move.request()
+            # Wake the main loop out of its wait; the move runs before anything syncs.
+            for service in ("photos", "drive"):
+                if service in config:
+                    web_signals.request_force_sync(service)
+            LOGGER.info("Web UI: asked to move the main account's files into its folder")
+        return redirect(url_for("household_move_page"))
 
     @app.route("/household/<account_id>/forget", methods=["POST"])
     def household_forget(account_id):
@@ -1681,6 +1752,11 @@ def create_app(testing: bool = False) -> Flask:
         except settings_view.SettingError as e:
             return redirect(url_for("auth_form", household_error=str(e)))
         LOGGER.info(f"Web UI: added household account {account_id}")
+        # The first person added means the main account's files have to move
+        # into a folder of their own first; show what that does.
+        move = _move_view(_load_current_config() or {})
+        if move and move["state"] == "needed":
+            return redirect(url_for("household_move_page"))
         return redirect(url_for("household_member", account_id=account_id))
 
     @app.route("/settings", methods=["GET"])

@@ -6,6 +6,13 @@
 
 <p style="font-size: 14px; color: var(--text-secondary); margin: 0 0 16px;">Photos{% if backup.drive.on %} and iCloud Drive{% endif %}. {% if backup.shared_library %}<span title="In {{ backup.shared_library }}, inside their folder.">Their Shared Library too.</span>{% elif backup.shared_by %}Shared Library is backed up by {{ backup.shared_by }}, so it isn't copied twice.{% elif shared_folder %}<span title="In {{ shared_folder }}, so it isn't copied twice.">Shared Library is in the main backup.</span>{% else %}Shared Library isn't backed up.{% endif %}</p>
 
+{% if move and move.state in ('needed', 'error') %}
+<div class="card" style="max-width: 640px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 16px 20px;">
+  <div style="flex: 1; min-width: 0;">The main account's files move into their own folder first.</div>
+  <a href="/household/move" class="btn btn-small btn-primary" style="flex: 0 0 auto;">Review the move</a>
+</div>
+{% endif %}
+
 {% if backup.drive.available %}
 <form action="/household/{{ account.id }}/drive" method="post"{% if backup.drive.on %} onsubmit="return confirm(this.dataset.ask)" data-ask="Stop backing up {{ account.label }}'s iCloud Drive? Files already backed up stay here."{% endif %} class="card" style="max-width: 640px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 16px 20px;">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
