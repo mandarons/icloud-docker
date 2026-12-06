@@ -270,16 +270,24 @@ class TestPrimaryConfig(_Dirs):
         effective = accounts.primary_config(self._mapped({"PrimarySync": "{folder}"}))
         self.assertEqual(accounts.shared_library_folder(effective), "photos/main")
 
+    def test_an_empty_path_or_a_dot_is_the_main_folder(self):
+        config = self._mapped({"PrimarySync": "", "Other": " . ", "SharedLibrary": "shared"})
+        effective = accounts.primary_config(config)
+        self.assertEqual(
+            effective["photos"]["library_destinations"],
+            {"PrimarySync": "main", "Other": "main", "SharedLibrary": "shared"},
+        )
+
     def test_a_path_that_cannot_be_one_goes_in_the_main_folder(self):
-        bad = {"A": "", "B": ".", "C": "/abs", "D": "..", "E": "../up", "F": "{folder}/../..", "G": "x/../y"}
+        bad = {"A": "/abs", "B": "..", "C": "../up", "D": "{folder}/../..", "E": "{folder}/..", "G": "x/../y"}
         config = self._mapped(bad)
         self.assertEqual(accounts.outside_folders(config), {"main", "y"})
         with self.assertLogs(accounts.LOGGER, "ERROR") as logs:
             effective = accounts.primary_config(config)
         paths = effective["photos"]["library_destinations"]
-        self.assertEqual({k: v for k, v in paths.items() if k != "G"}, {k: f"main/{k}" for k in "ABCDEF"})
+        self.assertEqual({k: v for k, v in paths.items() if k != "G"}, {k: f"main/{k}" for k in "ABCDE"})
         self.assertEqual(paths["G"], "y")
-        self.assertEqual(len(logs.output), 6)
+        self.assertEqual(len(logs.output), 5)
         self.assertIn("Paths start at the photos folder", logs.output[0])
 
     def test_a_section_the_config_lacks_stays_off(self):
