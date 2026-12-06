@@ -22,6 +22,7 @@ from src import (
     config_parser,
     configure_icloudpy_logging,
     get_logger,
+    household_move,
     notify,
     read_config,
     sync_drive,
@@ -1793,7 +1794,12 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                 return
             sleep(DEFAULT_RETRY_LOGIN_INTERVAL_SEC)
             continue
-        # Household mode: the main account's files live in its own folder.
+        # Household mode: a requested move of the main account's files into
+        # its own folder happens here, before anything syncs.
+        try:
+            household_move.run(config)
+        except Exception as e:  # noqa: BLE001 -- a failed move must not stop the sync
+            LOGGER.error(f"Household move failed: {e!s}")
         config = accounts.primary_config(config)
 
         # Log sync intervals once at startup

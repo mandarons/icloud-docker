@@ -32,6 +32,7 @@ from src import (
     accounts,
     config_parser,
     get_logger,
+    household_move,
     read_config,
     web_signals,
 )
@@ -318,10 +319,35 @@ def _with_own_shared_library(
     return member
 
 
+def _move_wait(config: dict) -> str | None:
+    """Why members can't start yet, or None once the main account's files are in place."""
+    move = household_move.state(config)
+    if move in ("done", "off"):
+        return None
+    destination = (
+        config_parser.get_photos_destination_path(config=config)
+        if "photos" in config
+        else config_parser.get_drive_destination_path(config=config)
+    )
+    where = f"{destination}/{accounts.primary_folder(config)}"
+    if move == "renamed":
+        return (
+            "The main account's folder setting changed after its files moved. "
+            f"Put it back, or rename the folder in {destination} by hand and update the setting."
+        )
+    text = f"Waiting for the main account's files to move into {where}."
+    error = household_move.last_error()
+    return f"{text} The move stopped: {error}." if move == "error" and error else text
+
+
 def run_member(config: dict, account: accounts.Account, owners: dict[str, str] | None = None) -> None:
     """One cycle for one member, inside their state and log context."""
     member = accounts.member_config(config, account)
     with web_signals.as_account(account.id):
+        waiting = _move_wait(config)
+        if waiting:
+            _status("blocked", waiting)
+            return
         if "photos" not in config:
             _status(
                 "blocked",
