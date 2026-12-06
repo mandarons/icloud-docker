@@ -25,6 +25,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   v1.20.0, when the PUID/PGID revert removed the umask call along with the rest of the block
   ([#608](https://github.com/mandarons/icloud-docker/issues/608),
   [#609](https://github.com/mandarons/icloud-docker/pull/609))
+- A failed service retries on its own countdown and no longer stops the other
+  one. A single read timeout listing the Drive root used to send the whole
+  cycle to the shared error handler, which waited at least the shortest
+  `sync_interval` — twelve hours with long intervals — and skipped Photos as
+  well, because Drive runs first. Each service now retries after
+  `app.credentials.retry_login_interval`, doubling on each consecutive failure
+  and never waiting longer than that service's own `sync_interval`, while the
+  other service runs as scheduled; the cycle is still reported as a failure on
+  the webhooks. A one-shot run keeps retrying at the retry interval instead of
+  backing off toward a day, and a negative `retry_login_interval` still exits
+  on the first failure
+  ([#610](https://github.com/mandarons/icloud-docker/pull/610))
 
 ## [2.4.0] 2026-11-22
 

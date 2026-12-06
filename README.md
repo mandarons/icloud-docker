@@ -109,7 +109,9 @@ app:
   credentials:
     # iCloud drive username
     username: "please@replace.me"
-    # Retry login interval - default is 10 minutes, specifying -1 will retry login only once and exit
+    # Retry interval - default is 10 minutes. Also the first retry after a
+    # failed sync, doubling up to that service's sync_interval. Negative exits
+    # instead of retrying.
     retry_login_interval: 600
   # Drive destination
   root: "/icloud"
