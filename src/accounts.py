@@ -1,9 +1,17 @@
 """Household accounts: Apple IDs beyond the main one.
 
-Configured as a list under ``accounts:``::
+Household mode is on when ``accounts:`` has at least one valid entry; the
+main account is not listed there. Every account, the main one included,
+gets a folder of its own under ``photos/`` and ``drive/``::
 
+    app:
+      credentials:
+        username: me@example.com
+        name: me                          # optional; default: the Apple ID's local part
+        folder: Me                        # optional; default: the id
     accounts:
       - id: alex                          # username optional
+        folder: Alex                      # optional; default: the id
 
 Without a username the member types their Apple ID on the sign-in
 page, and the first successful sign-in pins it to the account
@@ -12,27 +20,25 @@ saved session in ``<config dir>/accounts/<id>/session_data``, written by
 the sign-in pages (``src.member_signin``) and resumed by the member sync
 (``src.member_sync``).
 
-What a member backs up (``member_config``): their personal photo library,
-into ``<photos destination>/<id>``, and their iCloud Drive, into a folder
-beside the main account's (``drive/Main`` -> ``drive/<id>``), never inside
-it, where the main account's cleanup would delete what it does not
-recognise. A Shared Library only when the member owns it and nobody else
-backs it up (``member_sync``): each library is downloaded once.
-Obsolete-file cleanup is off unless the entry turns it on. Drive is on
-whenever the main account syncs Drive, unless the entry says
-``drive: false`` (the member's own page has a switch). An entry may change
-a few settings::
+An account's space is ``<photos destination>/<folder>`` and
+``<drive destination>/<folder>``. Everything else about the main
+account's config applies inside its space (``primary_config``); a member
+backs up their personal photo library into the root of theirs and their
+iCloud Drive into the Drive space (``member_config``). Spaces are single
+folder names, so one can never sit inside another and no account's
+cleanup can reach another's files. Obsolete-file cleanup is off for
+members unless the entry turns it on. Drive is on whenever the main
+account syncs Drive, unless the entry says ``drive: false`` (the member's
+own page has a switch). An entry may change a few settings::
 
     accounts:
       - id: alex
         photos:
-          library_destinations: {PrimarySync: Alex}
           folder_format: "%Y/%m/%d"
-          all_folder: ""           # dated folders straight under Alex/
+          all_folder: ""           # dated folders straight under alex/
           adopt: icloudpd          # recognise an icloudpd tree in place
         drive:
           enabled: true
-          destination: drive/Alex  # default: beside the main account's
           remove_obsolete: true
 """
 
@@ -44,11 +50,17 @@ import shutil
 import unicodedata
 from dataclasses import dataclass
 
-from src import DEFAULT_DRIVE_DESTINATION, config_parser, get_logger
+from src import DEFAULT_DRIVE_DESTINATION, DEFAULT_PHOTOS_DESTINATION, config_parser, get_logger
 
 LOGGER = get_logger()
 
 _ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+_FOLDER_MAX = 64
+
+# Set on the config an account's passes run with once its files are in
+# its own space: names the folder, so the mount marker (which stays at the
+# top of ``photos/`` and ``drive/``) and cleanup know where they are.
+SPACE_KEY = "_household"
 
 
 @dataclass(frozen=True)
@@ -58,6 +70,11 @@ class Account:
     id: str
     username: str | None = None
     name: str | None = None
+    folder: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.folder:
+            object.__setattr__(self, "folder", self.id)
 
     @property
     def label(self) -> str:
@@ -70,22 +87,78 @@ def config_dir() -> str:
     return os.environ.get("ICLOUD_DOCKER_CONFIG_DIR", "/config")
 
 
-def get_accounts(config: dict | None) -> list[Account]:
-    """Valid entries of ``accounts:``, in config order.
+def slug(text: str) -> str:
+    """A short lowercase id from free text; ``me`` when nothing usable is left."""
+    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    result = re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")[:32].strip("-")
+    return result if _ID_PATTERN.match(result) else "me"
 
-    An entry is skipped, with a warning, when its id isn't a short
-    lowercase slug, repeats an earlier id, has no username, or names the
-    main Apple ID (that account already has its session).
+
+def _credentials(config: dict | None) -> dict:
+    app = (config or {}).get("app")
+    credentials = app.get("credentials") if isinstance(app, dict) else None
+    return credentials if isinstance(credentials, dict) else {}
+
+
+def primary_id(config: dict | None) -> str:
+    """The main account's id: its ``name`` setting, else the Apple ID's local part."""
+    credentials = _credentials(config)
+    username = config_parser.get_username(config=config) if config else None
+    return slug(str(credentials.get("name") or "").strip() or str(username or "").partition("@")[0])
+
+
+def folder_problem(value: object) -> str | None:
+    """Why ``value`` can't be a folder name, or None when it can.
+
+    A folder is one path segment, so no account's space can sit inside
+    another's.
+    """
+    text = str(value).strip()
+    if not text:
+        return "folder is empty"
+    if "/" in text or "\\" in text or "\0" in text:
+        return "folder must be one name, with no slashes"
+    if text.startswith("."):
+        return "folder must not start with a dot"
+    if len(text) > _FOLDER_MAX:
+        return f"folder is longer than {_FOLDER_MAX} characters"
+    return None
+
+
+def primary_folder(config: dict | None) -> str:
+    """The main account's folder: its ``folder`` setting, else its id."""
+    value = _credentials(config).get("folder")
+    if value in (None, ""):
+        return primary_id(config)
+    problem = folder_problem(value)
+    if problem:
+        LOGGER.warning(f"app.credentials.folder: {problem}; using {primary_id(config)}")
+        return primary_id(config)
+    return str(value).strip()
+
+
+def _same_folder(a: str, b: str) -> bool:
+    return unicodedata.normalize("NFC", a).casefold() == unicodedata.normalize("NFC", b).casefold()
+
+
+def _resolve(config: dict | None) -> tuple[list[Account], dict[str, str]]:
+    """Valid entries of ``accounts:``, and the ones held back by a clash.
+
+    The second dict maps an id to what to change, for entries that are
+    fine on their own but cannot share the photos and drive folders.
     """
     raw = (config or {}).get("accounts") or []
     if not isinstance(raw, list):
         LOGGER.warning("accounts: must be a list; ignoring it")
-        return []
+        return [], {}
     if not raw:
         # A single-account config never reads anything else here.
-        return []
+        return [], {}
     main = (config_parser.get_username(config=config) or "").lower()
+    main_id = primary_id(config)
+    main_folder = primary_folder(config)
     accounts: list[Account] = []
+    blocked: dict[str, str] = {}
     seen: set[str] = set()
     for index, entry in enumerate(raw):
         if not isinstance(entry, dict):
@@ -107,9 +180,52 @@ def get_accounts(config: dict | None) -> list[Account]:
             LOGGER.warning(f"accounts[{index}] ({account_id}): that is the main Apple ID; skipping")
             continue
         seen.add(account_id)
+        problem = _clash(entry, account_id, main_id, main_folder, accounts)
+        if problem:
+            LOGGER.warning(f"accounts[{index}] ({account_id}): {problem}; skipping")
+            blocked[account_id] = problem
+            continue
         name = str(entry.get("name") or "").strip()[:40] or None
-        accounts.append(Account(id=account_id, username=username or None, name=name))
-    return accounts
+        folder = str(entry.get("folder") or "").strip() or account_id
+        accounts.append(Account(id=account_id, username=username or None, name=name, folder=folder))
+    return accounts, blocked
+
+
+def _clash(entry: dict, account_id: str, main_id: str, main_folder: str, members: list[Account]) -> str | None:
+    """What to change when this entry's id or folder is already someone's, else None."""
+    if account_id == main_id:
+        return "its id is also the main account's. Change id on this entry, or set app.credentials.name"
+    folder = str(entry.get("folder") or "").strip() or account_id
+    problem = folder_problem(folder)
+    if problem:
+        return f"{problem}. Change folder on this entry"
+    if _same_folder(folder, main_folder):
+        return f"its folder {folder} is the main account's. Set folder on this entry"
+    for other in members:
+        if _same_folder(folder, other.folder):
+            return f"its folder {folder} is already {other.id}'s. Set folder on this entry"
+    return None
+
+
+def get_accounts(config: dict | None) -> list[Account]:
+    """Valid entries of ``accounts:``, in config order.
+
+    An entry is skipped, with a warning, when its id isn't a short
+    lowercase slug, repeats an earlier id, has no username, names the
+    main Apple ID (that account already has its session), or its id or
+    folder is already another account's (``get_blocked`` says which).
+    """
+    return _resolve(config)[0]
+
+
+def get_blocked(config: dict | None) -> dict[str, str]:
+    """Entries held back by an id or folder clash: id -> what to change."""
+    return _resolve(config)[1]
+
+
+def household_mode(config: dict | None) -> bool:
+    """Whether any account beyond the main one is configured."""
+    return bool(get_accounts(config))
 
 
 def get_account(config: dict | None, account_id: str) -> Account | None:
@@ -176,7 +292,6 @@ def session_saved(account_id: str) -> bool:
 # switches that two passes running at once must agree on.
 MEMBER_PHOTO_KEYS = frozenset(
     {
-        "library_destinations",
         "folder_format",
         "folder_timezone",
         "all_folder",
@@ -190,7 +305,7 @@ MEMBER_PHOTO_KEYS = frozenset(
 
 # Drive settings a member entry may change. Filters and the ignore list
 # are not inherited either: they name the main account's own folders.
-MEMBER_DRIVE_KEYS = frozenset({"enabled", "destination", "remove_obsolete", "sync_interval"})
+MEMBER_DRIVE_KEYS = frozenset({"enabled", "remove_obsolete", "sync_interval"})
 
 
 def _entry(config: dict | None, account_id: str) -> dict:
@@ -203,11 +318,11 @@ def _entry(config: dict | None, account_id: str) -> dict:
 def member_config(config: dict, account: Account) -> dict:
     """The config a member's passes run with.
 
-    The shared config with the member's Apple ID; the personal library,
-    into ``<photos destination>/<id>`` (``member_sync`` adds a Shared
-    Library the member owns), cleanup off, then the entry's
-    allowed photo settings on top; Drive as ``member_drive`` says. A plain
-    dict every ``config_parser`` getter accepts.
+    The shared config with the member's Apple ID; the personal library
+    fills ``<photos destination>/<folder>`` (``member_sync`` adds a
+    Shared Library the member owns, in a subfolder), cleanup off, then the
+    entry's allowed photo settings on top; Drive as ``member_drive`` says.
+    A plain dict every ``config_parser`` getter accepts.
     """
     effective = copy.deepcopy(config)
     drive = member_drive(config, account)
@@ -228,7 +343,8 @@ def member_config(config: dict, account: Account) -> dict:
     filters.pop("albums", None)
     photos["filters"] = filters
     photos["all_albums"] = False
-    photos["library_destinations"] = {"PrimarySync": account.id}
+    photos.pop("library_destinations", None)
+    photos["destination"] = os.path.join(_destination(photos, DEFAULT_PHOTOS_DESTINATION), account.folder)
     photos["remove_obsolete"] = False
     overrides = _entry(config, account.id).get("photos")
     for key, value in (overrides if isinstance(overrides, dict) else {}).items():
@@ -237,7 +353,66 @@ def member_config(config: dict, account: Account) -> dict:
         else:
             LOGGER.warning(f"accounts ({account.id}): photos.{key} is shared with the main account; ignoring it")
     effective["photos"] = photos
+    effective[SPACE_KEY] = account.folder
     return effective
+
+
+def _destination(section: object, default: str) -> str:
+    """A ``photos`` or ``drive`` section's destination, or the default."""
+    value = section.get("destination") if isinstance(section, dict) else None
+    return str(value or default)
+
+
+def move_marker_path() -> str:
+    """The file whose presence says the main account's files are in its own folder."""
+    return os.path.join(config_dir(), "household.json")
+
+
+def move_done(folder: str) -> bool:
+    """Whether the main account's files have moved into ``folder``.
+
+    Until they have, the main account keeps syncing where it always has
+    and members wait (``household_move``).
+    """
+    try:
+        with open(move_marker_path(), encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError, ValueError:
+        return False
+    return isinstance(data, dict) and data.get("moved") is True and data.get("folder") == folder
+
+
+def primary_config(config: dict | None) -> dict | None:
+    """The config the main account's passes run with.
+
+    The config itself unless household mode is on and the move into the
+    main account's folder is done; then a copy whose photo and Drive
+    destinations end in that folder. Everything else the config says
+    applies inside it. A config without ``accounts:`` is returned as is.
+    """
+    if not config or not household_mode(config):
+        return config
+    folder = primary_folder(config)
+    if not move_done(folder):
+        return config
+    effective = copy.deepcopy(config)
+    for section, default in (("photos", DEFAULT_PHOTOS_DESTINATION), ("drive", DEFAULT_DRIVE_DESTINATION)):
+        if section in effective:
+            value = effective[section]
+            value = dict(value) if isinstance(value, dict) else {}
+            value["destination"] = os.path.join(_destination(value, default), folder)
+            effective[section] = value
+    effective[SPACE_KEY] = folder
+    return effective
+
+
+def marker_dir(config: dict, destination: str) -> str:
+    """Where the ``.mounted`` marker for a destination lives.
+
+    At the top of ``photos/`` or ``drive/``: the mount is that folder,
+    not an account's space inside it.
+    """
+    return os.path.dirname(destination) if config.get(SPACE_KEY) else destination
 
 
 def _drive_entry(config: dict | None, account_id: str) -> dict:
@@ -254,25 +429,17 @@ def drive_enabled(config: dict | None, account: Account) -> bool:
     return _drive_entry(config, account.id).get("enabled", True) is not False
 
 
-def _primary_drive_destination(config: dict) -> str:
-    return str((config.get("drive") or {}).get("destination") or DEFAULT_DRIVE_DESTINATION).strip("/")
-
-
 def member_drive(config: dict, account: Account) -> dict | None:
     """A member's ``drive:`` section, or None when their Drive is off.
 
     The main account's section without its filters and ignore list, into
-    a folder beside the main account's, cleanup off, then the entry's
+    ``<drive destination>/<folder>``, cleanup off, then the entry's
     allowed Drive settings on top.
     """
     if not drive_enabled(config, account):
         return None
     drive = {k: copy.deepcopy(v) for k, v in config["drive"].items() if k not in ("filters", "ignore")}
-    primary = _primary_drive_destination(config)
-    parent = os.path.dirname(primary)
-    # Beside the main account's folder when it has a parent to share;
-    # otherwise inside it, which ``folder_conflict`` then refuses.
-    drive["destination"] = os.path.join(parent or primary, account.id)
+    drive["destination"] = os.path.join(_destination(drive, DEFAULT_DRIVE_DESTINATION), account.folder)
     drive["remove_obsolete"] = False
     for key, value in _drive_entry(config, account.id).items():
         if key in MEMBER_DRIVE_KEYS:
@@ -309,123 +476,3 @@ def shared_library_folder(config: dict | None) -> str | None:
     if os.path.basename(subdir).startswith("SharedSync-"):
         subdir = os.path.dirname(subdir)
     return f"{destination}/{subdir}" if subdir else destination
-
-
-def shared_zone_folder(config: dict, zone: str, account_id: str) -> str:
-    """Where a Shared Library a member owns lands, under the photos destination.
-
-    Only its owner lists a Shared Library among their own libraries;
-    everyone else in it sees it as shared with them. So the member who owns
-    one is the only account that can back it up, and it is downloaded once.
-    It sits beside the main account's Shared Library, in a folder named for
-    the library itself, so two libraries never share or nest a folder.
-    """
-    photos = config.get("photos") if isinstance(config.get("photos"), dict) else {}
-    mapping = photos.get("library_destinations") if isinstance(photos.get("library_destinations"), dict) else {}
-    subdir = next((str(folder) for name, folder in mapping.items() if _is_shared(str(name))), None)
-    if subdir is None:
-        return os.path.join("Shared", zone)
-    subdir = subdir.strip("/")
-    if os.path.basename(subdir).startswith("SharedSync-"):
-        return os.path.join(os.path.dirname(subdir), zone)
-    return f"{subdir or 'Shared'}-{account_id}"
-
-
-def photos_path(config: dict, subdir: str) -> str:
-    """``subdir`` of an account's photos destination, as a full path."""
-    return _clean(os.path.join(_photos_base(config), subdir))
-
-
-def _photos_base(config: dict) -> str:
-    photos = config.get("photos") if isinstance(config.get("photos"), dict) else {}
-    root = str((config.get("app") or {}).get("root") or "")
-    return os.path.join(root, str(photos.get("destination") or "photos"))
-
-
-def _clean(path: str) -> str:
-    return unicodedata.normalize("NFC", os.path.normpath(path))
-
-
-def _nested(a: str, b: str) -> bool:
-    return a == b or a.startswith(b + os.sep) or b.startswith(a + os.sep)
-
-
-def member_folder(member: dict) -> str:
-    """Where a member's personal library lands (from ``member_config``)."""
-    mapping = (member.get("photos") or {}).get("library_destinations") or {}
-    return _clean(os.path.join(_photos_base(member), str(mapping.get("PrimarySync", ""))))
-
-
-def _root(config: dict) -> str:
-    return str((config.get("app") or {}).get("root") or "")
-
-
-def drive_folder(config: dict) -> str | None:
-    """Where an account's Drive lands, from its (member or main) config."""
-    if not isinstance(config.get("drive"), dict):
-        return None
-    return _clean(os.path.join(_root(config), _primary_drive_destination(config)))
-
-
-def cleanup_roots(config: dict) -> list[str]:
-    """Folders the main account's photo cleanup walks, or could walk.
-
-    With ``library_destinations`` each mapped library cleans only its own
-    folder (an unmapped one is never cleaned); without, one walk covers the
-    whole destination.
-    """
-    base = _photos_base(config)
-    photos = config.get("photos") if isinstance(config.get("photos"), dict) else {}
-    mapping = photos.get("library_destinations")
-    if not isinstance(mapping, dict) or not mapping:
-        return [_clean(base)]
-    return [_clean(os.path.join(base, str(folder))) for folder in mapping.values()]
-
-
-def drive_conflict(config: dict, member: dict, other_drives: list[str] = ()) -> str | None:
-    """Why a member's Drive folder is unsafe, or None (also when Drive is off).
-
-    The same rule as photos: never where another account's cleanup walks.
-    The main account's Drive at the root of the Drive volume leaves no
-    folder beside it, so the entry has to name one.
-    """
-    drive = drive_folder(member)
-    if drive is None:
-        return None
-    main_drive = drive_folder(config)
-    if main_drive is not None and _nested(drive, main_drive):
-        if not os.path.dirname(_primary_drive_destination(config)):
-            return "Drive is off: the main account's Drive fills the whole drive folder. Give it a folder of its own first (README, Household)."
-        return "Drive is off: its folder would sit inside the main account's. Set drive.destination on its entry."
-    for other in other_drives:
-        if _nested(drive, other):
-            return "Drive is off: its folder overlaps another member's."
-    return None
-
-
-def folder_conflict(
-    config: dict,
-    member: dict,
-    others: list[str] = (),
-    folder: str | None = None,
-) -> str | None:
-    """Why a member's photo folder (or ``folder``, another of theirs) is unsafe, or None.
-
-    A member's photos must never sit where another account's cleanup walks:
-    that cleanup does not know them and would delete them. Pure path
-    arithmetic, nothing is listed.
-    """
-    folder = folder or member_folder(member)
-    base = _clean(_photos_base(config))
-    if folder == base:
-        return "its folder is the whole photos destination"
-    roots = cleanup_roots(config)
-    if base in roots:
-        return "the main account's photos fill the whole photos folder. Give them a folder of their own first (README, Household)"
-    for root in roots:
-        if _nested(folder, root):
-            return f"its folder overlaps the main account's {os.path.relpath(root, base)}"
-    for other in others:
-        if _nested(folder, other):
-            return f"its folder overlaps another member's {os.path.relpath(other, base)}"
-    return None

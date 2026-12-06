@@ -44,7 +44,6 @@ class TestReport(_Dirs):
         entry = {
             "id": "member",
             "photos": {
-                "library_destinations": {"PrimarySync": "Member"},
                 "folder_format": "%Y/%m/%d",
                 "all_folder": "",
                 "adopt": "icloudpd",
@@ -70,7 +69,7 @@ class TestReport(_Dirs):
         self.assertNotIn("checked", member)
 
     def test_classifies_every_file(self):
-        base = os.path.join(self.root, "photos", "Member")
+        base = os.path.join(self.root, "photos", "member")
         day = os.path.join(base, "2024", "05", "03")
         _write(os.path.join(day, "IMG_1.HEIC"), 100)
         _write(os.path.join(day, "IMG_1_HEVC.MOV"), 200)
@@ -102,7 +101,7 @@ class TestReport(_Dirs):
         )
         self.assertFalse(report["deletes"])
         self.assertFalse(report["over_limit"])
-        self.assertEqual(report["folder"], "Member")
+        self.assertEqual(report["folder"], "member")
         self.assertNotIn("stopped", report)
         # Read-only: nothing was created for the photos that would download.
         self.assertFalse(os.path.exists(os.path.join(base, "2026")))
@@ -152,13 +151,6 @@ class TestMemberThread(_Dirs):
         get_api.assert_not_called()
         self.assertEqual(self._member_state()["status"], "needs_sign_in")
 
-    def test_blocked_folder(self):
-        self.entry["photos"] = {"library_destinations": {"PrimarySync": "Main/member"}}
-        self._sign_in()
-        with self.assertLogs(member_sync.LOGGER, level="ERROR"):
-            self._run()
-        self.assertEqual(self._member_state()["status"], "blocked")
-
     def test_no_photos_section(self):
         self._sign_in()
         del self.config["photos"]
@@ -194,10 +186,7 @@ class TestMemberThread(_Dirs):
         self.assertEqual(self._member_state()["status"], "blocked")
 
     def test_adopting_member_gets_a_report_first(self):
-        self.entry["photos"] = {
-            "library_destinations": {"PrimarySync": "Member"},
-            "adopt": "icloudpd",
-        }
+        self.entry["photos"] = {"adopt": "icloudpd"}
         self._sign_in()
         with patch.object(sync_photos, "sync_photos") as real_pass:
             self._run(_fake_api([_photo("IMG_1.HEIC", 100)]))
@@ -211,10 +200,7 @@ class TestMemberThread(_Dirs):
             real_pass.assert_not_called()
 
     def test_approved_member_backs_up_with_the_adopter(self):
-        self.entry["photos"] = {
-            "library_destinations": {"PrimarySync": "Member"},
-            "adopt": "icloudpd",
-        }
+        self.entry["photos"] = {"adopt": "icloudpd"}
         self._sign_in()
         with web_signals.as_account("member"):
             web_signals.record_member(approved=True)
@@ -258,7 +244,7 @@ class TestMemberThread(_Dirs):
         ]
         calls = []
 
-        def boom(config, account, others, other_drives=(), owners=None):
+        def boom(config, account, owners=None):
             calls.append(account.id)
             if account.id == "member":
                 msg = "bad"
@@ -348,26 +334,6 @@ ZONE = "SharedSync-11111111-2222-3333-4444-555555555555"
 OTHER_ZONE = "SharedSync-AAAAAAAA-2222-3333-4444-555555555555"
 
 
-class TestSharedZoneFolder(unittest.TestCase):
-    """Where a Shared Library a member owns lands."""
-
-    def _folder(self, mapping):
-        config = {"photos": {"destination": "photos", "library_destinations": mapping}}
-        return accounts.shared_zone_folder(config, ZONE, "member")
-
-    def test_beside_the_main_accounts_library_when_named_for_its_zone(self):
-        self.assertEqual(self._folder({"SharedLibrary": f"Shared/{OTHER_ZONE}"}), f"Shared/{ZONE}")
-        self.assertEqual(self._folder({OTHER_ZONE: OTHER_ZONE}), ZONE)
-
-    def test_a_sibling_when_the_main_accounts_folder_is_the_library(self):
-        self.assertEqual(self._folder({"SharedLibrary": "Shared/"}), "Shared-member")
-        self.assertEqual(self._folder({"SharedLibrary": ""}), "Shared-member")
-
-    def test_shared_when_the_main_account_has_none(self):
-        self.assertEqual(self._folder({"PrimarySync": "Main"}), f"Shared/{ZONE}")
-        self.assertEqual(accounts.shared_zone_folder({}, ZONE, "member"), f"Shared/{ZONE}")
-
-
 class TestMembersSharedLibrary(_Dirs):
     """Every Shared Library is backed up once, by exactly one account."""
 
@@ -408,15 +374,16 @@ class TestMembersSharedLibrary(_Dirs):
         with web_signals.as_account(account_id):
             return web_signals.get_member()
 
-    def test_the_owner_backs_it_up_beside_the_main_accounts(self):
-        self.config["photos"]["library_destinations"] = {"PrimarySync": "Main", "SharedLibrary": f"Shared/{OTHER_ZONE}"}
+    def test_the_owner_backs_it_up_in_a_folder_of_its_own(self):
         self._sign_in()
         seen = self._passes({accounts.cookie_directory("member"): self._api(ZONE)})
         photos = seen["member"]
         self.assertEqual(photos["filters"]["libraries"], ["PrimarySync", ZONE])
-        self.assertEqual(photos["library_destinations"], {"PrimarySync": "member", ZONE: f"Shared/{ZONE}"})
+        # The personal library keeps the member's folder; the shared one goes below it.
+        self.assertEqual(photos["library_destinations"], {"PrimarySync": "", ZONE: "Shared"})
+        self.assertEqual(photos["destination"], "photos/member")
         self.assertFalse(photos["remove_obsolete"])
-        self.assertEqual(self._state()["shared_library"], f"Shared/{ZONE}")
+        self.assertEqual(self._state()["shared_library"], "Shared")
 
     def test_never_twice_when_the_main_account_already_backs_it_up(self):
         web_signals.record_library_finished(ZONE, ok=True)
@@ -424,7 +391,7 @@ class TestMembersSharedLibrary(_Dirs):
         with self.assertLogs(member_sync.LOGGER, level="INFO") as logs:
             seen = self._passes({accounts.cookie_directory("member"): self._api(ZONE)})
         self.assertEqual(seen["member"]["filters"]["libraries"], ["PrimarySync"])
-        self.assertNotIn(ZONE, seen["member"]["library_destinations"])
+        self.assertNotIn("library_destinations", seen["member"])
         self.assertIn("already backed up by the main account", "\n".join(logs.output))
         self.assertNotIn("shared_library", self._state())
 
@@ -451,7 +418,7 @@ class TestMembersSharedLibrary(_Dirs):
         self.assertEqual(seen["second"]["filters"]["libraries"], ["PrimarySync"])
         self.assertIn(ZONE, seen["member"]["filters"]["libraries"])
 
-    def test_two_libraries_two_folders(self):
+    def test_one_library_each_or_two_in_one_folder_apart(self):
         self.config["accounts"] = [
             {"id": "member", "username": MEMBER},
             {"id": "second", "username": "second@example.com"},
@@ -464,18 +431,14 @@ class TestMembersSharedLibrary(_Dirs):
                 accounts.cookie_directory("second"): self._api(OTHER_ZONE),
             },
         )
-        self.assertEqual(seen["member"]["library_destinations"][ZONE], f"Shared/{ZONE}")
-        self.assertEqual(seen["second"]["library_destinations"][OTHER_ZONE], f"Shared/{OTHER_ZONE}")
-
-    def test_not_where_the_main_accounts_cleanup_walks(self):
-        # A folder the main account maps for something else: its cleanup
-        # walks it, so the member's library can't go inside.
-        self.config["photos"]["library_destinations"] = {"PrimarySync": "Main", "Old": "Shared"}
-        self._sign_in()
-        with self.assertLogs(member_sync.LOGGER, level="WARNING") as logs:
-            seen = self._passes({accounts.cookie_directory("member"): self._api(ZONE)})
-        self.assertEqual(seen["member"]["filters"]["libraries"], ["PrimarySync"])
-        self.assertIn("not backing up member's Shared Library", "\n".join(logs.output))
+        self.assertEqual(seen["member"]["library_destinations"][ZONE], "Shared")
+        self.assertEqual(seen["second"]["library_destinations"][OTHER_ZONE], "Shared")
+        self.assertNotEqual(seen["member"]["destination"], seen["second"]["destination"])
+        both = self._passes({accounts.cookie_directory("member"): self._api(ZONE, OTHER_ZONE)})
+        self.assertEqual(
+            both["member"]["library_destinations"],
+            {"PrimarySync": "", ZONE: f"Shared/{ZONE}", OTHER_ZONE: f"Shared/{OTHER_ZONE}"},
+        )
 
     def test_a_listing_failure_keeps_the_personal_library(self):
         self._sign_in()
