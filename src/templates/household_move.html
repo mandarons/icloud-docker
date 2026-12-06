@@ -11,7 +11,7 @@
   <p style="margin: 0;"><strong>What moves</strong></p>
   <dl class="rows">
     {% for item in plan %}
-    <div><dt>{{ 'Photos' if item.service == 'photos' else 'iCloud Drive' }}</dt><dd style="overflow-wrap: anywhere;"><span class="mono">{{ item.from }}</span> to <span class="mono">{{ item.to }}</span><span class="sub">{{ count(item.folders, 'folder', 'folders') }} and {{ count(item.files, 'file', 'files') }} at the top</span></dd></div>
+    <div><dt>{{ 'Photos' if item.service == 'photos' else 'iCloud Drive' }}</dt><dd style="overflow-wrap: anywhere;"><span class="mono">{{ item.from }}</span> to <span class="mono">{{ item.to }}</span><span class="sub">{% set parts = [] %}{% if item.folders %}{% set _ = parts.append(count(item.folders, 'folder', 'folders')) %}{% endif %}{% if item.files %}{% set _ = parts.append(count(item.files, 'file', 'files')) %}{% endif %}{{ parts | join(' and ') }} at the top</span></dd></div>
     {% endfor %}
   </dl>
   {% else %}

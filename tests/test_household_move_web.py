@@ -29,7 +29,7 @@ class TestReviewPage(_Pages):
         self.assertIn("Move the main account's files", page)
         self.assertIn("photos/main", page)
         self.assertIn("2 folders and 1 file at the top", page)
-        self.assertIn("1 folder and 0 files at the top", page)
+        self.assertIn("1 folder at the top", page)
         self.assertIn("renamed into place on the same disk", page)
         self.assertIn("Nothing is downloaded again and nothing is deleted", page)
         self.assertIn("Move now", page)
