@@ -483,31 +483,29 @@ def primary_config(config: dict | None) -> dict | None:
     if not config or not household_mode(config):
         return config
     folder = primary_folder(config)
-    done = move_done(folder)
-    if not done:
+    if not move_done(folder):
         old = moved_folder()
         if old is not None:
             return {**config, HOLD_KEY: old}
-    mapped = bool(_mapping(config))
-    if not done and not mapped:
+        # Until the move is done the main account syncs exactly as it always has.
         return config
+    mapped = bool(_mapping(config))
     effective = copy.deepcopy(config)
     if mapped:
         # Paths from the photos root: its files are already where they say,
-        # before the move and after, so the photos destination stays the root.
+        # so the photos destination stays the root.
         effective["photos"]["library_destinations"] = library_paths(config, log=True)
         effective[ROOT_KEY] = folder
-    if done:
-        sections = (("drive", DEFAULT_DRIVE_DESTINATION),)
-        if not mapped:
-            sections = (("photos", DEFAULT_PHOTOS_DESTINATION), *sections)
-        for section, default in sections:
-            if section in effective:
-                value = effective[section]
-                value = dict(value) if isinstance(value, dict) else {}
-                value["destination"] = os.path.join(_destination(value, default), folder)
-                effective[section] = value
-        effective[SPACE_KEY] = folder
+    sections = (("drive", DEFAULT_DRIVE_DESTINATION),)
+    if not mapped:
+        sections = (("photos", DEFAULT_PHOTOS_DESTINATION), *sections)
+    for section, default in sections:
+        if section in effective:
+            value = effective[section]
+            value = dict(value) if isinstance(value, dict) else {}
+            value["destination"] = os.path.join(_destination(value, default), folder)
+            effective[section] = value
+    effective[SPACE_KEY] = folder
     return effective
 
 
