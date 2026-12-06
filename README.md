@@ -350,7 +350,7 @@ drive/me    drive/alex    drive/sam
 - **Folders are one name**: no slashes, nothing starting with a dot, 64 characters at most, and not the same as another account's, whatever the capitals.
 - **Everything else you set for the main account** (`folder_format`, filters) applies inside its folder, so its paths below `photos/me` are the ones they were below `photos/`.
 - **Without `library_destinations`**, all the main account's libraries go together into `photos/me`, as the layout above shows.
-- **With `library_destinations`**, each value is a path from the `photos` folder, not from the main account's folder, so you say where every library goes. `{folder}` stands for the main account's folder and `{id}` for its id. By default, with a Shared Library kept beside everyone:
+- **With `library_destinations`**, each value is a path from the `photos` folder, not from the main account's folder, so you say where every library goes. `{folder}` stands for the main account's folder and `{id}` for its id. For example, with the Shared Library beside everyone's folders:
 
   ```
   photos/me   photos/alex   photos/sam   photos/Shared
