@@ -66,6 +66,10 @@ SPACE_KEY = "_household"
 # Set instead, to the folder the files moved into, when the folder setting
 # has since changed: the main account's passes wait (``sync``).
 HOLD_KEY = "_household_hold"
+# Set, to the main account's folder, when its ``library_destinations`` are
+# paths from the photos root: its photos destination is then the root itself
+# and its libraries sit wherever the paths say.
+ROOT_KEY = "_household_root"
 
 
 @dataclass(frozen=True)
