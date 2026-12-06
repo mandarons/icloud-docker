@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}iCloud Docker · Move the main account's files{% endblock %}
+{% block content %}
+<h1 class="page-title">Move the main account's files</h1>
+<p class="page-sub">Everyone gets a folder of their own. The main account's files go into <span class="mono">{{ destination }}/{{ move.folder }}</span>.</p>
+
+{% macro count(n, one, many) %}{{ "{:,}".format(n) }} {{ one if n == 1 else many }}{% endmacro %}
+
+<div class="card" style="max-width: 640px; margin-bottom: 20px;">
+  {% if plan %}
+  <p style="margin: 0;"><strong>What moves</strong></p>
+  <dl class="rows">
+    {% for item in plan %}
+    <div><dt>{{ 'Photos' if item.service == 'photos' else 'iCloud Drive' }}</dt><dd style="overflow-wrap: anywhere;"><span class="mono">{{ item.from }}</span> to <span class="mono">{{ item.to }}</span><span class="sub">{{ count(item.folders, 'folder', 'folders') }} and {{ count(item.files, 'file', 'files') }} at the top</span></dd></div>
+    {% endfor %}
+  </dl>
+  {% else %}
+  <p style="margin: 0;"><strong>Nothing is left to move.</strong></p>
+  {% endif %}
+  <p style="font-size: 14px; color: var(--text-secondary); margin: 14px 0 0;">Each folder and file is renamed into place on the same disk. Nothing is downloaded again and nothing is deleted. Backups pause while it runs, and the people you add start after it.</p>
+</div>
+
+{% if move.state == 'error' and move.error %}
+<div class="card" style="max-width: 640px; margin-bottom: 20px;">
+  <p style="margin: 0; color: var(--err-fg);"><strong>The move stopped</strong></p>
+  <p style="font-size: 14px; margin: 6px 0 0;">{{ move.error }}.</p>
+  <p style="font-size: 13px; color: var(--text-tertiary); margin: 6px 0 0;">What already moved stays. Trying again carries on from there.</p>
+</div>
+{% endif %}
+
+{% if move.state == 'renamed' %}
+<div class="card" style="max-width: 640px; margin-bottom: 20px;">
+  <p style="margin: 0;"><strong>The folder setting changed</strong></p>
+  <p style="font-size: 14px; margin: 6px 0 0;">The main account's files already moved into another folder. Put the folder setting back, or rename that folder by hand and update the setting.</p>
+</div>
+{% elif move.state == 'requested' %}
+<div class="card" style="max-width: 640px; margin-bottom: 20px;">
+  <p style="margin: 0;"><strong>Moving at the start of the next backup</strong></p>
+  <p style="font-size: 14px; color: var(--text-secondary); margin: 6px 0 0;">It runs before anything syncs, usually within a few seconds.</p>
+</div>
+{% else %}
+<div class="btn-pair" style="max-width: 640px;">
+  <form action="/household/move" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="btn btn-primary">{{ 'Try again' if move.state == 'error' else 'Move now' }}</button></form>
+  <form action="/auth" method="get"><button type="submit" class="btn">Not now</button></form>
+</div>
+{% endif %}
+{% endblock %}
