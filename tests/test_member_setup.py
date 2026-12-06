@@ -235,43 +235,42 @@ class TestPrimaryConfig(_Dirs):
     def test_mapped_paths_start_at_the_photos_root(self):
         config = self._mapped({"PrimarySync": "{folder}", "SharedLibrary": "Shared", "Other": "{id}/Other/"})
         config["photos"]["destination"] = "pics"
-        for _ in range(2):
-            # Before the move and after: the files are where the paths say.
-            effective = accounts.primary_config(config)
-            self.assertEqual(
-                effective["photos"]["library_destinations"],
-                {"PrimarySync": "main", "SharedLibrary": "Shared", "Other": "main/Other"},
-            )
-            self.assertEqual(effective["photos"]["destination"], "pics")
-            self.assertEqual(effective[accounts.ROOT_KEY], "main")
-            self.assertEqual(accounts.marker_dir(effective, "/x/pics", "photos"), "/x/pics")
-            self._moved()
-        # Drive is in the folder once moved, with its marker at the top.
+        self._moved()
+        effective = accounts.primary_config(config)
+        self.assertEqual(
+            effective["photos"]["library_destinations"],
+            {"PrimarySync": "main", "SharedLibrary": "Shared", "Other": "main/Other"},
+        )
+        self.assertEqual(effective["photos"]["destination"], "pics")
+        self.assertEqual(effective[accounts.ROOT_KEY], "main")
+        self.assertEqual(accounts.marker_dir(effective, "/x/pics", "photos"), "/x/pics")
+        # Drive is in the folder, with its marker at the top.
         self.assertEqual(effective["drive"]["destination"], "drive/main")
         self.assertEqual(effective[accounts.SPACE_KEY], "main")
         self.assertEqual(accounts.marker_dir(effective, "/x/drive/main", "drive"), "/x/drive")
         self.assertEqual(config["photos"]["library_destinations"]["PrimarySync"], "{folder}")
 
-    def test_before_the_move_drive_is_where_it_was(self):
-        effective = accounts.primary_config(self._mapped({"PrimarySync": "{folder}"}))
-        self.assertEqual(effective["drive"]["destination"], "drive")
-        self.assertNotIn(accounts.SPACE_KEY, effective)
-        self.assertEqual(accounts.marker_dir(effective, "/x/drive", "drive"), "/x/drive")
+    def test_until_the_move_is_done_a_mapped_account_is_untouched(self):
+        config = self._mapped({"PrimarySync": "", "SharedLibrary": "Shared"})
+        self.assertIs(accounts.primary_config(config), config)
 
     def test_a_folder_name_can_be_a_path_from_the_root(self):
         config = self._mapped({"PrimarySync": "{folder}", "SharedLibrary": "{folder}/Shared", "x": "Albums"})
         self.assertEqual(accounts.outside_folders(config), {"main", "Albums"})
+        self._moved()
         effective = accounts.primary_config(config)
         self.assertEqual(accounts.shared_library_folder(effective), "photos/main/Shared")
         self.assertEqual(accounts.outside_folders({"photos": None}), set())
         self.assertEqual(accounts.outside_folders({"photos": {"library_destinations": ["junk"]}}), set())
 
     def test_a_shared_library_the_mapping_doesnt_name_is_in_the_main_folder(self):
+        self._moved()
         effective = accounts.primary_config(self._mapped({"PrimarySync": "{folder}"}))
         self.assertEqual(accounts.shared_library_folder(effective), "photos/main")
 
     def test_an_empty_path_or_a_dot_is_the_main_folder(self):
         config = self._mapped({"PrimarySync": "", "Other": " . ", "SharedLibrary": "shared"})
+        self._moved()
         effective = accounts.primary_config(config)
         self.assertEqual(
             effective["photos"]["library_destinations"],
@@ -281,6 +280,7 @@ class TestPrimaryConfig(_Dirs):
     def test_a_path_that_cannot_be_one_goes_in_the_main_folder(self):
         bad = {"A": "/abs", "B": "..", "C": "../up", "D": "{folder}/../..", "E": "{folder}/..", "G": "x/../y"}
         config = self._mapped(bad)
+        self._moved()
         self.assertEqual(accounts.outside_folders(config), {"main", "y"})
         with self.assertLogs(accounts.LOGGER, "ERROR") as logs:
             effective = accounts.primary_config(config)
@@ -294,6 +294,7 @@ class TestPrimaryConfig(_Dirs):
         config = _config(self.root)
         del config["drive"]
         config["photos"] = None
+        self._moved()
         self._moved()
         effective = accounts.primary_config(config)
         self.assertNotIn("drive", effective)
