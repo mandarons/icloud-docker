@@ -242,9 +242,14 @@ class TestHouseholdPage(_Dirs):
 
     def test_says_when_the_member_owns_a_shared_library(self):
         config = _config(self.root, {"id": "member", "username": MEMBER})
-        page = self._page(config, shared_library="Shared/SharedSync-B")
+        page = self._page(config, shared_library="Shared")
         self.assertIn("Their Shared Library too.", page)
-        self.assertIn("Shared/SharedSync-B", page)
+        self.assertIn("In Shared, inside their folder", page)
+
+    def test_says_who_backs_up_the_shared_library_when_not_this_member(self):
+        config = _config(self.root, {"id": "member", "username": MEMBER})
+        page = self._page(config, shared_by="Alex")
+        self.assertIn("Shared Library is backed up by Alex, so it isn't copied twice.", page)
 
     def test_report_says_what_will_be_deleted(self):
         self._signed_in()

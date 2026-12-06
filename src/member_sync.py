@@ -275,6 +275,7 @@ def _shared_owners(members: list[accounts.Account]) -> dict[str, str]:
 
 def _with_own_shared_library(
     api,
+    config: dict,
     member: dict,
     account: accounts.Account,
     owners: dict[str, str],
@@ -283,9 +284,10 @@ def _with_own_shared_library(
 
     Only a library's owner lists it among their own libraries, so this is
     the member's own. Each library goes to exactly one account, which
-    ``owners`` tracks across the cycle. It lands in ``Shared`` inside the
-    member's folder (``Shared/<zone>`` when there is more than one), the
-    personal library keeping the folder's root.
+    ``owners`` tracks across the cycle, the main account first. It lands
+    in ``Shared`` inside the member's folder (``Shared/<zone>`` when there
+    is more than one), the personal library keeping the folder's root.
+    When another account backs it up the member's card says who.
     """
     try:
         zones = [name for name in api.photos.libraries if str(name).startswith("SharedSync-")]
@@ -293,12 +295,15 @@ def _with_own_shared_library(
         LOGGER.warning(f"Member sync: could not list {account.id}'s libraries: {e!s}")
         return member
     mine = []
+    backed_up_by = None
     for zone in zones:
         owner = owners.setdefault(zone, account.id)
         if owner != account.id:
             LOGGER.info(
                 f"Member sync: {account.id}'s Shared Library is already backed up by {owner or 'the main account'}.",
             )
+            other = accounts.get_account(config, owner)
+            backed_up_by = other.label if other else "the main account"
             continue
         mine.append(zone)
     shared = None
@@ -309,7 +314,7 @@ def _with_own_shared_library(
             photos["filters"]["libraries"].append(zone)
             mapping[zone] = "Shared" if len(mine) == 1 else os.path.join("Shared", zone)
         shared = mapping[mine[0]]
-    web_signals.record_member(shared_library=shared)
+    web_signals.record_member(shared_library=shared, shared_by=None if shared else backed_up_by)
     return member
 
 
@@ -338,7 +343,7 @@ def run_member(config: dict, account: accounts.Account, owners: dict[str, str] |
             if not state.get("report"):
                 _report(api, member)
             return
-        member = _with_own_shared_library(api, member, account, {} if owners is None else owners)
+        member = _with_own_shared_library(api, config, member, account, {} if owners is None else owners)
         _pass(api, member, adopt)
 
 
