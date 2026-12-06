@@ -161,6 +161,13 @@ class TestCollisions(_Dirs):
         self.assertIn("already sam's", blocked["kim"])
         self.assertIn("Set folder", blocked["kim"])
 
+    def test_a_folder_the_main_account_points_a_library_at(self):
+        config = self._config({"id": "alex"}, {"id": "sam", "folder": "shared"})
+        config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "../Shared"}
+        with self.assertLogs(accounts.LOGGER, "WARNING"):
+            self.assertEqual([a.id for a in accounts.get_accounts(config)], ["alex"])
+        self.assertIn("main account keeps a library", accounts.get_blocked(config)["sam"])
+
     def test_a_folder_that_cannot_be_one(self):
         config = self._config({"id": "alex", "folder": "a/b"})
         with self.assertLogs(accounts.LOGGER, "WARNING"):
@@ -215,6 +222,27 @@ class TestPrimaryConfig(_Dirs):
         self.assertEqual(config["photos"]["destination"], "pics")
         self.assertNotIn(accounts.SPACE_KEY, config)
         self.assertEqual(accounts.marker_dir(effective, "/x/pics/main"), "/x/pics")
+
+    def test_a_library_can_sit_beside_the_accounts_folders(self):
+        config = _config(self.root)
+        config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "../Shared/lib", "x": "Albums"}
+        self._moved()
+        self.assertEqual(accounts.outside_folders(config), {"Shared"})
+        effective = accounts.primary_config(config)
+        self.assertEqual(effective["photos"]["library_destinations"]["SharedLibrary"], "../Shared/lib")
+        self.assertEqual(accounts.shared_library_folder(effective), "photos/Shared/lib")
+        self.assertEqual(accounts.outside_folders({"photos": None}), set())
+        self.assertEqual(accounts.outside_folders({"photos": {"library_destinations": ["junk"]}}), set())
+
+    def test_a_library_never_reaches_above_the_photos_folder(self):
+        config = _config(self.root)
+        config["photos"]["library_destinations"] = {"SharedLibrary": "../../elsewhere", "other": ".."}
+        self._moved()
+        with self.assertLogs(accounts.LOGGER, "ERROR") as logs:
+            effective = accounts.primary_config(config)
+        self.assertEqual(effective["photos"]["library_destinations"], {"SharedLibrary": "elsewhere", "other": "other"})
+        self.assertIn("reaches above the photos folder", logs.output[0])
+        self.assertEqual(accounts.outside_folders(config), set())
 
     def test_a_section_the_config_lacks_stays_off(self):
         config = _config(self.root)

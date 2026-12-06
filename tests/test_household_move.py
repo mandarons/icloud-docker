@@ -74,6 +74,13 @@ class TestState(_Move):
         for service in ("photos", "drive"):
             self.config[service]["require_mount_marker"] = True
 
+    def test_a_folder_a_library_points_at_stays(self):
+        self.config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "../Shared"}
+        self._old_install()
+        moving = {e["service"]: e for e in household_move.plan(self.config)}
+        # All Photos and loose.txt move; Shared stays where it is.
+        self.assertEqual((moving["photos"]["folders"], moving["photos"]["files"]), (1, 1))
+
     def test_a_folder_not_made_yet_is_empty(self):
         # A fresh install hasn't created them; the first sync would write to
         # the old root and then need a move.

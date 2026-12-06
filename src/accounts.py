@@ -142,6 +142,25 @@ def primary_folder(config: dict | None) -> str:
     return str(value).strip()
 
 
+def outside_folders(config: dict | None) -> set[str]:
+    """Top-level photo folders the main account maps a library to, outside its own.
+
+    In household mode a ``library_destinations`` value is relative to the
+    main account's folder; ``../Shared`` points one level up, at
+    ``photos/Shared``, so a Shared Library can stay where other apps
+    already find it. Only that form counts: a value reaching above the
+    photos folder is dropped by ``primary_config``.
+    """
+    photos = (config or {}).get("photos")
+    mapping = photos.get("library_destinations") if isinstance(photos, dict) else None
+    names = set()
+    for value in (mapping or {}).values() if isinstance(mapping, dict) else ():
+        parts = os.path.normpath(str(value)).split(os.sep)
+        if len(parts) >= 2 and parts[0] == os.pardir and parts[1] not in ("", os.curdir, os.pardir):
+            names.add(parts[1])
+    return names
+
+
 def _same_folder(a: str, b: str) -> bool:
     return unicodedata.normalize("NFC", a).casefold() == unicodedata.normalize("NFC", b).casefold()
 
@@ -188,7 +207,7 @@ def _resolve(config: dict | None) -> tuple[list[Account], dict[str, str]]:
             LOGGER.warning(f"accounts[{index}] ({account_id}): that is the main Apple ID; skipping")
             continue
         seen.add(account_id)
-        problem = _clash(entry, account_id, main_id, main_folder, accounts)
+        problem = _clash(config, entry, account_id, main_id, main_folder, accounts)
         if problem:
             LOGGER.warning(f"accounts[{index}] ({account_id}): {problem}; skipping")
             blocked[account_id] = problem
@@ -199,7 +218,14 @@ def _resolve(config: dict | None) -> tuple[list[Account], dict[str, str]]:
     return accounts, blocked
 
 
-def _clash(entry: dict, account_id: str, main_id: str, main_folder: str, members: list[Account]) -> str | None:
+def _clash(
+    config: dict | None,
+    entry: dict,
+    account_id: str,
+    main_id: str,
+    main_folder: str,
+    members: list[Account],
+) -> str | None:
     """What to change when this entry's id or folder is already someone's, else None."""
     if account_id == main_id:
         return "its id is also the main account's. Change id on this entry, or set app.credentials.name"
@@ -209,6 +235,8 @@ def _clash(entry: dict, account_id: str, main_id: str, main_folder: str, members
         return f"{problem}. Change folder on this entry"
     if _same_folder(folder, main_folder):
         return f"its folder {folder} is the main account's. Set folder on this entry"
+    if any(_same_folder(folder, name) for name in outside_folders(config)):
+        return f"its folder {folder} is where the main account keeps a library. Set folder on this entry"
     for other in members:
         if _same_folder(folder, other.folder):
             return f"its folder {folder} is already {other.id}'s. Set folder on this entry"
@@ -424,6 +452,18 @@ def primary_config(config: dict | None) -> dict | None:
             value = dict(value) if isinstance(value, dict) else {}
             value["destination"] = os.path.join(_destination(value, default), folder)
             effective[section] = value
+    photos = effective.get("photos")
+    mapping = photos.get("library_destinations") if isinstance(photos, dict) else None
+    if isinstance(mapping, dict):
+        for library, value in list(mapping.items()):
+            parts = os.path.normpath(str(value)).split(os.sep)
+            if parts[0] == os.pardir and (len(parts) < 2 or parts[1] in (os.curdir, os.pardir)):
+                inside = os.path.basename(os.path.normpath(str(value)).replace(os.pardir, "").strip(os.sep)) or library
+                LOGGER.error(
+                    f"photos.library_destinations.{library}: {value} reaches above the photos folder; "
+                    f"use ../<folder> for a folder beside the accounts' ones. Using {inside} inside the main account's folder.",
+                )
+                mapping[library] = inside
     effective[SPACE_KEY] = folder
     return effective
 
@@ -497,4 +537,4 @@ def shared_library_folder(config: dict | None) -> str | None:
     subdir = subdir.strip("/")
     if os.path.basename(subdir).startswith("SharedSync-"):
         subdir = os.path.dirname(subdir)
-    return f"{destination}/{subdir}" if subdir else destination
+    return os.path.normpath(f"{destination}/{subdir}") if subdir else destination
