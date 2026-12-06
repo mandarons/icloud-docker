@@ -209,6 +209,32 @@ class TestRun(_Move):
         self.assertEqual(effective["photos"]["destination"], "photos/main")
         self.assertEqual(effective["drive"]["destination"], "drive/main")
 
+    def test_photos_already_where_the_paths_say_stay_and_only_drive_moves(self):
+        self.config["photos"]["library_destinations"] = {"PrimarySync": "Robin", "SharedLibrary": "Shared"}
+        self._old_install()
+        os.rename(os.path.join(self.photos, "All Photos"), os.path.join(self.photos, "Robin"))
+        os.unlink(os.path.join(self.photos, "loose.txt"))
+        self.assertEqual([e["service"] for e in household_move.plan(self.config)], ["drive"])
+        household_move.request()
+        household_move.run(self.config)
+        self.assertEqual(sorted(os.listdir(self.photos)), [".mounted", "Robin", "Shared"])
+        self.assertTrue(os.path.isfile(os.path.join(self.drive, "main", "Docs", "a", "b.txt")))
+        self.assertEqual(household_move.state(self.config), "done")
+        effective = accounts.primary_config(self.config)
+        self.assertEqual(effective["photos"]["destination"], "photos")
+        self.assertEqual(effective["drive"]["destination"], "drive/main")
+
+    def test_a_library_already_in_the_main_folder_takes_the_rest_in(self):
+        self.config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "Shared"}
+        self._old_install()
+        _write(os.path.join(self.photos, "main", "2024", "a.jpg"), 1)
+        household_move.request()
+        household_move.run(self.config)
+        self.assertEqual(household_move.state(self.config), "done")
+        self.assertEqual(sorted(os.listdir(self.photos)), [".mounted", "Shared", "main"])
+        self.assertTrue(os.path.isfile(os.path.join(self.photos, "main", "loose.txt")))
+        self.assertTrue(os.path.isfile(os.path.join(self.photos, "main", "2024", "a.jpg")))
+
     def test_a_target_that_already_has_files_is_refused(self):
         self._old_install()
         _write(os.path.join(self.photos, "main", "mine.jpg"), 1)
