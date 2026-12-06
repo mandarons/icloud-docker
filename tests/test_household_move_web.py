@@ -96,14 +96,16 @@ class TestReviewPage(_Pages):
         self.config["app"]["credentials"]["folder"] = "Other"
         page = self._get("/household/move")
         self.assertIn("The folder setting changed", page)
+        self.assertIn("Rename photos/main to photos/Other by hand, or set folder back to main.", page)
         self.assertNotIn("Move now", page)
 
     def test_unavailable_folders_say_so_and_offer_no_button(self):
+        self.config["photos"]["require_mount_marker"] = True
         page = self._get("/household/move")
         self.assertIn("The folders can't be checked", page)
-        self.assertIn("photos doesn&#39;t exist or can&#39;t be read.", page)
+        self.assertIn("photos doesn&#39;t exist yet, and its mount marker is required.", page)
         self.assertNotIn("Move now", page)
-        self.assertIn("photos doesn&#39;t exist or can&#39;t be read.", self._get("/auth"))
+        self.assertIn("photos doesn&#39;t exist yet, and its mount marker is required.", self._get("/auth"))
 
     def test_drive_only_names_the_drive_folder(self):
         self._old_install()
@@ -139,7 +141,7 @@ class TestRowsThatWait(_Pages):
         household_move.run(self.config)
         self.config["app"]["credentials"]["folder"] = "Other"
         page = self._get("/auth")
-        self.assertIn("The folder setting changed after the move.", page)
+        self.assertIn("Rename photos/main to photos/Other by hand, or set folder back to main.", page)
         self.assertIn("Details", page)
 
     def test_a_member_row_on_the_dashboard_points_at_the_move(self):
