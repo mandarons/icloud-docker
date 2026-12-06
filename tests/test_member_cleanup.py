@@ -236,7 +236,7 @@ class TestHouseholdPage(_Dirs):
         config["photos"]["library_destinations"] = {"PrimarySync": "Main", "SharedLibrary": "Shared"}
         page = self._page(config)
         self.assertIn("Shared Library is in the main backup", page)
-        self.assertIn("photos/Shared", page)
+        self.assertIn("photos/main/Shared", page)
         config["photos"]["filters"]["libraries"] = ["PrimarySync"]
         self.assertIn("Shared Library isn't backed up", self._page(config))
 
