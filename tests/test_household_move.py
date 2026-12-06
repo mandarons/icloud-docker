@@ -237,6 +237,21 @@ class TestRun(_Move):
         effective = accounts.primary_config(self.config)
         self.assertEqual(effective["photos"]["library_destinations"], {"PrimarySync": "main", "SharedLibrary": "Shared"})
 
+    def test_a_mapped_account_with_nothing_to_move_switches_over_at_once(self):
+        self.config["photos"]["library_destinations"] = {"PrimarySync": "", "SharedLibrary": "Shared"}
+        del self.config["drive"]
+        _write(os.path.join(self.photos, ".mounted"), 0)
+        _write(os.path.join(self.photos, "main", "2024", "a.jpg"), 1)
+        _write(os.path.join(self.photos, "Shared", "x.jpg"), 5)
+        _write(os.path.join(self.photos, "@eaDir", "t"), 1)
+        os.makedirs(os.path.join(self.photos, "alex"))
+        self.assertIs(accounts.primary_config(self.config), self.config)
+        household_move.run(self.config)
+        self.assertEqual(household_move.state(self.config), "done")
+        effective = accounts.primary_config(self.config)
+        self.assertEqual(effective["photos"]["library_destinations"], {"PrimarySync": "main", "SharedLibrary": "Shared"})
+        self.assertEqual(effective["photos"]["destination"], "photos")
+
     def test_a_library_already_in_the_main_folder_takes_the_rest_in(self):
         self.config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "Shared"}
         self._old_install()
