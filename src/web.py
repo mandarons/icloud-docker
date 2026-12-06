@@ -538,6 +538,7 @@ def _move_view(config: dict) -> dict[str, Any] | None:
         "state": state,
         "folder": accounts.primary_folder(config),
         "error": household_move.last_error(),
+        "reason": household_move.unavailable(config) if state == "unavailable" else None,
     }
 
 

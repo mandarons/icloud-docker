@@ -43,6 +43,8 @@ class TestReviewPage(_Pages):
 
     def test_nothing_to_review_goes_back_to_accounts(self):
         # A fresh install has nothing to move, and so does a config without members.
+        for service in ("photos", "drive"):
+            _write(os.path.join(self.root, service, ".mounted"), 0)
         for config in (self.config, _config(self.root, accounts=[])):
             self.config = config
             response = self.client.get("/household/move")
@@ -95,6 +97,13 @@ class TestReviewPage(_Pages):
         page = self._get("/household/move")
         self.assertIn("The folder setting changed", page)
         self.assertNotIn("Move now", page)
+
+    def test_unavailable_folders_say_so_and_offer_no_button(self):
+        page = self._get("/household/move")
+        self.assertIn("The folders can't be checked", page)
+        self.assertIn("photos doesn&#39;t exist or can&#39;t be read.", page)
+        self.assertNotIn("Move now", page)
+        self.assertIn("photos doesn&#39;t exist or can&#39;t be read.", self._get("/auth"))
 
     def test_drive_only_names_the_drive_folder(self):
         self._old_install()

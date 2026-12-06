@@ -123,14 +123,37 @@ def _write_marker(folder: str) -> None:
     _remove(_progress_path())
 
 
+def unavailable(config: dict) -> str | None:
+    """Why the folders can't be trusted right now, or None when they can.
+
+    Every folder has to exist, be readable and hold the mount marker. An
+    unmounted or late volume looks exactly like an empty one, and an
+    empty one would be taken for "nothing to move".
+    """
+    marker = config_parser.get_mount_marker_filename(config=config)
+    base = config_parser.get_root_destination_path(config=config)
+    for path in _roots(config).values():
+        name = os.path.relpath(path, base)
+        try:
+            with os.scandir(path):
+                pass
+        except OSError:
+            return f"{name} doesn't exist or can't be read"
+        if not os.path.isfile(os.path.join(path, marker)):
+            return f"{name} has no {marker} file, so it may not be mounted. Create it once the folder is mounted"
+    return None
+
+
 def state(config: dict | None) -> str:
     """Where the move stands, for the member passes and the pages.
 
     ``off`` (no members), ``done``, ``renamed`` (the main account's folder
     setting no longer matches the folder it moved into), ``needed`` (the
     review page offers it), ``requested`` (waiting for the main loop) or
-    ``error`` (stopped; see ``last_error``). A fresh install with nothing
-    to move is done at once, which writes the marker.
+    ``error`` (stopped; see ``last_error``) or ``unavailable`` (a folder
+    can't be read or has no mount marker; see ``unavailable``). A fresh
+    install with nothing to move is done at once, which writes the
+    marker, but never while a folder is unavailable.
     """
     if not config or not accounts.household_mode(config):
         return "off"
@@ -140,6 +163,8 @@ def state(config: dict | None) -> str:
     if os.path.exists(accounts.move_marker_path()):
         return "renamed"
     if not plan(config):
+        if unavailable(config):
+            return "unavailable"
         _write_marker(folder)
         return "done"
     if _read_progress().get("error"):
@@ -196,6 +221,10 @@ def run(config: dict | None) -> None:
     if current != "requested":
         if current in ("off", "done", "renamed"):
             _remove(request_path())
+        return
+    problem = unavailable(config)
+    if problem:
+        LOGGER.warning(f"Household move waits: {problem}.")
         return
     folder = accounts.primary_folder(config)
     kept = _kept(config)

@@ -222,6 +222,8 @@ class TestSharedLibraryFolder(unittest.TestCase):
 
 class TestHouseholdPage(_Dirs):
     def _page(self, config, **member):
+        for service in ("photos", "drive"):
+            _write(os.path.join(self.root, service, ".mounted"), 0)
         with web_signals.as_account("member"):
             web_signals.record_member(**member)
         with patch.object(web, "_load_current_config", return_value=config):

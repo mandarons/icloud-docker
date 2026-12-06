@@ -28,7 +28,13 @@
 </div>
 {% endif %}
 
-{% if move.state == 'renamed' %}
+{% if move.state == 'unavailable' %}
+<div class="card" style="max-width: 640px; margin-bottom: 20px;">
+  <p style="margin: 0;"><strong>The folders can't be checked</strong></p>
+  <p style="font-size: 14px; margin: 6px 0 0;">{{ move.reason }}.</p>
+  <p style="font-size: 13px; color: var(--text-tertiary); margin: 6px 0 0;">Nothing moves until they can. This page updates when you reload it.</p>
+</div>
+{% elif move.state == 'renamed' %}
 <div class="card" style="max-width: 640px; margin-bottom: 20px;">
   <p style="margin: 0;"><strong>The folder setting changed</strong></p>
   <p style="font-size: 14px; margin: 6px 0 0;">The main account's files already moved into another folder. Put the folder setting back, or rename that folder by hand and update the setting.</p>
