@@ -112,7 +112,6 @@ class TestDeletesFollowICloud(_Dirs):
         entry = {
             "id": "member",
             "photos": {
-                "library_destinations": {"PrimarySync": "Member"},
                 "folder_format": "%Y/%m/%d",
                 "all_folder": "",
                 "adopt": "icloudpd",
@@ -124,7 +123,7 @@ class TestDeletesFollowICloud(_Dirs):
         return accounts.member_config(_config(self.root, entry), accounts.Account("member", MEMBER))
 
     def _tree(self):
-        self.base = os.path.join(self.root, "photos", "Member")
+        self.base = os.path.join(self.root, "photos", "member")
         self.day = os.path.join(self.base, "2024", "05", "02")
         _write(os.path.join(self.base, ".mounted"), 0)
         for name, size in (("IMG_1.HEIC", 100), ("IMG_1_HEVC.MOV", 200), ("IMG_2-100.HEIC", 100), ("IMG_3.HEIC", 100)):
@@ -274,3 +273,136 @@ class TestHouseholdPage(_Dirs):
         self.assertNotIn("Start backup deletes them", page)
         page = self._page(config, report={**report, "deletes": False})
         self.assertIn("4 files here aren't in iCloud. They're kept.", page)
+
+
+class TestSpaceRootCleanup(_Dirs):
+    """A library mapped to the root of an account's space cleans the root, not the folders beside it."""
+
+    def _config(self, mapping, household=True, **photos):
+        space = os.path.join(self.root, "photos", "main")
+        config = {
+            "app": {"root": self.root},
+            "photos": {
+                "destination": "photos/main",
+                "remove_obsolete": True,
+                "obsolete_delete_limit_percent": 0,
+                "library_destinations": mapping,
+                **photos,
+            },
+        }
+        if household:
+            config[accounts.SPACE_KEY] = "main"
+        return config, space
+
+    def _run(self, config, libraries, tracked=(), indexing=()):
+        def albums(_photos, _libraries, _all, _dest, _filters, files, *_a, **_k):
+            files.update(tracked)
+            return 1, 0
+
+        photos = MagicMock()
+        photos.libraries = {name: MagicMock() for name in libraries}
+        config["photos"]["filters"] = {"libraries": list(libraries)}
+        with (
+            patch.object(sync_photos, "_sync_albums_by_configuration", side_effect=albums),
+            patch.object(sync_photos, "_libraries_still_indexing", return_value=set(indexing)),
+        ):
+            sync_photos.sync_photos(config=config, photos=photos)
+
+    def _tree(self, space):
+        for name in ("2024/kept.jpg", "2024/gone.jpg", "Shared/theirs.jpg", "Shared/2025/theirs-too.jpg"):
+            _write(os.path.join(space, name), 5)
+        return os.path.join(space, "2024", "kept.jpg")
+
+    def test_the_root_is_cleaned_but_not_the_other_librarys_folder(self):
+        config, space = self._config({"PrimarySync": "", "SharedLibrary": "Shared"})
+        kept = self._tree(space)
+        self._run(config, ["PrimarySync"], tracked={kept})
+        self.assertTrue(os.path.exists(kept))
+        self.assertFalse(os.path.exists(os.path.join(space, "2024", "gone.jpg")))
+        # The Shared Library was not part of this run (and is not tracked);
+        # its folder is mapped, so it is left alone.
+        self.assertTrue(os.path.exists(os.path.join(space, "Shared", "theirs.jpg")))
+        self.assertTrue(os.path.exists(os.path.join(space, "Shared", "2025", "theirs-too.jpg")))
+
+    def test_the_root_is_cleaned_once_for_two_libraries_stored_there(self):
+        config, space = self._config({"PrimarySync": "", "Other": ""})
+        kept = self._tree(space)
+        with patch.object(sync_photos, "remove_obsolete_files", wraps=sync_photos.remove_obsolete_files) as clean:
+            self._run(config, ["PrimarySync", "Other"], tracked={kept})
+        clean.assert_called_once()
+        self.assertFalse(os.path.exists(os.path.join(space, "2024", "gone.jpg")))
+
+    def test_a_library_stored_at_the_root_that_is_indexing_skips_the_root(self):
+        config, space = self._config({"PrimarySync": "", "Other": ""})
+        kept = self._tree(space)
+        with self.assertLogs(sync_photos.LOGGER, "WARNING") as logs:
+            self._run(config, ["PrimarySync", "Other"], tracked={kept}, indexing={"Other"})
+        self.assertTrue(os.path.exists(os.path.join(space, "2024", "gone.jpg")))
+        self.assertIn("could not be read, or is still being indexed", "\n".join(logs.output))
+
+    def test_an_unmapped_library_still_never_cleans_the_root(self):
+        config, space = self._config({"PrimarySync": "Mine"})
+        self._tree(space)
+        with self.assertLogs(sync_photos.LOGGER, "WARNING") as logs:
+            self._run(config, ["Unmapped"])
+        self.assertTrue(os.path.exists(os.path.join(space, "2024", "gone.jpg")))
+        self.assertIn("no library_destinations entry", "\n".join(logs.output))
+
+    def test_without_a_space_cleanup_is_as_it_was(self):
+        # Additive: a config without accounts: keeps today's walk, with no
+        # folders left out and none of the new root checks.
+        config, space = self._config({"PrimarySync": "", "SharedLibrary": "Shared"}, household=False)
+        kept = self._tree(space)
+        with patch.object(sync_photos, "remove_obsolete_files") as clean:
+            self._run(config, ["PrimarySync"], tracked={kept})
+        clean.assert_called_once()
+        self.assertIsNone(clean.call_args.kwargs["exclude_dirs"])
+        self.assertIsNone(clean.call_args.kwargs["recycle_bin"])
+
+    def test_a_mapping_outside_or_at_the_root_is_not_a_folder_to_leave_alone(self):
+        self.assertEqual(
+            sync_photos._mapped_directories("/d/main", {"A": "", "B": "../other", "C": "Shared", "D": "x/y/"}),  # noqa: SLF001
+            {"/d/main/Shared", "/d/main/x/y"},
+        )
+
+    def test_the_recycle_bin_files_each_account_under_its_own_folder(self):
+        config, space = self._config({"PrimarySync": "", "SharedLibrary": "Shared"})
+        self._tree(space)
+        bin_ = MagicMock()
+        with (
+            patch.object(sync_photos.recycle_bin, "from_config", return_value=bin_),
+            patch.object(sync_photos, "remove_obsolete_files") as clean,
+        ):
+            self._run(config, ["PrimarySync"])
+        bin_.within.assert_called_once_with("main")
+        self.assertIs(clean.call_args.kwargs["recycle_bin"], bin_.within.return_value)
+        # One destination, no mapping: the whole space, still under its folder.
+        config["photos"]["library_destinations"] = {}
+        bin_.reset_mock()
+        with (
+            patch.object(sync_photos.recycle_bin, "from_config", return_value=bin_),
+            patch.object(sync_photos, "remove_obsolete_files"),
+        ):
+            self._run(config, ["PrimarySync"])
+        bin_.within.assert_called_once_with("main")
+
+
+class TestExcludedFolders(unittest.TestCase):
+    def test_excluded_folders_are_neither_removed_nor_counted(self):
+        import shutil
+        import tempfile
+
+        from src.photo_cleanup_utils import remove_obsolete_files
+
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        for name in ("a.jpg", "gone.jpg", "Shared/x.jpg", "Shared/y.jpg", "Shared/z.jpg", "Sharedness/q.jpg"):
+            _write(os.path.join(root, name), 1)
+        kept = {os.path.join(root, "a.jpg")}
+        # 2 of 3 counted files would be removed; with Shared counted it is 5 of 6.
+        removed = remove_obsolete_files(root, kept, limit_percent=70, exclude_dirs={os.path.join(root, "Shared")})
+        self.assertEqual(
+            sorted(os.path.relpath(p, root) for p in removed),
+            ["Sharedness/q.jpg", "gone.jpg"],
+        )
+        self.assertTrue(os.path.exists(os.path.join(root, "Shared", "x.jpg")))
