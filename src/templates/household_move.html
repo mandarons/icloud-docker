@@ -18,6 +18,7 @@
   <p style="margin: 0;"><strong>Nothing is left to move.</strong></p>
   {% endif %}
   <p style="font-size: 14px; color: var(--text-secondary); margin: 14px 0 0;">Each folder and file is renamed into place on the same disk. Nothing is downloaded again and nothing is deleted. Backups pause while it runs, and the people you add start after it.</p>
+  <p style="font-size: 14px; color: var(--text-secondary); margin: 10px 0 0;">Anything else that reads these folders, such as a photo library app, a media server or a backup job, will find the files at the new path. Point it there after the move.</p>
 </div>
 
 {% if move.state == 'error' and move.error %}

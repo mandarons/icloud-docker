@@ -28,9 +28,11 @@ from src import accounts, config_parser, get_logger
 
 LOGGER = get_logger()
 
-# Names Synology and similar systems keep at the top of a share. They are
-# the share's, not the main account's.
-_SYSTEM_PREFIXES = ("@", "#")
+# Names other software keeps at the top of a share: Synology's ``@eaDir``
+# and ``#recycle``, and hidden files such as a photo app's or a backup
+# tool's own markers. They belong to the share, not the main account, and
+# that software looks for them where they are.
+_SYSTEM_PREFIXES = ("@", "#", ".")
 
 
 def request_path() -> str:
