@@ -17,6 +17,7 @@ from src.download_report import log_download_summary, reset_download_report
 from src.hardlink_registry import create_hardlink_registry
 from src.photo_cleanup_utils import remove_obsolete_files
 from src.photo_path_utils import version_record_id
+from src.shared_albums import SHARED_ALBUMS_FOLDER, photo_index
 
 # Configure icloudpy logging immediately after import
 configure_icloudpy_logging()
@@ -359,7 +360,7 @@ def sync_album(
     return result
 
 
-def remove_obsolete(destination_path, files):
+def remove_obsolete(destination_path, files, exclude_dirs=None):
     """Remove local obsolete file.
 
     Legacy function - now delegates to photo_cleanup_utils.
@@ -367,14 +368,38 @@ def remove_obsolete(destination_path, files):
     Args:
         destination_path: Path to search for obsolete files
         files: Set of files that should be kept
+        exclude_dirs: Directories to leave alone, such as the Shared Albums folder
 
     Returns:
         Set of removed file paths
     """
-    return remove_obsolete_files(destination_path, files)
+    return remove_obsolete_files(destination_path, files, exclude_dirs=exclude_dirs)
 
 
 def sync_photos(config, photos):
+    """Sync all photos, building the Shared Albums photo index on the way when that is on.
+
+    The recorder is current only for the duration of the pass and is cleared
+    even if the pass raises; the index is saved only when the pass completes.
+
+    Args:
+        config: Configuration dictionary
+        photos: Photos object from iCloudPy
+
+    Returns:
+        Tuple of (total_successful, total_failed) download counts
+    """
+    recorder = None
+    if config_parser.get_photos_shared_albums(config=config) is not None:
+        recorder = photo_index.Recorder(
+            photo_index.PhotoIndex(photo_index.default_path()),
+            root=config_parser.prepare_photos_destination(config=config),
+        )
+    with photo_index.recording(recorder):
+        return _sync_photos(config, photos, recorder)
+
+
+def _sync_photos(config, photos, recorder):
     """Sync all photos.
 
     Main orchestration function that coordinates the entire photo sync process.
@@ -384,6 +409,7 @@ def sync_photos(config, photos):
     Args:
         config: Configuration dictionary
         photos: Photos object from iCloudPy
+        recorder: Photo index recorder, or None when Shared Albums is off
 
     Returns:
         Tuple of (total_successful, total_failed) download counts
@@ -495,6 +521,10 @@ def sync_photos(config, photos):
     total_successful += sub_successful
     total_failed += sub_failed
 
+    # Shared Albums are not part of any library's listing, so ``files`` never holds
+    # them; cleanup must never enter that folder, whichever layout reaches it.
+    shared_albums_dir = {os.path.join(destination_path, SHARED_ALBUMS_FOLDER)}
+
     # Clean up obsolete files if enabled. When per-library destinations are
     # configured we walk each library's subdir independently, otherwise the
     # legacy single-destination walk preserves backward compatibility.
@@ -538,6 +568,7 @@ def sync_photos(config, photos):
                     exclude_filenames=exclude,
                     limit_percent=limit,
                     recycle_bin=bin_ and bin_.within(_bin_subfolder(lib_dest, destination_path, library)),
+                    exclude_dirs=shared_albums_dir,
                 )
         elif failed_libraries:
             # One shared destination: ``files`` cannot say which library a
@@ -562,8 +593,11 @@ def sync_photos(config, photos):
                 exclude_filenames=exclude,
                 limit_percent=limit,
                 recycle_bin=bin_,
+                exclude_dirs=shared_albums_dir,
             )
 
+    if recorder is not None:
+        recorder.finish(libraries, failed_libraries | indexing_libraries)
     log_download_summary()
     return total_successful, total_failed
 
@@ -747,6 +781,7 @@ def _sync_all_photos_first_for_hardlinks(
         Tuple of (total_successful, total_failed) download counts
     """
     for library in libraries:
+        photo_index.set_library(library)
         try:
             if library == "PrimarySync" and "All Photos" in photos.libraries[library].albums:
                 LOGGER.info("Syncing 'All Photos' album first for hard link reference...")
@@ -823,6 +858,7 @@ def _sync_albums_by_configuration(
     """
     total_successful, total_failed = 0, 0
     for library in libraries:
+        photo_index.set_library(library)
         try:
             _signal_library("record_library_started", library)
             lib_dest = _library_destination(destination_path, library, library_destinations or {})

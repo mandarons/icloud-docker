@@ -2156,3 +2156,35 @@ class TestWebAuthRegionEndpoints(unittest.TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(get_api.call_args.kwargs["server_region"], "china")
+
+
+def test_the_photos_card_carries_the_shared_albums_record(tmp_path):
+    from unittest.mock import patch as _patch
+
+    from src import web
+
+    with (
+        _patch("src.web.web_signals.get_sync_state", return_value={"shared_albums": {"albums": 2, "new": 1, "failed": 0}}),
+        _patch("src.web.web_signals.pending_force_syncs", return_value=[]),
+    ):
+        on = {"photos": {"destination": str(tmp_path), "shared_albums": True}}
+        service = web._build_service(on, "photos", ".mounted")  # noqa: SLF001
+        off = web._build_service({"photos": {"destination": str(tmp_path)}}, "photos", ".mounted")  # noqa: SLF001
+    assert service["shared_albums"] == {"albums": 2, "new": 1, "failed": 0}
+    assert off["shared_albums"] is None, "a switched-off feature shows no stale counts"
+
+
+def test_a_switched_on_feature_that_never_ran_is_a_first_run(tmp_path):
+    from unittest.mock import patch as _patch
+
+    from src import web
+
+    on = {"photos": {"destination": str(tmp_path), "shared_albums": True}}
+    off = {"photos": {"destination": str(tmp_path)}}
+    with (
+        _patch("src.web.web_signals.get_sync_state", return_value={}),
+        _patch("src.web.web_signals.pending_force_syncs", return_value=[]),
+    ):
+        assert web._build_service(on, "photos", ".mounted")["shared_albums"] == {"first_run": True}  # noqa: SLF001
+        assert web._build_service(off, "photos", ".mounted")["shared_albums"] is None  # noqa: SLF001
+        assert web._build_service({"drive": {"destination": str(tmp_path)}, **on}, "drive", ".mounted")["shared_albums"] is None  # noqa: SLF001
