@@ -751,6 +751,20 @@ def _list_local_files(destination_path: str) -> set[str] | None:
     return files
 
 
+def _held_back(config, service: str) -> bool:
+    """Whether the main account's pass waits for a renamed household folder.
+
+    The folder setting no longer names the folder its files moved into, so
+    syncing now would download everything again at the old root.
+    """
+    if not config.get(accounts.HOLD_KEY):
+        return False
+    from src import household_move
+
+    LOGGER.warning(f"Skipping {service}: {household_move.renamed_message(config)}.")
+    return True
+
+
 def _perform_drive_sync(config, api, sync_state: SyncState, drive_sync_interval: int):
     """
     Execute drive synchronization if enabled.
@@ -768,6 +782,10 @@ def _perform_drive_sync(config, api, sync_state: SyncState, drive_sync_interval:
         import time
 
         from src.sync_stats import DriveStats
+
+        if _held_back(config, "drive"):
+            sync_state.drive_time_remaining = drive_sync_interval
+            return None
 
         start_time = time.time()
         stats = DriveStats()
@@ -855,6 +873,10 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
         import time
 
         from src.sync_stats import PhotoStats
+
+        if _held_back(config, "photos"):
+            sync_state.photos_time_remaining = photos_sync_interval
+            return None
 
         start_time = time.time()
         stats = PhotoStats()

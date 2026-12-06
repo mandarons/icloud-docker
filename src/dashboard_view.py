@@ -160,6 +160,10 @@ def _primary(status: dict) -> dict[str, Any]:
             tone = _worst(tone, "warn")
             detail = f"Apple's trust for this sign-in runs out in {trust} day{'' if trust == 1 else 's'}."
             action = {"label": "Refresh trust", "post": "/auth/refresh-trust"}
+        hold = (status.get("household_move") or {}).get("hold")
+        if hold:
+            tone, sentence, detail = "err", "Not backing up", f"{hold}."
+            action = {"label": "Open", "href": "/household/move"}
     return {
         "kind": "primary",
         "id": None,
