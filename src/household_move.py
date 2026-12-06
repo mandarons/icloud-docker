@@ -56,8 +56,8 @@ def _roots(config: dict) -> dict[str, str]:
 
 
 def _kept(config: dict) -> set[str]:
-    """Names that stay where they are: every account's folder, a folder the main
-    account points a library at (``../Shared``), and the mount marker."""
+    """Names that stay where they are: every account's folder, the first name of
+    each path the main account maps a library to (``Shared``), and the mount marker."""
     names = {accounts.primary_folder(config)} | {a.folder for a in accounts.get_accounts(config)}
     names |= accounts.outside_folders(config)
     return {n.casefold() for n in names} | {config_parser.get_mount_marker_filename(config=config).casefold()}
@@ -256,7 +256,10 @@ def run(config: dict | None) -> None:
         return
     folder = accounts.primary_folder(config)
     kept = _kept(config)
-    resuming = _read_progress().get("folder") == folder
+    # The main account's own folder may already hold a library it maps there.
+    resuming = _read_progress().get("folder") == folder or folder.casefold() in {
+        name.casefold() for name in accounts.outside_folders(config)
+    }
     work = []
     for service, path in _roots(config).items():
         entries = _movable(path, kept)
@@ -265,7 +268,8 @@ def run(config: dict | None) -> None:
         if problem:
             _stop(folder, problem)
             return
-        work.append((target, entries))
+        if entries:
+            work.append((target, entries))
     _write_json(_progress_path(), {"folder": folder, "at": int(time.time())})
     moved = 0
     for target, entries in work:
