@@ -322,7 +322,8 @@ def _with_own_shared_library(
 def _move_wait(config: dict) -> str | None:
     """Why members can't start yet, or None once the main account's files are in place."""
     move = household_move.state(config)
-    if move in ("done", "off"):
+    if move in ("done", "off", "renamed"):
+        # A renamed folder holds back only the main account, not the members.
         return None
     destination = (
         config_parser.get_photos_destination_path(config=config)
@@ -330,11 +331,6 @@ def _move_wait(config: dict) -> str | None:
         else config_parser.get_drive_destination_path(config=config)
     )
     where = f"{destination}/{accounts.primary_folder(config)}"
-    if move == "renamed":
-        return (
-            "The main account's folder setting changed after its files moved. "
-            f"Put it back, or rename the folder in {destination} by hand and update the setting."
-        )
     if move == "unavailable":
         return f"Waiting for the main account's folders: {household_move.unavailable(config)}."
     text = f"Waiting for the main account's files to move into {where}."

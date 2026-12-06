@@ -2,7 +2,7 @@
 
 import json
 import os
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import tests  # noqa: F401 - sets ENV_CONFIG_FILE_PATH via tests/__init__
 from src import accounts, household_move, member_sync, sync, web_signals
@@ -69,12 +69,24 @@ class TestState(_Move):
         self.assertIn(expected, household_move.unavailable(self.config))
         self.assertFalse(os.path.exists(accounts.move_marker_path()))
 
-    def test_a_missing_folder_is_never_taken_for_an_empty_one(self):
-        self._never_marked("photos doesn't exist or can't be read")
+    def _require_markers(self):
+        for service in ("photos", "drive"):
+            self.config[service]["require_mount_marker"] = True
+
+    def test_a_folder_not_made_yet_is_empty(self):
+        # A fresh install hasn't created them; the first sync would write to
+        # the old root and then need a move.
+        self.assertIsNone(household_move.unavailable(self.config))
+        self.assertEqual(household_move.state(self.config), "done")
+        self.assertTrue(self._marker()["moved"])
+
+    def test_a_missing_folder_is_not_empty_when_a_mount_marker_is_required(self):
+        self._require_markers()
+        self._never_marked("photos doesn't exist yet, and its mount marker is required")
 
     def test_an_unreadable_folder_is_never_taken_for_an_empty_one(self):
-        _write(os.path.join(self.photos, ".mounted"), 0)
-        _write(os.path.join(self.drive, ".mounted"), 0)
+        os.makedirs(self.photos)
+        os.makedirs(self.drive)
         real = os.scandir
 
         def deny(path):
@@ -83,16 +95,22 @@ class TestState(_Move):
             return real(path)
 
         with patch.object(os, "scandir", side_effect=deny):
-            self._never_marked("drive doesn't exist or can't be read")
+            self._never_marked("drive can't be read")
         self.assertEqual(household_move.state(self.config), "done")
 
-    def test_a_folder_without_its_mount_marker_is_never_taken_for_an_empty_one(self):
+    def test_a_folder_without_a_required_mount_marker_is_never_taken_for_an_empty_one(self):
         os.makedirs(self.photos)
         os.makedirs(self.drive)
+        self._require_markers()
         self._never_marked("photos has no .mounted file")
         _write(os.path.join(self.photos, ".mounted"), 0)
         self._never_marked("drive has no .mounted file")
         _write(os.path.join(self.drive, ".mounted"), 0)
+        self.assertEqual(household_move.state(self.config), "done")
+
+    def test_a_folder_without_a_marker_nobody_requires_is_empty(self):
+        os.makedirs(self.photos)
+        os.makedirs(self.drive)
         self.assertEqual(household_move.state(self.config), "done")
 
     def test_an_old_install_needs_the_move(self):
@@ -128,8 +146,26 @@ class TestState(_Move):
         self.assertEqual(household_move.state(self.config), "done")
         self.config["app"]["credentials"]["folder"] = "Eric"
         self.assertEqual(household_move.state(self.config), "renamed")
-        # The main account keeps syncing where it was until the setting is put right.
-        self.assertIs(accounts.primary_config(self.config), self.config)
+        self.assertEqual(
+            household_move.renamed_message(self.config),
+            "Rename photos/main to photos/Eric by hand, or set folder back to main",
+        )
+        # The main account's passes wait until the setting is put right.
+        held = accounts.primary_config(self.config)
+        self.assertEqual(held[accounts.HOLD_KEY], "main")
+        self.assertEqual(held["photos"]["destination"], "photos")
+        self.assertNotIn(accounts.HOLD_KEY, self.config)
+        self.config["app"]["credentials"]["folder"] = "main"
+        self.assertIsNone(household_move.renamed_message(self.config))
+        self.assertNotIn(accounts.HOLD_KEY, accounts.primary_config(self.config))
+
+    def test_the_rename_message_names_the_drive_when_there_is_no_photos(self):
+        self._old_install()
+        household_move.request()
+        household_move.run(self.config)
+        del self.config["photos"]
+        self.config["app"]["credentials"]["folder"] = "Eric"
+        self.assertIn("Rename drive/main to drive/Eric", household_move.renamed_message(self.config))
 
 
 class TestRun(_Move):
@@ -267,6 +303,7 @@ class TestRun(_Move):
 
     def test_a_move_waits_for_a_folder_that_isnt_mounted(self):
         self._old_install()
+        self.config["drive"]["require_mount_marker"] = True
         os.remove(os.path.join(self.drive, ".mounted"))
         household_move.request()
         with self.assertLogs(household_move.LOGGER, "WARNING") as logs:
@@ -329,13 +366,13 @@ class TestMembersWait(_Move):
         detail = self._run()["detail"]
         self.assertIn("The move stopped: photos/main already has files in it.", detail)
 
-    def test_a_renamed_folder_says_what_to_do(self):
+    def test_a_renamed_folder_holds_back_only_the_main_account(self):
         self._old_install()
         household_move.request()
         household_move.run(self.config)
         self.config["app"]["credentials"]["folder"] = "Eric"
-        detail = self._run()["detail"]
-        self.assertIn("Put it back, or rename the folder in photos by hand", detail)
+        # Not signed in yet, which is past the wait: members carry on.
+        self.assertEqual(self._run()["detail"], "Waiting for the first sign-in.")
 
     def test_drive_only_names_the_drive_folder(self):
         self._old_install()
@@ -343,11 +380,12 @@ class TestMembersWait(_Move):
         self.assertIn("move into drive/main", self._run()["detail"])
 
     def test_an_unavailable_folder_holds_them_back_with_the_reason(self):
+        self.config["photos"]["require_mount_marker"] = True
         state = self._run()
         self.assertEqual(state["status"], "blocked")
         self.assertEqual(
             state["detail"],
-            "Waiting for the main account's folders: photos doesn't exist or can't be read.",
+            "Waiting for the main account's folders: photos doesn't exist yet, and its mount marker is required.",
         )
         self.assertFalse(os.path.exists(accounts.move_marker_path()))
 
@@ -391,3 +429,51 @@ class TestMainLoop(_Move):
         self.assertTrue(os.path.isfile(os.path.join(self.photos, "loose.txt")))
         self.assertFalse(os.path.exists(os.path.join(self.photos, "main")))
         self.assertFalse(os.path.exists(accounts.move_marker_path()))
+
+
+class TestHeldMainAccount(_Move):
+    """After the folder setting changes, the main account doesn't sync at the old root."""
+
+    def _renamed(self):
+        self._old_install()
+        household_move.request()
+        household_move.run(self.config)
+        self.config["app"]["credentials"]["folder"] = "Eric"
+        return accounts.primary_config(self.config)
+
+    def test_both_passes_are_skipped_with_a_log_line(self):
+        held = self._renamed()
+        state = sync.SyncState()
+        with (
+            patch("src.sync.sync_photos.sync_photos") as photos,
+            patch("src.sync.sync_drive.sync_drive") as drive,
+            self.assertLogs(sync.LOGGER, "WARNING") as logs,
+        ):
+            self.assertIsNone(sync._perform_photos_sync(held, MagicMock(), state, 60))  # noqa: SLF001
+            self.assertIsNone(sync._perform_drive_sync(held, MagicMock(), state, 60))  # noqa: SLF001
+        photos.assert_not_called()
+        drive.assert_not_called()
+        self.assertIn(
+            "Skipping photos: Rename photos/main to photos/Eric by hand, or set folder back to main.", logs.output[0],
+        )
+        self.assertIn("Skipping drive", logs.output[1])
+        # The countdown is reset so the loop doesn't spin.
+        self.assertEqual((state.photos_time_remaining, state.drive_time_remaining), (60, 60))
+
+    def test_the_dashboard_says_what_to_do(self):
+        from src import dashboard_view
+
+        status = {"auth_state": "ready", "username": MAIN, "services": [], "household_move": {"hold": "Rename a to b"}}
+        person = dashboard_view.people(status)[0]
+        self.assertEqual((person["tone"], person["sentence"]), ("err", "Not backing up"))
+        self.assertEqual(person["detail"], "Rename a to b.")
+        self.assertEqual(person["action"]["href"], "/household/move")
+
+
+class TestReservedIds(_Move):
+    def test_page_words_cannot_be_ids(self):
+        self.config["accounts"] = [{"id": "move"}, {"id": "add"}, {"id": "sam"}]
+        with self.assertLogs(accounts.LOGGER, "WARNING") as logs:
+            self.assertEqual([a.id for a in accounts.get_accounts(self.config)], ["sam"])
+        self.assertIn("move is a name the pages use", logs.output[0])
+        self.assertEqual(accounts.get_blocked(self.config), {})

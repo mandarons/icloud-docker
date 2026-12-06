@@ -56,11 +56,16 @@ LOGGER = get_logger()
 
 _ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 _FOLDER_MAX = 64
+# Words the household pages use under /household/, so they can't be ids.
+_RESERVED_IDS = frozenset({"add", "move"})
 
 # Set on the config an account's passes run with once its files are in
 # its own space: names the folder, so the mount marker (which stays at the
 # top of ``photos/`` and ``drive/``) and cleanup know where they are.
 SPACE_KEY = "_household"
+# Set instead, to the folder the files moved into, when the folder setting
+# has since changed: the main account's passes wait (``sync``).
+HOLD_KEY = "_household_hold"
 
 
 @dataclass(frozen=True)
@@ -168,6 +173,9 @@ def _resolve(config: dict | None) -> tuple[list[Account], dict[str, str]]:
         username = str(entry.get("username") or "").strip()
         if not _ID_PATTERN.match(account_id):
             LOGGER.warning(f"accounts[{index}]: id must be lowercase letters, digits, - or _; skipping")
+            continue
+        if account_id in _RESERVED_IDS:
+            LOGGER.warning(f"accounts[{index}]: {account_id} is a name the pages use; choose another id; skipping")
             continue
         if account_id in seen:
             LOGGER.warning(f"accounts[{index}]: id {account_id} is used twice; skipping the second")
@@ -368,6 +376,17 @@ def move_marker_path() -> str:
     return os.path.join(config_dir(), "household.json")
 
 
+def moved_folder() -> str | None:
+    """The folder the main account's files moved into, if they have."""
+    try:
+        with open(move_marker_path(), encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError, ValueError:
+        return None
+    value = data.get("folder") if isinstance(data, dict) and data.get("moved") is True else None
+    return value if isinstance(value, str) else None
+
+
 def move_done(folder: str) -> bool:
     """Whether the main account's files have moved into ``folder``.
 
@@ -394,7 +413,10 @@ def primary_config(config: dict | None) -> dict | None:
         return config
     folder = primary_folder(config)
     if not move_done(folder):
-        return config
+        old = moved_folder()
+        if old is None:
+            return config
+        return {**config, HOLD_KEY: old}
     effective = copy.deepcopy(config)
     for section, default in (("photos", DEFAULT_PHOTOS_DESTINATION), ("drive", DEFAULT_DRIVE_DESTINATION)):
         if section in effective:

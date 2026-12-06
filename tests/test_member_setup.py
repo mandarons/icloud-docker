@@ -197,7 +197,10 @@ class TestPrimaryConfig(_Dirs):
         config = _config(self.root)
         self.assertIs(accounts.primary_config(config), config)
         self._moved("someone-else")
-        self.assertIs(accounts.primary_config(config), config)
+        # Moved into another folder: held, not synced at the old root.
+        held = accounts.primary_config(config)
+        self.assertEqual(held[accounts.HOLD_KEY], "someone-else")
+        self.assertEqual(held["photos"]["destination"], "photos")
 
     def test_moved_puts_everything_inside_its_folder(self):
         config = _config(self.root)

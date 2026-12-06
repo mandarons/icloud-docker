@@ -126,20 +126,30 @@ def _write_marker(folder: str) -> None:
 def unavailable(config: dict) -> str | None:
     """Why the folders can't be trusted right now, or None when they can.
 
-    Every folder has to exist, be readable and hold the mount marker. An
-    unmounted or late volume looks exactly like an empty one, and an
-    empty one would be taken for "nothing to move".
+    A folder that exists has to be readable, and hold the mount marker
+    where one is required. An unmounted or late volume looks exactly like
+    an empty one, and an empty one would be taken for "nothing to move".
+    A folder not made yet is empty: a fresh install hasn't created it.
     """
     marker = config_parser.get_mount_marker_filename(config=config)
     base = config_parser.get_root_destination_path(config=config)
-    for path in _roots(config).values():
+    required = {
+        "photos": config_parser.get_photos_require_mount_marker(config=config),
+        "drive": config_parser.get_drive_require_mount_marker(config=config),
+    }
+    for service, path in _roots(config).items():
         name = os.path.relpath(path, base)
         try:
             with os.scandir(path):
                 pass
+        except FileNotFoundError:
+            # Not made yet, as on a fresh install: empty, unless a mount marker is required.
+            if required[service]:
+                return f"{name} doesn't exist yet, and its mount marker is required"
+            continue
         except OSError:
-            return f"{name} doesn't exist or can't be read"
-        if not os.path.isfile(os.path.join(path, marker)):
+            return f"{name} can't be read"
+        if required[service] and not os.path.isfile(os.path.join(path, marker)):
             return f"{name} has no {marker} file, so it may not be mounted. Create it once the folder is mounted"
     return None
 
@@ -160,7 +170,7 @@ def state(config: dict | None) -> str:
     folder = accounts.primary_folder(config)
     if accounts.move_done(folder):
         return "done"
-    if os.path.exists(accounts.move_marker_path()):
+    if accounts.moved_folder() is not None:
         return "renamed"
     if not plan(config):
         if unavailable(config):
@@ -170,6 +180,20 @@ def state(config: dict | None) -> str:
     if _read_progress().get("error"):
         return "error"
     return "requested" if os.path.exists(request_path()) else "needed"
+
+
+def renamed_message(config: dict) -> str | None:
+    """What to do when the folder setting changed after the files moved, or None."""
+    old = accounts.moved_folder()
+    if old is None or accounts.move_done(accounts.primary_folder(config)):
+        return None
+    destination = (
+        config_parser.get_photos_destination_path(config=config)
+        if "photos" in config
+        else config_parser.get_drive_destination_path(config=config)
+    )
+    new = accounts.primary_folder(config)
+    return f"Rename {destination}/{old} to {destination}/{new} by hand, or set folder back to {old}"
 
 
 def last_error() -> str | None:
