@@ -348,15 +348,38 @@ drive/me    drive/alex    drive/sam
 
 - **The main account's folder** is its Apple ID's local part by default (`me@example.com` is `me`). Change it under `app.credentials`, next to `username`: `name` sets the id, `folder` sets the folder. An id or folder another account already has is refused, and the entry says which setting to change.
 - **Folders are one name**: no slashes, nothing starting with a dot, 64 characters at most, and not the same as another account's, whatever the capitals.
-- **Everything else you set for the main account** (`library_destinations`, `folder_format`, filters) applies inside its folder, so its paths below `photos/me` are the ones they were below `photos/`.
-- **Keeping a folder where it is.** A `library_destinations` value starting with `../` points beside the accounts' folders instead of inside the main account's, so a Shared Library can stay at `photos/Shared` where other apps already read it (`SharedLibrary: ../Shared`). That folder isn't moved, and no person can take it as theirs.
+- **Everything else you set for the main account** (`folder_format`, filters) applies inside its folder, so its paths below `photos/me` are the ones they were below `photos/`.
+- **Without `library_destinations`**, all the main account's libraries go together into `photos/me`, as the layout above shows.
+- **With `library_destinations`**, each value is a path from the `photos` folder, not from the main account's folder, so you say where every library goes. `{folder}` stands for the main account's folder and `{id}` for its id. By default, with a Shared Library kept beside everyone:
+
+  ```
+  photos/me   photos/alex   photos/sam   photos/Shared
+  ```
+
+  ```yaml
+  photos:
+    library_destinations:
+      PrimarySync: "{folder}"       # photos/me
+      SharedLibrary: Shared         # photos/Shared, beside everyone
+  ```
+
+  or the Shared Library inside the main account's folder (`photos/me/Shared`):
+
+  ```yaml
+  photos:
+    library_destinations:
+      PrimarySync: "{folder}"
+      SharedLibrary: "{folder}/Shared"
+  ```
+
+  Any other path works the same way. A path that is empty, starts with `/` or reaches above `photos` is refused with an error in the log, and that library goes to `photos/me/<library>` instead. So does a library you don't list. Files are not moved for these: they are already where the paths say. A person's folder can't be the first name of one of these paths, and the entry says which setting to change.
 - **Photos** for a person go to `photos/<folder>` and **iCloud Drive** to `drive/<folder>`. Drive is on whenever the main account syncs Drive; turn it off on the person's page or with `drive: false`.
 - **The first backup waits for you.** A first pass compares iCloud with what's already in the folder and reports what it would download. Nothing is written until you start the backup.
 - **Shared Libraries download once.** The main account backs up its own as it always has. A person's Shared Library goes into a `Shared` folder inside their own, and only when no other account (the main one first) already backs it up; their page says who does.
 - **Cleanup is off for people** unless their entry turns it on. Cleanup for a folder only ever looks inside that folder.
 - **Each person syncs on their own**, so one person waiting for a code doesn't hold up anyone else.
 
-**Adding the first person moves the main account's files, once.** If the main account's files are directly in `photos/` and `drive/`, they need to go into `photos/me` and `drive/me` first. The Accounts page shows **Review the move**: it says what moves, then **Move now** starts it. Each top-level folder and file is renamed into place on the same disk, so nothing is downloaded again and nothing is deleted. Syncing pauses while it runs; it happens at the start of the next backup, usually within seconds. The `.mounted` marker, hidden files, Synology's `@eaDir` and `#recycle`, the other people's folders and any `../` folder stay at the top of `photos/` and `drive/`. The people you add start after the move, and their rows say so until then. **Anything else that reads these folders**, such as a photo library app, a media server or a backup job, finds the files at the new path afterwards, so point it there. If your library already has a folder of its own (`library_destinations: {PrimarySync: Robin}`), set `folder: Robin` and `PrimarySync: ""` and it stays put; keep any other library where it is with `../`. If it stops (a name that exists on both sides, a full disk), the page says why, what already moved stays, and **Try again** carries on from there. A fresh install has nothing to move and skips all of this.
+**Adding the first person moves the main account's files, once.** If the main account's files are directly in `photos/` and `drive/`, they need to go into `photos/me` and `drive/me` first. The Accounts page shows **Review the move**: it says what moves, then **Move now** starts it. Each top-level folder and file is renamed into place on the same disk, so nothing is downloaded again and nothing is deleted. Syncing pauses while it runs; it happens at the start of the next backup, usually within seconds. The `.mounted` marker, hidden files, Synology's `@eaDir` and `#recycle`, the other people's folders and any folder your `library_destinations` paths start with stay at the top of `photos/` and `drive/`. The people you add start after the move, and their rows say so until then. **Anything else that reads these folders**, such as a photo library app, a media server or a backup job, finds the files at the new path afterwards, so point it there. If your library already has a folder of its own (`library_destinations: {PrimarySync: Robin}`), it stays put: the path is from `photos`, so nothing moves for it. Drive still moves. If it stops (a name that exists on both sides, a full disk), the page says why, what already moved stays, and **Try again** carries on from there. A fresh install has nothing to move and skips all of this.
 
 Without `accounts:` nothing changes: no folders are added and no files move.
 
