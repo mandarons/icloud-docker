@@ -471,6 +471,7 @@ def sync_photos(config, photos):
     # library, kept out of cleanup: an incomplete listing would read as
     # deletions.
     indexing_libraries = _libraries_still_indexing(photos, libraries)
+    library_destinations, implicit = _household_fallback(config, libraries, library_destinations)
 
     # Special handling for "All Photos" when hardlinks are enabled
     if use_hardlinks and download_all:
@@ -514,10 +515,12 @@ def sync_photos(config, photos):
         exclude = {marker_filename}
         limit = config_parser.get_photos_obsolete_delete_limit_percent(config=config)
         bin_ = recycle_bin.from_config(config, "photos")
-        # In an account's own space the root can be cleaned too: nothing
-        # else of anyone's is in it.
-        space = config.get(accounts.SPACE_KEY) or ""
-        root_cleaned = False
+        # In household mode every mapped folder is judged on its own, and
+        # may hold another library's folder (``Shared`` inside ``me``).
+        root_mode = config.get(accounts.ROOT_KEY)
+        space = "" if root_mode else config.get(accounts.SPACE_KEY) or ""
+        household = bool(space or root_mode)
+        cleaned: set[str] = set()
         if library_destinations:
             for library in libraries:
                 if library in failed_libraries:
@@ -533,26 +536,36 @@ def sync_photos(config, photos):
                         f"listing may be incomplete.",
                     )
                     continue
+                if library in implicit:
+                    LOGGER.warning(
+                        f"Skipping obsolete-file cleanup for {library}: it has no "
+                        f"library_destinations entry, so it is kept in {implicit[library]} "
+                        f"and never cleaned.",
+                    )
+                    continue
                 lib_dest = _library_destination(destination_path, library, library_destinations)
                 exclude_dirs = None
-                if space and _is_mapped(library, library_destinations) and _lands_at(destination_path, lib_dest):
-                    # Mapped to the space's own root (``""``): clean the root,
-                    # but not the folders other libraries are mapped to.
-                    if root_cleaned:
+                if household and _is_mapped(library, library_destinations):
+                    # Clean the library's folder once, however many libraries
+                    # share it, but not the folders other libraries are mapped
+                    # to inside it.
+                    folder = os.path.normpath(lib_dest)
+                    if folder in cleaned:
                         continue
-                    if _root_libraries_unsafe(
+                    if _folder_libraries_unsafe(
                         libraries,
                         destination_path,
                         library_destinations,
                         failed_libraries | indexing_libraries,
+                        folder,
                     ):
                         LOGGER.warning(
-                            f"Skipping obsolete-file cleanup of {destination_path}: a library "
+                            f"Skipping obsolete-file cleanup of {lib_dest}: a library "
                             f"that is stored there could not be read, or is still being indexed.",
                         )
                         continue
-                    root_cleaned = True
-                    exclude_dirs = _mapped_directories(destination_path, library_destinations)
+                    cleaned.add(folder)
+                    exclude_dirs = _nested_directories(folder, destination_path, library_destinations) or None
                 elif lib_dest == destination_path:
                     # An unmapped library falls through to the shared root,
                     # which holds every other library's tree -- and anything
@@ -613,26 +626,40 @@ def _is_mapped(library: str, library_destinations: dict) -> bool:
     )
 
 
-def _lands_at(destination_path: str, lib_dest: str) -> bool:
-    """Whether a library's resolved folder is the destination itself (``""`` joins to ``dest/``)."""
-    return os.path.normpath(lib_dest) == os.path.normpath(destination_path)
+def _household_fallback(config: dict, libraries, library_destinations: dict) -> tuple[dict, dict[str, str]]:
+    """Where the main account's unmapped libraries go in household mode, and which they are.
+
+    The photos folder is everyone's root there, so a library the mapping
+    doesn't name goes to ``<folder>/<library>`` rather than the root. It
+    is never cleaned: only a mapping says a folder is the library's own.
+    Returns the mapping with those added, and library -> folder for each.
+    """
+    folder = config.get(accounts.ROOT_KEY)
+    if not folder:
+        return library_destinations, {}
+    mapping = dict(library_destinations)
+    implicit = {}
+    for library in libraries:
+        if not _is_mapped(library, library_destinations):
+            implicit[library] = mapping[library] = os.path.join(folder, library)
+    return mapping, implicit
 
 
-def _root_libraries_unsafe(libraries, destination_path: str, library_destinations: dict, unsafe: set) -> bool:
-    """Whether a library stored at the destination's root failed or is indexing.
+def _folder_libraries_unsafe(libraries, destination_path: str, library_destinations: dict, unsafe: set, folder: str):
+    """Whether a library stored in ``folder`` failed or is indexing.
 
-    Cleaning the root judges every file under it, so one such library
+    Cleaning a folder judges every file under it, so one such library
     makes the whole walk untrustworthy.
     """
     return any(
         library in unsafe
-        and _lands_at(destination_path, _library_destination(destination_path, library, library_destinations))
+        and os.path.normpath(_library_destination(destination_path, library, library_destinations)) == folder
         for library in libraries
     )
 
 
-def _mapped_directories(destination_path: str, library_destinations: dict) -> set[str]:
-    """Folders under the destination that libraries are mapped to, for the root walk to leave alone.
+def _nested_directories(folder: str, destination_path: str, library_destinations: dict) -> set[str]:
+    """Folders inside ``folder`` that libraries are mapped to, for its walk to leave alone.
 
     Every mapping counts, synced or not: a library filtered out of this
     run still keeps its files there.
@@ -641,7 +668,7 @@ def _mapped_directories(destination_path: str, library_destinations: dict) -> se
     directories = set()
     for subdir in library_destinations.values():
         path = os.path.normpath(os.path.join(root, subdir))
-        if path != root and path.startswith(root + os.sep):
+        if path != folder and path.startswith(folder + os.sep):
             directories.add(path)
     return directories
 
