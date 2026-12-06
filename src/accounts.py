@@ -159,11 +159,15 @@ def _mapping(config: dict | None) -> dict:
 def _expand(value: object, folder: str, account_id: str) -> str | None:
     """A ``library_destinations`` value as a path from the photos root, or None if it can't be one.
 
-    ``{folder}`` and ``{id}`` stand for the main account's. Empty, ``.``,
-    absolute, or reaching above the root is refused.
+    ``{folder}`` and ``{id}`` stand for the main account's. Empty or ``.``
+    means the main account's folder. Absolute, or reaching above the root, is refused.
     """
-    text = str(value).replace("{folder}", folder).replace("{id}", account_id).strip()
-    path = os.path.normpath(text) if text else ""
+    text = str(value).strip()
+    if text in ("", os.curdir):
+        # The root, as an install that predates household mode wrote it: its tree moves into the folder.
+        return folder
+    text = text.replace("{folder}", folder).replace("{id}", account_id)
+    path = os.path.normpath(text)
     if path in ("", os.curdir, os.pardir) or os.path.isabs(path) or path.startswith(os.pardir + os.sep):
         return None
     return path
