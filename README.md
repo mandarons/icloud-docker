@@ -109,6 +109,10 @@ app:
   credentials:
     # iCloud drive username
     username: "please@replace.me"
+    # Only with accounts: (see "Household" below). The main account's id
+    # and folder; both default to the part of the username before the @.
+    # name: "me"
+    # folder: "me"
     # Retry interval - default is 10 minutes. Also the first retry after a
     # failed sync, doubling up to that service's sync_interval. Negative exits
     # instead of retrying.
@@ -323,42 +327,39 @@ photos:
 
 ## Household: more than one Apple ID
 
-One container can back up several people's iCloud. List everyone besides the main account under `accounts:`:
+One container can back up several people's iCloud. The main account stays under `app.credentials`; list everyone else under `accounts:`:
 
 ```yaml
 accounts:
-  - id: alex                     # folder name and page address
+  - id: alex                     # short name, page address and default folder
   - id: sam
     username: sam@example.com    # optional; otherwise the first sign-in sets it
+    folder: Sam                  # optional; default is the id
 ```
 
-Each person then has a row on the dashboard and a page of their own. Sign them in from that page with their Apple ID password and the 6-digit code from their device; it happens in your browser, like the main account's sign-in, and the password isn't saved. Apple IDs that sign in with a security key aren't supported for members yet.
+Each person then has a row on the dashboard and a page of their own. Sign them in from that page with their Apple ID password and the 6-digit code from their device; it happens in your browser, like the main account's sign-in, and the password isn't saved. Apple IDs that sign in with a security key aren't supported for members yet. You can also add someone from the Accounts page.
 
-- **Photos** go to `<photos destination>/<id>` (for example `photos/alex`), and **iCloud Drive** to a folder beside the main account's (`drive/alex`), never inside it. Drive is on whenever the main account syncs Drive; turn it off on the person's page or with `drive: false`.
+**Everyone gets a folder of their own**, the main account included, so no one's cleanup can reach anyone else's files:
+
+```
+photos/me   photos/alex   photos/sam
+drive/me    drive/alex    drive/sam
+```
+
+- **The main account's folder** is its Apple ID's local part by default (`me@example.com` is `me`). Change it under `app.credentials`, next to `username`: `name` sets the id, `folder` sets the folder. An id or folder another account already has is refused, and the entry says which setting to change.
+- **Folders are one name**: no slashes, nothing starting with a dot, 64 characters at most, and not the same as another account's, whatever the capitals.
+- **Everything else you set for the main account** (`library_destinations`, `folder_format`, filters) applies inside its folder, so its paths below `photos/me` are the ones they were below `photos/`.
+- **Photos** for a person go to `photos/<folder>` and **iCloud Drive** to `drive/<folder>`. Drive is on whenever the main account syncs Drive; turn it off on the person's page or with `drive: false`.
 - **The first backup waits for you.** A first pass compares iCloud with what's already in the folder and reports what it would download. Nothing is written until you start the backup.
-- **Shared Libraries download once.** A Shared Library is backed up by the account that owns it, into a folder beside the main account's.
-- **Cleanup is off for members** unless their entry turns it on, and a folder that another account's cleanup already covers is refused.
+- **Shared Libraries download once.** The main account backs up its own as it always has. A person's Shared Library goes into a `Shared` folder inside their own, and only when no other account (the main one first) already backs it up; their page says who does.
+- **Cleanup is off for people** unless their entry turns it on. Cleanup for a folder only ever looks inside that folder.
 - **Each person syncs on their own**, so one person waiting for a code doesn't hold up anyone else.
 
-**Everyone gets a folder of their own.** People sit side by side inside `photos/` and `drive/`, the main account included, so no one's cleanup can reach anyone else's files:
+**Adding the first person moves the main account's files, once.** If the main account's files are directly in `photos/` and `drive/`, they need to go into `photos/me` and `drive/me` first. The Accounts page shows **Review the move**: it says what moves, then **Move now** starts it. Each top-level folder and file is renamed into place on the same disk, so nothing is downloaded again and nothing is deleted. Syncing pauses while it runs; it happens at the start of the next backup, usually within seconds. The `.mounted` marker stays at the top of `photos/` and `drive/`, and so do the other people's folders. The people you add start after the move, and their rows say so until then. If it stops (a name that exists on both sides, a full disk), the page says why, what already moved stays, and **Try again** carries on from there. A fresh install has nothing to move and skips all of this.
 
-```
-photos/me  photos/alex  photos/shared
-drive/me   drive/alex
-```
+Without `accounts:` nothing changes: no folders are added and no files move.
 
-If the main account's photos are still directly in `photos/` (the default), move them into a folder first. With the container stopped, move everything in `photos/` except `.mounted` into `photos/me`, then map the libraries and start it again. Your own photos keep their paths inside the new folder, so they aren't downloaded again; a Shared Library is downloaded once more, into its own folder:
-
-```yaml
-photos:
-  library_destinations:
-    PrimarySync: me
-    SharedLibrary: shared
-drive:
-  destination: drive/me          # same for Drive: move drive/* into drive/me first
-```
-
-Until then, the people's rows say what's missing instead of backing up.
+If you rename the main account's folder later, rename the folder by hand and change `folder` to match; the page says so when they differ.
 
 An entry can change a few photo and Drive settings for that person:
 
@@ -372,6 +373,8 @@ accounts:
     drive:
       remove_obsolete: true
 ```
+
+An icloudpd tree that already sits in `photos/alex` is adopted in place. Name its folder in `folder:` if it isn't called after the id.
 
 ## Dry Run and File Checking
 
