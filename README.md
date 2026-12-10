@@ -462,7 +462,7 @@ When using `all_albums: true`, photos that appear in multiple albums (such as "A
 The `use_hardlinks` feature solves this by:
 
 - **Storage Savings**: Creates hard links instead of duplicate files, potentially saving 50-75% of storage space
-- **Smart Processing**: Syncs "All Photos" album first as the reference source
+- **Smart Processing**: Syncs "All Photos" album first as the reference source, and reuses files already on disk from an earlier sync as link sources too — enabling the feature on an existing backup does not download the albums again
 - **Automatic Fallback**: Falls back to normal download if hard link creation fails
 - **Cross-Platform**: Works on filesystems that support hard links (Linux, macOS, Windows NTFS)
 

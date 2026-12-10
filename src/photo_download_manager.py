@@ -244,6 +244,43 @@ def generate_photo_path(photo, file_size: str, destination_path: str, folder_for
     return normalized_path
 
 
+def _register_existing_source(
+    hardlink_registry: HardlinkRegistry | None,
+    photo,
+    file_size: str,
+    photo_path: str,
+) -> None:
+    """Offer an already-present file as a hardlink source for later albums.
+
+    The registry's other writer is ``execute_download_task``, which records
+    only the transfers this process made. Without this, a run over an existing
+    backup finds every "All Photos" file already on disk, registers nothing,
+    and downloads each album photo again instead of linking to the copy that
+    is right there. Registration is best-effort: bookkeeping must never turn a
+    verified skip into a failure, so an unusable id is logged and ignored.
+
+    Args:
+        hardlink_registry: Registry to seed, or None when hardlinks are off
+        photo: Photo object from iCloudPy
+        file_size: File size variant (original, medium, thumb, etc.)
+        photo_path: Existing file that holds this version's bytes
+    """
+    if hardlink_registry is None:
+        return
+    try:
+        photo_key = version_record_id(photo, file_size)
+    except Exception as e:  # noqa: BLE001 - a skip must not fail on naming
+        LOGGER.debug(
+            f"Not offering {photo_path} as a hardlink source: {type(e).__name__}: {e!s}",
+        )
+        return
+    # First writer wins: "All Photos" is synced before the albums and is the
+    # designated reference, so an album's own existing copy must not displace
+    # it. The registry outlives every album pass in the run.
+    if hardlink_registry.get_existing_path(photo_key, file_size) is None:
+        hardlink_registry.register_photo_path(photo_key, file_size, photo_path)
+
+
 def collect_download_task(
     photo,
     file_size: str,
@@ -313,6 +350,7 @@ def collect_download_task(
         if files is not None:
             with files_lock:
                 files.add(photo_path)
+        _register_existing_source(hardlink_registry, photo, file_size, photo_path)
         return None
 
     # Filename-collision fallback (``simple`` mode only): a plain
@@ -368,6 +406,9 @@ def collect_download_task(
             if files is not None:
                 with files_lock:
                     files.add(photo_path)
+            # The suffix path holds this photo's bytes too, so it is a valid
+            # source for the later albums that reference the same asset.
+            _register_existing_source(hardlink_registry, photo, file_size, photo_path)
             return None
 
     if claimed_paths is not None:
