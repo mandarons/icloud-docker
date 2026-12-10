@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `photos.use_hardlinks` now deduplicates against files that are already on disk.
+  The hardlink registry was fed only by downloads made in the current run, so a
+  second sync over an existing "All Photos" backup registered nothing — its log
+  line reported `0 reference files` — and every album photo was downloaded
+  again in full. Files skipped as already-present are now offered as link
+  sources, with "All Photos" kept as the reference, so enabling the feature on
+  an existing backup links the albums instead of re-downloading them
+  ([#614](https://github.com/mandarons/icloud-docker/issues/614))
+
 ## [2.5.0] 2026-12-06
 
 ### Added

@@ -63,7 +63,7 @@ Photos sync is purely a download system. It writes to the local filesystem at th
 
 - All file paths MUST be NFC-normalized with `unicodedata.normalize("NFC", path)`
 - `use_hardlinks` mode requires `all_albums: true`
-- `HardlinkRegistry` tracks hardlinks across albums to prevent duplicates
+- `HardlinkRegistry` tracks hardlinks across albums to prevent duplicates. It is seeded from files already on disk (first writer wins, so `All Photos` stays the reference) as well as from transfers this run makes, so a backup produced by an earlier sync is still a valid link source
 - `folder_format` uses strftime patterns (e.g., `"%Y/%m"`)
 - `folder_format_in_albums: false` writes user album folders flat; `All Photos`
   and the `all` folder always honour `folder_format`, and subalbums inherit
