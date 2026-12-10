@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   again in full. Files skipped as already-present are now offered as link
   sources, with "All Photos" kept as the reference, so enabling the feature on
   an existing backup links the albums instead of re-downloading them
-  ([#614](https://github.com/mandarons/icloud-docker/issues/614))
+  ([#614](https://github.com/mandarons/icloud-docker/issues/614),
+  [#615](https://github.com/mandarons/icloud-docker/pull/615))
 
 ## [2.5.0] 2026-12-06
 
