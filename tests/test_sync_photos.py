@@ -15,7 +15,19 @@ from unittest.mock import patch
 import icloudpy
 
 import tests
-from src import DEFAULT_REQUEST_TIMEOUT_SEC, LOGGER, read_config, sync_photos
+from src import DEFAULT_REQUEST_TIMEOUT_SEC, LOGGER, config_parser, read_config, sync_photos
+from src.album_sync_orchestrator import sync_album_photos
+from src.hardlink_registry import HardlinkRegistry
+from src.photo_cleanup_utils import remove_obsolete_files
+from src.photo_download_manager import (
+    DownloadTaskInfo,
+    collect_download_task,
+    execute_download_task,
+    generate_photo_path,
+)
+from src.photo_file_utils import download_photo_from_server
+from src.photo_filter_utils import is_photo_wanted
+from src.photo_path_utils import get_photo_name_and_extension
 from tests import DATA_DIR, data
 
 
@@ -501,12 +513,12 @@ class TestSyncPhotos(unittest.TestCase):
 
     def test_remove_obsolete_none_destination_path(self):
         """Test for destination path as None."""
-        self.assertTrue(len(sync_photos.remove_obsolete(destination_path=None, files=set())) == 0)
+        self.assertTrue(len(remove_obsolete_files(destination_path=None, tracked_files=set())) == 0)
 
     def test_remove_obsolete_none_files(self):
         """Test for files as None."""
         obsolete_path = os.path.join(self.destination_path, "obsolete")
-        self.assertTrue(len(sync_photos.remove_obsolete(destination_path=obsolete_path, files=None)) == 0)
+        self.assertTrue(len(remove_obsolete_files(destination_path=obsolete_path, tracked_files=None)) == 0)
 
     @patch(target="keyring.get_password", return_value=data.VALID_PASSWORD)
     @patch(target="src.config_parser.get_username", return_value=data.AUTHENTICATED_USER)
@@ -542,48 +554,48 @@ class TestSyncPhotos(unittest.TestCase):
 
         self.assertTrue(os.path.isdir(os.path.join(self.destination_path, "all")))
 
-    def test_download_photo_none_photo(self):
+    def test_download_photo_from_server_none_photo(self):
         """Test if download_photo has photo as None."""
-        self.assertFalse(sync_photos.download_photo(None, ["original"], self.destination_path))
+        self.assertFalse(download_photo_from_server(None, ["original"], self.destination_path))
 
-    def test_download_photo_none_file_size(self):
+    def test_download_photo_from_server_none_file_size(self):
         """Test if download_photo has file size as None."""
 
         class MockPhoto:
             def download(self, quality, **kwargs):
                 raise icloudpy.exceptions.ICloudPyAPIResponseException
 
-        self.assertFalse(sync_photos.download_photo(MockPhoto(), None, self.destination_path))
+        self.assertFalse(download_photo_from_server(MockPhoto(), None, self.destination_path))
 
-    def test_download_photo_none_destination_path(self):
+    def test_download_photo_from_server_none_destination_path(self):
         """Test if download_photo has destination path as None."""
 
         class MockPhoto:
             def download(self, quality, **kwargs):
                 raise icloudpy.exceptions.ICloudPyAPIResponseException
 
-        self.assertFalse(sync_photos.download_photo(MockPhoto(), ["original"], None))
+        self.assertFalse(download_photo_from_server(MockPhoto(), ["original"], None))
 
-    def test_download_photo_handle_exception(self):
+    def test_download_photo_from_server_handle_exception(self):
         """Test if exception is thrown in dowonload_photo."""
 
         class MockPhoto:
             def download(self, quality, **kwargs):
                 raise icloudpy.exceptions.ICloudPyAPIResponseException
 
-        self.assertFalse(sync_photos.download_photo(MockPhoto(), ["original"], self.destination_path))
+        self.assertFalse(download_photo_from_server(MockPhoto(), ["original"], self.destination_path))
 
     def test_sync_album_none_album(self):
         """Test if album is None."""
-        self.assertIsNone(sync_photos.sync_album(None, self.destination_path, ["original"]))
+        self.assertIsNone(sync_album_photos(None, self.destination_path, ["original"]))
 
     def test_sync_album_none_destination_path(self):
         """Test if destination path is None."""
-        self.assertIsNone(sync_photos.sync_album({}, None, ["original"]))
+        self.assertIsNone(sync_album_photos({}, None, ["original"]))
 
     def test_sync_album_none_file_sizes(self):
         """Test if file size is None."""
-        self.assertIsNone(sync_photos.sync_album({}, self.destination_path, None))
+        self.assertIsNone(sync_album_photos({}, self.destination_path, None))
 
     def test_missing_medium_photo_size(self):
         """Test if medium photo size is missing."""
@@ -601,13 +613,14 @@ class TestSyncPhotos(unittest.TestCase):
             def versions(self):
                 return {"original": "exists"}
 
-        self.assertFalse(
-            sync_photos.process_photo(
+        self.assertIsNone(
+            collect_download_task(
                 photo=MockPhoto(),
                 file_size="medium",
                 destination_path=self.destination_path,
                 files=None,
                 folder_format=None,
+                hardlink_registry=None,
             ),
         )
 
@@ -627,13 +640,14 @@ class TestSyncPhotos(unittest.TestCase):
             def versions(self):
                 return {"original": "exists"}
 
-        self.assertFalse(
-            sync_photos.process_photo(
+        self.assertIsNone(
+            collect_download_task(
                 photo=MockPhoto(),
                 file_size="thumb",
                 destination_path=self.destination_path,
                 files=None,
                 folder_format=None,
+                hardlink_registry=None,
             ),
         )
 
@@ -763,19 +777,19 @@ class TestSyncPhotos(unittest.TestCase):
             filename = "mock_filename.xed"
             versions = {"original_alt": {"type": "invalid"}}
 
-        name, extension = sync_photos.get_name_and_extension(photo=MockPhoto(), file_size="original_alt")
+        name, extension = get_photo_name_and_extension(photo=MockPhoto(), file_size="original_alt")
         self.assertEqual(name, "mock_filename")
         self.assertEqual(extension, "xed")
 
-    def test_get_max_threads_photos(self):
+    def test_app_max_threads_photos(self):
         """Test that get_max_threads returns reasonable values for photos."""
         config = read_config(config_path=tests.CONFIG_PATH)
-        max_threads = sync_photos.get_max_threads(config)
+        max_threads = config_parser.get_app_max_threads(config)
         self.assertIsInstance(max_threads, int)
         self.assertGreater(max_threads, 0)
         self.assertLessEqual(max_threads, 8)
 
-    def test_collect_photo_for_download_valid_photo(self):
+    def test_collect_download_task_valid_photo(self):
         """Test collecting photo for download - valid photo."""
         files = set()
 
@@ -791,24 +805,25 @@ class TestSyncPhotos(unittest.TestCase):
 
         photo = MockPhoto()
 
-        download_info = sync_photos.collect_photo_for_download(
+        task = collect_download_task(
             photo=photo,
             file_size="original",
             destination_path=self.destination_path,
             files=files,
             folder_format=None,
+            hardlink_registry=None,
         )
 
-        self.assertIsNotNone(download_info)
-        self.assertEqual(download_info["photo"], photo)
-        self.assertEqual(download_info["file_size"], "original")
-        self.assertTrue(download_info["photo_path"].endswith(".jpg"))
+        self.assertIsNotNone(task)
+        self.assertIs(task.photo, photo)
+        self.assertEqual(task.file_size, "original")
+        self.assertTrue(task.photo_path.endswith(".jpg"))
         # Collection no longer claims ownership: the path is added to ``files``
         # only after the write verifies, so cleanup cannot protect a file that
         # was never written.
         self.assertEqual(len(files), 0)
 
-    def test_collect_photo_for_download_missing_version(self):
+    def test_collect_download_task_missing_version(self):
         """Test collecting photo for download - missing file size version."""
         files = set()
 
@@ -824,17 +839,18 @@ class TestSyncPhotos(unittest.TestCase):
 
         photo = MockPhoto()
 
-        download_info = sync_photos.collect_photo_for_download(
+        task = collect_download_task(
             photo=photo,
             file_size="nonexistent_size",  # This size doesn't exist
             destination_path=self.destination_path,
             files=files,
             folder_format=None,
+            hardlink_registry=None,
         )
 
-        self.assertIsNone(download_info)
+        self.assertIsNone(task)
 
-    def test_collect_photo_for_download_existing_photo(self):
+    def test_collect_download_task_existing_photo(self):
         """Test collecting photo for download - photo already exists."""
         files = set()
 
@@ -851,7 +867,7 @@ class TestSyncPhotos(unittest.TestCase):
         photo = MockPhoto()
 
         # Create the photo file first to simulate existing file
-        photo_path = sync_photos.generate_file_name(
+        photo_path = generate_photo_path(
             photo=photo,
             file_size="original",
             destination_path=self.destination_path,
@@ -865,17 +881,18 @@ class TestSyncPhotos(unittest.TestCase):
         local_modified_time = photo.added_date.replace(tzinfo=UTC).timestamp()
         os.utime(photo_path, (local_modified_time, local_modified_time))
 
-        download_info = sync_photos.collect_photo_for_download(
+        task = collect_download_task(
             photo=photo,
             file_size="original",
             destination_path=self.destination_path,
             files=files,
             folder_format=None,
+            hardlink_registry=None,
         )
 
-        self.assertIsNone(download_info)  # Should be None since photo exists
+        self.assertIsNone(task)  # Should be None since photo exists
 
-    def test_download_photo_task_success(self):
+    def test_execute_download_task_success(self):
         """Test successful photo download task."""
 
         # Create a mock photo with minimal required attributes and download method
@@ -899,32 +916,22 @@ class TestSyncPhotos(unittest.TestCase):
                 return MockResponse()
 
         photo = MockPhoto()
-        photo_path = sync_photos.generate_file_name(
+        photo_path = generate_photo_path(
             photo=photo,
             file_size="original",
             destination_path=self.destination_path,
             folder_format=None,
         )
 
-        download_info = {
-            "photo": photo,
-            "file_size": "original",
-            "photo_path": photo_path,
-        }
-
-        result = sync_photos.download_photo_task(download_info)
+        result = execute_download_task(DownloadTaskInfo(photo, "original", photo_path))
         self.assertTrue(result)
         self.assertTrue(os.path.exists(photo_path))
 
-    def test_download_photo_task_failure(self):
+    def test_execute_download_task_failure(self):
         """Test failed photo download task."""
-        download_info = {
-            "photo": None,  # Invalid photo
-            "file_size": "original",
-            "photo_path": "/invalid/path/photo.jpg",
-        }
+        task = DownloadTaskInfo(None, "original", "/invalid/path/photo.jpg")  # Invalid photo
 
-        result = sync_photos.download_photo_task(download_info)
+        result = execute_download_task(task)
         self.assertFalse(result)
 
     @patch("src.photo_download_manager.get_max_threads_for_download")
@@ -935,7 +942,7 @@ class TestSyncPhotos(unittest.TestCase):
         album = self.service.photos.albums["All Photos"]
         config = read_config(config_path=tests.CONFIG_PATH)
 
-        result = sync_photos.sync_album(
+        result = sync_album_photos(
             album=album,
             destination_path=self.destination_path,
             file_sizes=["original"],
@@ -945,7 +952,8 @@ class TestSyncPhotos(unittest.TestCase):
             config=config,
         )
 
-        self.assertTrue(result)
+        self.assertIsNotNone(result)
+        self.assertEqual(len(result), 2, "sync_album_photos returns (successful, failed)")
         mock_get_max_threads.assert_called()
 
         # Verify some photos were processed
@@ -992,89 +1000,11 @@ class TestSyncPhotos(unittest.TestCase):
         for i in range(expected_total):
             self.assertIn(f"photo_{i}.jpg", files)
 
-    @patch("src.photo_download_manager.execute_download_task")
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_with_none_files(self, mock_collect_task, mock_execute_task):
-        """Test process_photo function with None files parameter."""
-        from src.photo_download_manager import DownloadTaskInfo
+    def test_execute_download_task_exception(self):
+        """Test execute_download_task with exception handling."""
+        task = DownloadTaskInfo(None, "original", "/some/path/photo.jpg")  # This will cause an exception
 
-        # Create a mock photo with minimal required attributes
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": 1000}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-
-        # Mock successful task
-        mock_task = DownloadTaskInfo(photo, "original", "test_path.jpg")
-        mock_collect_task.return_value = mock_task
-        mock_execute_task.return_value = True
-
-        # This tests the process_photo function with files=None
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=None,  # This triggers files=None behavior
-            folder_format=None,
-        )
-
-        # Should return True even with None files
-        self.assertTrue(result)
-
-    @patch("src.photo_download_manager.execute_download_task")
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_old_function(self, mock_collect_task, mock_execute_task):
-        """Test the old process_photo function for coverage."""
-        from src.photo_download_manager import DownloadTaskInfo
-
-        # Create a mock photo with minimal required attributes
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": 1000}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-        files = set()
-
-        # Mock successful task
-        mock_task = DownloadTaskInfo(photo, "original", "test_path.jpg")
-        mock_collect_task.return_value = mock_task
-        mock_execute_task.return_value = True
-
-        # This tests the process_photo function
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=files,
-            folder_format=None,
-        )
-
-        # Should return True and the files set should be handled by collect_download_task
-        self.assertTrue(result)
-        mock_collect_task.assert_called_once()
-        mock_execute_task.assert_called_once_with(mock_task)
-
-    def test_download_photo_task_exception(self):
-        """Test download_photo_task with exception handling."""
-        # Create a mock download task that will cause an exception
-        download_task = {
-            "photo": None,  # This will cause an exception
-            "file_size": "original",
-            "photo_path": "/some/path/photo.jpg",
-        }
-
-        result = sync_photos.download_photo_task(download_task)
+        result = execute_download_task(task)
         self.assertFalse(result)  # Should return False on exception
 
     def test_sync_album_with_download_exceptions(self):
@@ -1090,7 +1020,7 @@ class TestSyncPhotos(unittest.TestCase):
 
             # The exception should be raised since sync_album doesn't handle it
             with self.assertRaises(RuntimeError):
-                sync_photos.sync_album(
+                sync_album_photos(
                     album=album,
                     destination_path=self.destination_path,
                     file_sizes=["original"],
@@ -1207,7 +1137,7 @@ class TestSyncPhotos(unittest.TestCase):
         album = self.service.photos.albums["All Photos"]
         config = read_config(config_path=tests.CONFIG_PATH)
 
-        result = sync_photos.sync_album(
+        result = sync_album_photos(
             album=album,
             destination_path=self.destination_path,
             file_sizes=["original"],
@@ -1218,7 +1148,8 @@ class TestSyncPhotos(unittest.TestCase):
         )
 
         # Should complete successfully even when downloads fail
-        self.assertTrue(result)
+        self.assertIsInstance(result, tuple)
+        self.assertGreaterEqual(result[1], 1, "the failed count must survive aggregation")
         mock_execute_downloads.assert_called()
 
     def test_parallel_vs_sequential_photo_performance(self):
@@ -1238,10 +1169,10 @@ class TestSyncPhotos(unittest.TestCase):
         # Test sequential downloads (max_threads=1)
         with (
             patch("src.config_parser.get_app_max_threads", return_value=1),
-            patch("src.sync_photos.download_photo_task", side_effect=mock_slow_photo_download),
+            patch("src.photo_download_manager.execute_download_task", side_effect=mock_slow_photo_download),
         ):
             start_time = time.time()
-            sync_photos.sync_album(
+            sync_album_photos(
                 album=album,
                 destination_path=self.destination_path,
                 file_sizes=["original"],
@@ -1255,10 +1186,10 @@ class TestSyncPhotos(unittest.TestCase):
         # Test parallel downloads (max_threads=4)
         with (
             patch("src.config_parser.get_app_max_threads", return_value=4),
-            patch("src.sync_photos.download_photo_task", side_effect=mock_slow_photo_download),
+            patch("src.photo_download_manager.execute_download_task", side_effect=mock_slow_photo_download),
         ):
             start_time = time.time()
-            sync_photos.sync_album(
+            sync_album_photos(
                 album=album,
                 destination_path=self.destination_path,
                 file_sizes=["original"],
@@ -1287,78 +1218,9 @@ class TestSyncPhotos(unittest.TestCase):
                 f"Parallel photo downloads ({parallel_time:.3f}s) should not be significantly slower than sequential ({sequential_time:.3f}s)",
             )
 
-    @patch("src.photo_download_manager.execute_download_task")
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_success_path(self, mock_collect_task, mock_execute_task):
-        """Test process_photo successful execution."""
-        # Configure mocks: collect succeeds, execute succeeds
-        from src.photo_download_manager import DownloadTaskInfo
-
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": "1000"}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-        files = set()
-
-        # Mock collect_download_task to return a task
-        mock_task = DownloadTaskInfo(photo, "original", "test_path.jpg")
-        mock_collect_task.return_value = mock_task
-        mock_execute_task.return_value = True
-
-        # Call process_photo which should return True
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=files,
-            folder_format=None,
-        )
-
-        # Should return True for successful processing
-        self.assertTrue(result)
-        mock_collect_task.assert_called_once()
-        mock_execute_task.assert_called_once_with(mock_task)
-
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_photo_exists(self, mock_collect_task):
-        """Test process_photo when photo already exists to cover line 175."""
-        # Mock collect_download_task to return None (photo exists)
-        mock_collect_task.return_value = None
-
-        # Create a mock photo with minimal required attributes
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": "1000"}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-        files = set()
-
-        # Call process_photo which should return False (line 175)
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=files,
-            folder_format=None,
-        )
-
-        # Should return False since collect_download_task returns None (photo exists)
-        self.assertFalse(result)
-
-    @patch("src.sync_photos.download_photo")
-    def test_download_photo_task_exception_handling(self, mock_download_photo):
-        """Test download_photo_task exception handling to cover lines 221-223."""
+    @patch("src.photo_download_manager.download_photo_from_server")
+    def test_execute_download_task_exception_handling(self, mock_download_photo):
+        """Test execute_download_task exception handling."""
         # Configure mock to raise an exception
         mock_download_photo.side_effect = Exception("Test photo download error")
 
@@ -1375,15 +1237,11 @@ class TestSyncPhotos(unittest.TestCase):
         photo = MockPhoto()
         photo_path = os.path.join(self.destination_path, "test_photo.jpg")
 
-        task_info = {
-            "photo": photo,
-            "file_size": "original",
-            "photo_path": photo_path,
-            "files": set(),
-        }
+        task_info = DownloadTaskInfo(photo, "original", photo_path)
+        task_info.files = set()
 
-        # Call download_photo_task which should catch the exception and return False
-        result = sync_photos.download_photo_task(task_info)
+        # Call execute_download_task which should catch the exception and return False
+        result = execute_download_task(task_info)
 
         # Should return False due to exception
         self.assertFalse(result)
@@ -1450,15 +1308,14 @@ class TestSyncPhotos(unittest.TestCase):
 
     def test_create_hardlink_failure(self):
         """Test create_hardlink function when it fails."""
-        from src.sync_photos import create_hardlink
+        from src.photo_file_utils import create_hardlink
 
         # Test with invalid source path (should fail)
         result = create_hardlink("/nonexistent/source.jpg", "/tmp/dest.jpg")  # nosec B108 -- never created: the source does not exist
         self.assertFalse(result)
 
     def test_collect_photo_with_hardlink_source(self):
-        """Test collect_photo_for_download with hardlink registry."""
-        from src.sync_photos import collect_photo_for_download
+        """Test collect_download_task with a real hardlink registry."""
 
         class MockPhoto:
             def __init__(self):
@@ -1479,25 +1336,25 @@ class TestSyncPhotos(unittest.TestCase):
             f.write(b"test photo data")
 
         # Create hardlink registry with existing source
-        hardlink_registry = {"test_photo_id_original": source_path}
+        registry = HardlinkRegistry()
+        registry.register_photo_path(photo.id, "original", source_path)
 
-        download_info = collect_photo_for_download(
+        task = collect_download_task(
             photo=photo,
             file_size="original",
             destination_path=self.destination_path,
             files=files,
             folder_format=None,
-            hardlink_registry=hardlink_registry,
+            hardlink_registry=registry,
         )
 
-        # Should return download info with hardlink_source set
-        self.assertIsNotNone(download_info)
-        self.assertEqual(download_info["hardlink_source"], source_path)
-        self.assertEqual(download_info["hardlink_registry"], hardlink_registry)
+        # Should return a task with hardlink_source set
+        self.assertIsNotNone(task)
+        self.assertEqual(task.hardlink_source, source_path)
+        self.assertIs(task.hardlink_registry, registry)
 
-    def test_download_photo_task_with_hardlink_success(self):
-        """Test download_photo_task with successful hardlink creation."""
-        from src.sync_photos import download_photo_task
+    def test_execute_download_task_with_hardlink_success(self):
+        """Test execute_download_task with successful hardlink creation."""
 
         # Create a source file for hardlink
         source_path = os.path.join(self.destination_path, "source_photo.jpg")
@@ -1518,17 +1375,17 @@ class TestSyncPhotos(unittest.TestCase):
                 self.id = "test_photo_id"
 
         photo = MockPhoto()
-        hardlink_registry = {}
+        registry = HardlinkRegistry()
 
-        download_info = {
-            "photo": photo,
-            "file_size": "original",
-            "photo_path": dest_path,
-            "hardlink_source": source_path,
-            "hardlink_registry": hardlink_registry,
-        }
+        task = DownloadTaskInfo(
+            photo,
+            "original",
+            dest_path,
+            hardlink_source=source_path,
+            hardlink_registry=registry,
+        )
 
-        result = download_photo_task(download_info)
+        result = execute_download_task(task)
 
         # Should succeed via hardlink
         self.assertTrue(result)
@@ -1537,9 +1394,8 @@ class TestSyncPhotos(unittest.TestCase):
         # Verify it's a hardlink (same inode)
         self.assertEqual(os.stat(source_path).st_ino, os.stat(dest_path).st_ino)
 
-    def test_download_photo_task_hardlink_fallback_to_download(self):
-        """Test download_photo_task falls back to download when hardlink fails."""
-        from src.sync_photos import download_photo_task
+    def test_execute_download_task_hardlink_fallback_to_download(self):
+        """Test execute_download_task falls back to download when hardlink fails."""
 
         # Use invalid source path to force hardlink failure
         source_path = "/nonexistent/source_photo.jpg"
@@ -1565,17 +1421,17 @@ class TestSyncPhotos(unittest.TestCase):
                 return MockResponse()
 
         photo = MockPhoto()
-        hardlink_registry = {}
+        registry = HardlinkRegistry()
 
-        download_info = {
-            "photo": photo,
-            "file_size": "original",
-            "photo_path": dest_path,
-            "hardlink_source": source_path,  # Invalid source
-            "hardlink_registry": hardlink_registry,
-        }
+        task = DownloadTaskInfo(
+            photo,
+            "original",
+            dest_path,
+            hardlink_source=source_path,  # Invalid source
+            hardlink_registry=registry,
+        )
 
-        result = download_photo_task(download_info)
+        result = execute_download_task(task)
 
         # Should succeed via download fallback
         self.assertTrue(result)
@@ -1585,169 +1441,6 @@ class TestSyncPhotos(unittest.TestCase):
         with open(dest_path, "rb") as f:
             content = f.read()
             self.assertEqual(content, b"fake photo data")
-
-    @patch("src.photo_download_manager.execute_download_task")
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_hardlink_success(self, mock_collect_task, mock_execute_task):
-        """Test process_photo with successful hardlink creation."""
-        from src.photo_download_manager import DownloadTaskInfo
-
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": 1000}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-        files = set()
-
-        # Create source file for hardlink
-        source_path = os.path.join(self.destination_path, "source_photo.jpg")
-        os.makedirs(os.path.dirname(source_path), exist_ok=True)
-        with open(source_path, "wb") as f:
-            f.write(b"test photo data")
-
-        hardlink_registry = {"test_photo_id_original": source_path}
-
-        # Mock task with hardlink source
-        mock_task = DownloadTaskInfo(photo, "original", "test_path.jpg", hardlink_source=source_path)
-        mock_collect_task.return_value = mock_task
-        mock_execute_task.return_value = True
-
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=files,
-            folder_format=None,
-            hardlink_registry=hardlink_registry,
-        )
-
-        # Should succeed via hardlink
-        self.assertTrue(result)
-        mock_collect_task.assert_called_once()
-        mock_execute_task.assert_called_once_with(mock_task)
-
-    @patch("src.photo_download_manager.execute_download_task")
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_hardlink_failure_fallback(self, mock_collect_task, mock_execute_task):
-        """Test process_photo fallback to download when hardlink fails."""
-        from src.photo_download_manager import DownloadTaskInfo
-
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": 1000}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-        files = set()
-
-        # Create source file for hardlink
-        source_path = os.path.join(self.destination_path, "source_photo.jpg")
-        hardlink_registry = {"test_photo_id_original": source_path}
-
-        # Mock task with hardlink source that will fail but download will succeed
-        mock_task = DownloadTaskInfo(photo, "original", "test_path.jpg", hardlink_source=source_path)
-        mock_collect_task.return_value = mock_task
-        mock_execute_task.return_value = True  # Execute succeeds after hardlink failure
-
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=files,
-            folder_format=None,
-            hardlink_registry=hardlink_registry,
-        )
-
-        # Should succeed via download fallback
-        self.assertTrue(result)
-        mock_collect_task.assert_called_once()
-        mock_execute_task.assert_called_once_with(mock_task)
-
-    @patch("src.photo_download_manager.execute_download_task")
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_with_hardlink_registry_no_existing(self, mock_collect_task, mock_execute_task):
-        """Test process_photo with hardlink registry but no existing photo."""
-        from src.photo_download_manager import DownloadTaskInfo
-
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": 1000}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-        files = set()
-        hardlink_registry = {}  # Empty registry
-
-        # Mock task with no hardlink source
-        mock_task = DownloadTaskInfo(photo, "original", "test_path.jpg")
-        mock_collect_task.return_value = mock_task
-        mock_execute_task.return_value = True
-
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=files,
-            folder_format=None,
-            hardlink_registry=hardlink_registry,
-        )
-
-        # Should succeed via download and register the photo
-        self.assertTrue(result)
-        mock_collect_task.assert_called_once()
-        mock_execute_task.assert_called_once_with(mock_task)
-        # Verify photo was registered in legacy format
-        self.assertIn("test_photo_id_original", hardlink_registry)
-
-    @patch("src.photo_download_manager.execute_download_task")
-    @patch("src.photo_download_manager.collect_download_task")
-    def test_process_photo_download_fails(self, mock_collect_task, mock_execute_task):
-        """Test process_photo when download_photo returns False."""
-        from src.photo_download_manager import DownloadTaskInfo
-
-        class MockPhoto:
-            def __init__(self):
-                import datetime
-
-                self.filename = "test_photo.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": 1000}}
-                self.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-                self.id = "test_photo_id"
-
-        photo = MockPhoto()
-        files = set()
-
-        # Mock task that fails to execute
-        mock_task = DownloadTaskInfo(photo, "original", "test_path.jpg")
-        mock_collect_task.return_value = mock_task
-        mock_execute_task.return_value = False  # Download fails
-
-        result = sync_photos.process_photo(
-            photo=photo,
-            file_size="original",
-            destination_path=self.destination_path,
-            files=files,
-            folder_format=None,
-            hardlink_registry=None,
-        )
-
-        # Should return False when download fails
-        self.assertFalse(result)
-        mock_collect_task.assert_called_once()
-        mock_execute_task.assert_called_once_with(mock_task)
 
     def test_hardlink_registry_clear(self):
         """Test clearing the hardlink registry."""
@@ -1766,109 +1459,16 @@ class TestSyncPhotos(unittest.TestCase):
         # Verify registry is empty
         self.assertEqual(registry.get_registry_size(), 0)
 
-    def test_legacy_wrapper_functions(self):
-        """Test the legacy wrapper functions for coverage."""
+    def test_photo_is_wanted_by_extension(self):
+        """Test is_photo_wanted accepts a matching extension and rejects others."""
 
-        # Test photo_wanted wrapper
         class MockPhoto:
             def __init__(self):
                 self.filename = "test.jpg"
 
         photo = MockPhoto()
-        result = sync_photos.photo_wanted(photo, [".jpg", ".png"])
-        self.assertTrue(result)
-
-        # Test generate_file_name wrapper
-        photo.id = "test_id"
-        import datetime
-
-        photo.added_date = datetime.datetime(2021, 1, 1, 12, 0, 0)
-        path = sync_photos.generate_file_name(photo, "original", self.destination_path, None)
-        self.assertIsInstance(path, str)
-        self.assertTrue(path.endswith(".jpg"))
-
-    def test_legacy_photo_exists_wrapper(self):
-        """Test the legacy photo_exists wrapper function."""
-
-        class MockPhoto:
-            def __init__(self):
-                self.filename = "test.jpg"
-                self.versions = {"original": {"type": "jpeg", "size": 1000}}
-
-        photo = MockPhoto()
-
-        # Mock the underlying function
-        with patch("src.photo_file_utils.check_photo_exists") as mock_check:
-            mock_check.return_value = True
-            result = sync_photos.photo_exists(photo, "original", "/path/to/photo.jpg")
-            self.assertTrue(result)
-            mock_check.assert_called_once()
-
-    def test_legacy_create_hardlink_wrapper(self):
-        """Test the legacy create_hardlink wrapper function."""
-        with patch("src.photo_file_utils.create_hardlink") as mock_create:
-            mock_create.return_value = True
-            result = sync_photos.create_hardlink("/source/path", "/dest/path")
-            self.assertTrue(result)
-            mock_create.assert_called_once_with("/source/path", "/dest/path")
-
-    def test_sync_album_with_hardlink_registry_conversion(self):
-        """Test sync_album with hardlink registry conversion."""
-        album = self.service.photos.albums["All Photos"]
-        config = read_config(config_path=tests.CONFIG_PATH)
-
-        # Create legacy hardlink registry
-        hardlink_registry = {
-            "photo1_original": "/path/to/photo1.jpg",
-            "photo2_medium": "/path/to/photo2.jpg",
-            "invalid_key": "/path/to/invalid.jpg",  # Key without underscore
-        }
-
-        with patch("src.sync_photos.sync_album_photos") as mock_sync:
-            mock_sync.return_value = True
-
-            result = sync_photos.sync_album(
-                album=album,
-                destination_path=self.destination_path,
-                file_sizes=["original"],
-                extensions=None,
-                files=set(),
-                folder_format=None,
-                hardlink_registry=hardlink_registry,
-                config=config,
-            )
-
-            self.assertTrue(result)
-            mock_sync.assert_called_once()
-
-            # Verify the hardlink registry was converted and passed
-            call_args = mock_sync.call_args
-            converted_registry = call_args.kwargs["hardlink_registry"]
-            self.assertIsNotNone(converted_registry)
-
-    def test_sync_album_legacy_registry_update_path(self):
-        """Test sync_album legacy registry update path."""
-        album = self.service.photos.albums["All Photos"]
-        config = read_config(config_path=tests.CONFIG_PATH)
-
-        # Create legacy hardlink registry
-        hardlink_registry = {}
-
-        with patch("src.album_sync_orchestrator.sync_album_photos") as mock_sync:
-            mock_sync.return_value = True
-
-            result = sync_photos.sync_album(
-                album=album,
-                destination_path=self.destination_path,
-                file_sizes=["original"],
-                extensions=None,
-                files=set(),
-                folder_format=None,
-                hardlink_registry=hardlink_registry,
-                config=config,
-            )
-
-            self.assertTrue(result)
+        self.assertTrue(is_photo_wanted(photo, [".jpg", ".png"]))
+        self.assertFalse(is_photo_wanted(photo, [".heic"]))
 
     def test_photo_download_manager_edge_cases(self):
         """Test photo download manager edge cases for coverage."""
@@ -1897,7 +1497,7 @@ class TestSyncPhotos(unittest.TestCase):
                     # Verify rename was called for the normalization case
                     self.assertTrue(mock_rename.called)
 
-    def test_execute_download_task_exception_handling(self):
+    def test_execute_download_task_unexpected_error(self):
         """Test execute_download_task exception handling."""
         from src.photo_download_manager import DownloadTaskInfo, execute_download_task
 
