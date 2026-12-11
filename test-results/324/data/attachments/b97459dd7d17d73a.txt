@@ -1,0 +1,30 @@
+[38;21m2026-12-11 01:33:44,767 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-11 01:33:44,767 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 114 :: Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 114 :: Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,768 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 289 :: Installing new instance[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 289 :: Installing new instance[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: None[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: None[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: 97946a31-1467-4563-b67a-862daa640394[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: 97946a31-1467-4563-b67a-862daa640394[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 295 :: Installation completed with ID: 97946a31-1467-4563-b67a-862daa640394[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 295 :: Installation completed with ID: 97946a31-1467-4563-b67a-862daa640394[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 313 :: Posting heartbeat to: invalid[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 313 :: Posting heartbeat to: invalid[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 185 :: Non-retriable error (status 404)[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 185 :: Non-retriable error (status 404)[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 321 :: Heartbeat failed: 404[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 321 :: Heartbeat failed: 404[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-11 01:33:44,769 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m

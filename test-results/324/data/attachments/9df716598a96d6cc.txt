@@ -1,0 +1,2 @@
+[38;21m2026-12-11 01:33:31,724 :: DEBUG :: root :: photo_download_manager.py :: 326 :: File size full not found on server for IMG_1234.HEIC. Downloading original instead.[0m
+[38;21m2026-12-11 01:33:31,725 :: DEBUG :: root :: album_sync_orchestrator.py :: 157 :: Already downloading the original for IMG_1234.HEIC; skipping the original_alt fallback.[0m

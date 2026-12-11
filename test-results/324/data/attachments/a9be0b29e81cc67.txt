@@ -1,0 +1,14 @@
+[38;21m2026-12-11 01:33:36,873 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-11 01:33:36,873 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-11 01:33:36,873 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-11 01:33:36,873 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-11 01:33:36,874 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-11 01:33:36,874 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-11 01:33:36,879 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-11 01:33:36,879 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;5;196m2026-12-11 01:33:36,884 :: ERROR :: root :: sync.py :: 1271 :: Error: 2FA is required. Please log in.[0m
+[38;5;196m2026-12-11 01:33:36,884 :: ERROR :: root :: sync.py :: 1271 :: Error: 2FA is required. Please log in.[0m
+[38;5;39m2026-12-11 01:33:36,885 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-11 01:33:36,885 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-11 01:33:36,885 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Fri Dec 11 01:43:36 2026 ...[0m
+[38;5;39m2026-12-11 01:33:36,885 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Fri Dec 11 01:43:36 2026 ...[0m

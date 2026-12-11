@@ -1,0 +1,15 @@
+DEBUG    icloudpy.base:base.py:284 Using session file /config/session_data/aicloudcom.session
+DEBUG    icloudpy.base:base.py:310 Read cookies from /config/session_data/aicloudcom
+DEBUG    icloudpy.base:base.py:356 Authenticating as a@icloud.com
+DEBUG    icloudpy.base.http:base.py:76 POST https://idmsa.apple.com/appleauth/auth/signin/init {"a": "QHG4U9lpSH/CPSUytMh2/GOXTvRq5lQnvtJGnegaHn1BsmJUFiSKsBFTfJiMIR4mGYc6LqBQbpB8GBYGzQoDD/MGv8ZDQbsQaXzP+yhn********3fBVfE0ifESEtku463JZeJcYhommXtxWoy+a5OVAKBFpLAMTSsXeJjbgDJrqKOakFTxYJHsYTI/FxKTFvieqjgo+submo9SVR0HXXeVnPxkTKkrbcfGFzVDZBsh2N8i5ZWNLIjt3vhrbZWhXiqF/McQFhdm6XSN8eWq6cFeyn23N3YO4DiQJES4fVrLJjTqFHu9zRpuUqdyVNCLrB3P********okqjEZiQeHL03MZqydxMybQ==", "accountName": "a@icloud.com", "protocols": ["s2k", "s2k_fo"]}
+DEBUG    urllib3.connectionpool:connectionpool.py:1081 Starting new HTTPS connection (1): idmsa.apple.com:443
+DEBUG    urllib3.connectionpool:connectionpool.py:550 https://idmsa.apple.com:443 "POST /appleauth/auth/signin/init HTTP/1.1" 200 None
+DEBUG    icloudpy.base:base.py:95 Saved session data to file
+DEBUG    icloudpy.base:base.py:99 Cookies saved to /config/session_data/aicloudcom
+DEBUG    icloudpy.base.http:base.py:138 {'iteration': 1750, 'salt': 'ZHA6hSrPE+mM5tR/mpsrwg==', 'protocol': 's2k_fo', 'b': 'YqUB43NYlAAYWM4hQaiYuby52q90ZbTdadv9c5RZvI24DTeqBDvpIejPSTtK+REmHktwnRgMhHyxGFrAywF1om0eT8IT5jSQpGrSB89jBOzIHgZlyUfJvK7LtEER/EyOL0fReoil06gvQG15jNJO+NuWFFyoT18JVsroVmuRsn+jxhGPFOqMWPGk1kc++fDDC0k9aTPP06CqqiB7IH9OxW9bo/bcU2BPvrYIxFlwJeEvQNQFvpp3ahXnhvMaaBUbKNNW+vm2s/67k4rhXeUNxtj6RRZa/Y0c9/NABw8JRmZ803gT/J7pzZm03kngzKfBjPIcXyHpEKVUbsZv37JHMA==', 'c': 'i-5a-e1e5cf4f-f502-11f1-9c7d-53a1ec14a454:PRN'}
+DEBUG    icloudpy.base.http:base.py:76 POST https://idmsa.apple.com/appleauth/auth/signin/complete {"accountName": "a@icloud.com", "c": "i-5a-e1e5cf4f-f502-11f1-9c7d-53a1ec14a454:PRN", "m1": "LaPs3/S7NFi9CMsguatjTkLQJs+EASoW6LSNmzT+swE=", "m2": "Iz4OF2C8fbKPd40sJap1udgAFjXIc4ZZqTI9lJ1vy5g=", "rememberMe": true, "trustTokens": []}
+DEBUG    urllib3.connectionpool:connectionpool.py:550 https://idmsa.apple.com:443 "POST /appleauth/auth/signin/complete?isRememberMeEnabled=true HTTP/1.1" 503 190
+DEBUG    icloudpy.base:base.py:95 Saved session data to file
+DEBUG    icloudpy.base:base.py:99 Cookies saved to /config/session_data/aicloudcom
+ERROR    icloudpy.base:base.py:176 Service Temporarily Unavailable (503)
+WARNING  root:web.py:1690 Web UI: session failed to authenticate: ('Invalid email/password combination.', ICloudPyAPIResponseException('Service Temporarily Unavailable (503)'))

@@ -1,0 +1,8 @@
+[38;5;196m2026-12-11 01:33:44,401 :: ERROR :: root :: sync.py :: 1582 :: no saved session[0m
+[38;5;196m2026-12-11 01:33:44,401 :: ERROR :: root :: sync.py :: 1582 :: no saved session[0m
+[38;5;226m2026-12-11 01:33:44,402 :: WARNING :: root :: config_logging.py :: 26 :: app > credentials > retry_login_interval not found. Using default 600 seconds ...[0m
+[38;5;226m2026-12-11 01:33:44,402 :: WARNING :: root :: config_logging.py :: 26 :: app > credentials > retry_login_interval not found. Using default 600 seconds ...[0m
+[38;5;39m2026-12-11 01:33:44,402 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Fri Dec 11 01:43:44 2026 ...[0m
+[38;5;39m2026-12-11 01:33:44,402 :: INFO :: root :: sync.py :: 1624 :: Retrying login at Fri Dec 11 01:43:44 2026 ...[0m
+[38;5;226m2026-12-11 01:33:44,402 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-11 01:33:44,402 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m

@@ -1,0 +1,22 @@
+DEBUG    icloudpy.base:base.py:284 Using session file /config/session_data/aicloudcom.session
+INFO     icloudpy.base:base.py:291 Session file does not exist
+DEBUG    icloudpy.base:base.py:356 Authenticating as a@icloud.com
+DEBUG    icloudpy.base.http:base.py:76 POST https://idmsa.apple.com/appleauth/auth/signin/init {"a": "DmFNnGqo6S6ic/zm35G25nL/NZFrOFQYwvWx7fwhw/MPGOh94C2h6G+t5Whpr/UMCCi1NGtiH/jpU9mhOpeNkL/ITy0u/VxDS1OCasMdBFLzO2RIDwxIbU3i8N0vaXuK83Myba9Ze3HdZJptcW5fwVNl/MraiK/5qkU5VKEtSOn+QhlsOrkJFge/k/1j0fvq6uI4+zC6x4YULvl6yYZzUL76qL0LLcd937eHSzSMgmjrk9TZSGsHbktNCi48KKBNL+wvBMxCs5tkNzC85cI7ZYLZ4bt23LspQUTTdmzwGFkNggx9P86GGu55eOhK0WkKvBxh60UoZaQ/Xcmha2TGSQ==", "accountName": "a@icloud.com", "protocols": ["s2k", "s2k_fo"]}
+DEBUG    urllib3.connectionpool:connectionpool.py:1081 Starting new HTTPS connection (1): idmsa.apple.com:443
+DEBUG    urllib3.connectionpool:connectionpool.py:550 https://idmsa.apple.com:443 "POST /appleauth/auth/signin/init HTTP/1.1" 200 None
+DEBUG    icloudpy.base:base.py:95 Saved session data to file
+DEBUG    icloudpy.base:base.py:99 Cookies saved to /config/session_data/aicloudcom
+DEBUG    icloudpy.base.http:base.py:138 {'iteration': 1750, 'salt': 'ZHA6hSrPE+mM5tR/mpsrwg==', 'protocol': 's2k_fo', 'b': 'Z1Jv2TzLR42rFnVqTs/1BEH7BE5NGZMp/hS6HjBU8T06x2bGxB1QXdolB+DmQrZvAQKuiI43K8bTbdrYQoS4fIZ4QhUMW5acZFE5zYjc1R7cV1SzYwWdNIjx+x4rp8ZhoKy0/o6olbk84IwO/S3WY2cED2i4HOwdSV9zk1xSdSRox5Q99FQeOXrJ9Wh9+8VyJ8VyqhAWxw9DouayD3IQNrcqmhlZw+co/pOmdJ7eRuz8sByshHw7cyQxfDknPTJETDdHCApvje/3LF1Wcwl8blbKdcqxHWUGoZR4TIDRrhiu72QnAvDb5gN4jKZztCE9HIi5DhUwccNK1Rvy31Smtg==', 'c': 'i-5a-e16b95b3-f502-11f1-a4de-d3a29e33307d:PRN'}
+DEBUG    icloudpy.base.http:base.py:76 POST https://idmsa.apple.com/appleauth/auth/signin/complete {"accountName": "a@icloud.com", "c": "i-5a-e16b95b3-f502-11f1-a4de-d3a29e33307d:PRN", "m1": "XaUIJd93mZVXAbBPRJxHO810WEdkBrP7wypqa/0yNqE=", "m2": "RuUqYaunhSqwJGYvx833cBPkvuEbSn4MWClpUfpMWnI=", "rememberMe": true, "trustTokens": []}
+DEBUG    urllib3.connectionpool:connectionpool.py:550 https://idmsa.apple.com:443 "POST /appleauth/auth/signin/complete?isRememberMeEnabled=true HTTP/1.1" 403 None
+DEBUG    icloudpy.base:base.py:95 Saved session data to file
+DEBUG    icloudpy.base:base.py:99 Cookies saved to /config/session_data/aicloudcom
+DEBUG    icloudpy.base.http:base.py:138 {'serviceErrors': [{'code': '-20209', 'message': 'This Apple Account has been\xa0locked\xa0for security reasons. Visit iForgot to reset your account (https://iforgot.apple.com).', 'suppressDismissal': False}]}
+DEBUG    icloudpy.base.http:base.py:76 POST https://setup.icloud.com/setup/ws/1/accountLogin {"accountCountryCode": null, "dsWebAuthToken": null, "extended_login": true, "trustToken": ""}
+DEBUG    urllib3.connectionpool:connectionpool.py:1081 Starting new HTTPS connection (1): setup.icloud.com:443
+DEBUG    urllib3.connectionpool:connectionpool.py:550 https://setup.icloud.com:443 "POST /setup/ws/1/accountLogin HTTP/1.1" 400 50
+DEBUG    icloudpy.base:base.py:95 Saved session data to file
+DEBUG    icloudpy.base:base.py:99 Cookies saved to /config/session_data/aicloudcom
+DEBUG    icloudpy.base.http:base.py:138 {'success': False, 'error': 'Missing apple_id field'}
+ERROR    icloudpy.base:base.py:176 Missing apple_id field
+WARNING  root:web.py:1690 Web UI: session failed to authenticate: ('Invalid authentication token.', ICloudPyAPIResponseException('Missing apple_id field'))

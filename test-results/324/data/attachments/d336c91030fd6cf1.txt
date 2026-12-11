@@ -1,0 +1,1 @@
+[38;5;196m2026-12-11 01:33:32,076 :: ERROR :: root :: sync.py :: 639 :: Photos mount marker missing: /tmp/tmpto0psdvr/never-mounted/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmpto0psdvr/never-mounted/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.[0m
