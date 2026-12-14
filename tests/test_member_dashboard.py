@@ -133,3 +133,18 @@ class TestDashboard(_Dirs):
         dashboard = self._dashboard()
         self.assertIn("Backed up", dashboard)
         self.assertIn("All good.", dashboard)
+
+    def test_expired_sign_in_leads_the_page(self):
+        # Saved session files outlive Apple's sign-in: the page must say so
+        # and put Sign in first, not report "signed in" over a paused backup.
+        self._set(status="ok")
+        page = self.client.get("/household/member").get_data(as_text=True)
+        self.assertIn("· signed in</p>", page)
+        self.assertNotIn("sign-in has run out", page)
+        self._set(status="needs_sign_in", detail="Apple wants the 6-digit code again. Sign in again.")
+        page = self.client.get("/household/member").get_data(as_text=True)
+        self.assertIn("· sign-in expired</p>", page)
+        self.assertNotIn("· signed in</p>", page)
+        top = page.index("sign-in has run out")
+        self.assertLess(top, page.index("<strong>Sign-in</strong>"))
+        self.assertIn('class="btn btn-small btn-primary" style="flex: 0 0 auto;">Sign in as', page[top:])
