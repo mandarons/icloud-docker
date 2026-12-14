@@ -60,7 +60,7 @@ Switching an existing container to session-only takes both halves: unset `ENV_IC
    - Either way the loop publishes `sign_in_failed` so the dashboard stops claiming health; its wording for that reason ("this can be an outage; the loop keeps retrying") allows for both and asks for nothing
 
 6. **Trust cookie monitoring** (`_maybe_warn_trust_expiring()`)
-   - Read `X-APPLE-WEBAUTH-HSA-TRUST` cookie expiry
+   - Read `X-APPLE-WEBAUTH-HSA-TRUST` cookie expiry; with no stored password, the web session cookie `X-APPLE-WEBAUTH-USER` counts too, whichever comes first, because only a person can sign in again once it lapses
    - Compare against `app.trust_expiry_warn_days` threshold
    - Send warning notification once per cookie value (debounced)
    - The notification distinguishes a *revoked* trust token (Apple dropped
@@ -75,6 +75,11 @@ Switching an existing container to session-only takes both halves: unset `ENV_IC
      the session in hand is still valid
    - Goal: a container restart after months of uptime resumes without a
      second factor
+
+8. **Daily session renewal** (`_maybe_renew_session()`)
+   - Apple's web session (`X-APPLE-WEBAUTH-USER`) lasts a fixed time from sign-in (30 days when measured), and `/validate` does not extend it
+   - About once a day per account, a token login (`accountLogin` with the saved session token) re-issues it for its full lifetime, so it never gets close to expiring and a no-password container never needs a new sign-in
+   - A failed renewal is logged and retried on the next cycle; if it keeps failing, the expiry warning above arrives with weeks to spare
 
 ## China Region
 

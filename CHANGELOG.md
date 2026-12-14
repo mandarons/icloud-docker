@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A container with no stored password no longer needs a new sign-in every
+  month. Apple's web session lasts a fixed time from sign-in, about 30 days,
+  and validating it does not extend it, so the saved session was refused once
+  it lapsed even though the trust token was still good. The container now
+  renews the session about once a day while it is valid, and with no password
+  the expiry warning counts whichever of the session and the trust token runs
+  out first.
+
 - `photos.use_hardlinks` now deduplicates against files that are already on disk.
   The hardlink registry was fed only by downloads made in the current run, so a
   second sync over an existing "All Photos" backup registered nothing — its log
