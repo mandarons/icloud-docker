@@ -5,7 +5,7 @@ import datetime
 import os
 import re
 import secrets
-from time import sleep
+from time import monotonic, sleep
 
 import requests
 from icloudpy import ICloudPyService, exceptions, utils
@@ -36,6 +36,19 @@ LOGGER = get_logger()
 
 
 _TRUST_COOKIE_NAME = "X-APPLE-WEBAUTH-HSA-TRUST"
+
+# Apple's web session. It lasts a fixed time from sign-in (30 days when
+# measured) and /validate does not extend it; only a token login re-issues
+# it. Without a stored password it is the real deadline: once it lapses,
+# the saved session is refused and a person has to sign in again.
+_SESSION_COOKIE_NAME = "X-APPLE-WEBAUTH-USER"
+
+# Renew the web session about once a day, so it always has nearly its full
+# lifetime left and a failing renewal leaves weeks to notice.
+_SESSION_RENEW_INTERVAL_SEC = 24 * 60 * 60
+
+# session file path -> monotonic time of the last successful renewal
+_SESSION_RENEWED_AT: dict[str, float] = {}
 
 
 def _detect_security_key_account(api, username: str) -> bool:
@@ -121,12 +134,17 @@ def _read_trust_cookie_expiry(api) -> datetime.datetime | None:
     isn't present (e.g. account never auth'd with 2FA, or trust cookie
     cleared).
     """
+    return _read_cookie_expiry(api, _TRUST_COOKIE_NAME)
+
+
+def _read_cookie_expiry(api, name: str) -> datetime.datetime | None:
+    """Return the expiry of the named cookie in icloudpy's jar, or None."""
     try:
         cookies = api.session.cookies
     except AttributeError:
         return None
     for cookie in cookies:
-        if cookie.name == _TRUST_COOKIE_NAME and cookie.expires:
+        if cookie.name == name and cookie.expires:
             return datetime.datetime.fromtimestamp(
                 cookie.expires,
                 tz=datetime.UTC,
@@ -202,6 +220,40 @@ def _publish_running(service: str, running: bool) -> None:
         web_signals.record_service_running(service, running=running)
     except Exception as e:  # pragma: no cover - signalling is advisory
         LOGGER.warning(f"Could not publish {service} sync state: {e!s}")
+
+
+def _maybe_renew_session(api) -> None:
+    """Renew Apple's web session about once a day while it is still valid.
+
+    A token login (``accountLogin`` with the saved session token) answers
+    with a fresh web session cookie, good for its full lifetime from now.
+    Done daily, the session never gets close to expiring, so a container
+    with no stored password never has to be signed in again by hand. A
+    renewal that keeps failing shows up as the expiry warning long before
+    the session actually lapses.
+
+    A failure is retried on the next cycle; it never raises into the loop.
+    """
+    key = getattr(api, "session_path", None)
+    last = _SESSION_RENEWED_AT.get(key)
+    if last is not None and monotonic() - last < _SESSION_RENEW_INTERVAL_SEC:
+        return
+    expires_at = None
+    try:
+        expires_at = _read_cookie_expiry(api, _SESSION_COOKIE_NAME)
+        if expires_at is None:
+            return  # no web session cookie to renew
+        api._authenticate_with_token()  # noqa: SLF001 - icloudpy has no public call for it
+        api._webservices = api.data["webservices"]  # noqa: SLF001
+    except Exception as e:  # noqa: BLE001 - retried next cycle
+        until = f"; it expires {expires_at.isoformat(timespec='minutes')}" if expires_at else ""
+        LOGGER.warning(f"Could not renew the iCloud session ({e!s}){until}. Trying again next cycle.")
+        return
+    _SESSION_RENEWED_AT[key] = monotonic()
+    renewed = _read_cookie_expiry(api, _SESSION_COOKIE_NAME)
+    LOGGER.info(
+        f"iCloud session renewed; now expires {renewed.isoformat(timespec='minutes') if renewed else 'unknown'}.",
+    )
 
 
 def _maybe_refresh_trust(config, api) -> None:
@@ -282,6 +334,12 @@ def _maybe_warn_trust_expiring(config, api, username: str) -> None:
         from src import notify, web_signals
 
         expires_at = _read_trust_cookie_expiry(api)
+        if isinstance(api, SessionOnlyICloudPyService):
+            # No password to sign in again with: the web session lapsing
+            # needs a person just as much as the trust lapsing does.
+            session_expires_at = _read_cookie_expiry(api, _SESSION_COOKIE_NAME)
+            if session_expires_at and (expires_at is None or session_expires_at < expires_at):
+                expires_at = session_expires_at
         expires_at_iso = expires_at.isoformat() if expires_at else None
         prior = web_signals.get_trust_state()
         web_signals.record_trust_state(
@@ -1824,6 +1882,7 @@ def sync(dry_run: bool = False, check_files: int | None = None):
                     # Trust-window check: record current cookie expiry and
                     # fire a pre-emptive warning once if it's about to lapse.
                     # Best-effort: any failure is logged + swallowed inside.
+                    _maybe_renew_session(api)
                     _maybe_refresh_trust(config, api)
                     _maybe_warn_trust_expiring(config, api, username)
 

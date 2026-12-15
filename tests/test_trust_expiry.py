@@ -640,3 +640,187 @@ class TestNotifySecurityKeyWording(unittest.TestCase):
             side_effect=RuntimeError("state corrupt"),
         ):
             self.assertFalse(notify._account_uses_security_key("a@icloud.com"))  # noqa: SLF001
+
+
+class TestMaybeRenewSession(unittest.TestCase):
+    """``sync._maybe_renew_session`` keeps Apple's web session young.
+
+    The web session cookie lasts a fixed time from sign-in and /validate
+    does not extend it; without a stored password its lapse needs a person.
+    A token login re-issues it, so the loop does that about once a day.
+    """
+
+    def setUp(self):
+        from src import sync
+
+        sync._SESSION_RENEWED_AT.clear()  # noqa: SLF001
+        self.addCleanup(sync._SESSION_RENEWED_AT.clear)  # noqa: SLF001
+
+    def _api(self, days=20):
+        expires = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(days=days)
+        api = MagicMock()
+        api.session_path = "/config/session_data/u.session"
+        api.session.cookies = [_fake_cookie("X-APPLE-WEBAUTH-USER", int(expires.timestamp()))]
+        api.data = {"webservices": {"ckdatabasews": {}}}
+        return api
+
+    def test_renews_and_takes_the_new_services(self):
+        from src import sync
+
+        api = self._api()
+        sync._maybe_renew_session(api)  # noqa: SLF001
+        api._authenticate_with_token.assert_called_once()  # noqa: SLF001
+        self.assertEqual(api._webservices, {"ckdatabasews": {}})  # noqa: SLF001
+
+    def test_once_a_day(self):
+        from src import sync
+
+        api = self._api()
+        with patch.object(sync, "monotonic", side_effect=[1000.0, 1000.0 + 3600]):
+            sync._maybe_renew_session(api)  # noqa: SLF001
+            sync._maybe_renew_session(api)  # noqa: SLF001
+        api._authenticate_with_token.assert_called_once()  # noqa: SLF001
+
+    def test_again_after_a_day(self):
+        from src import sync
+
+        api = self._api()
+        later = 1000.0 + sync._SESSION_RENEW_INTERVAL_SEC  # noqa: SLF001
+        with patch.object(sync, "monotonic", side_effect=[1000.0, later, later]):
+            sync._maybe_renew_session(api)  # noqa: SLF001
+            sync._maybe_renew_session(api)  # noqa: SLF001
+        self.assertEqual(api._authenticate_with_token.call_count, 2)  # noqa: SLF001
+
+    def test_accounts_renew_independently(self):
+        from src import sync
+
+        first, second = self._api(), self._api()
+        second.session_path = "/config/accounts/m/session_data/m.session"
+        sync._maybe_renew_session(first)  # noqa: SLF001
+        sync._maybe_renew_session(second)  # noqa: SLF001
+        first._authenticate_with_token.assert_called_once()  # noqa: SLF001
+        second._authenticate_with_token.assert_called_once()  # noqa: SLF001
+
+    def test_nothing_to_renew_without_the_cookie(self):
+        from src import sync
+
+        api = self._api()
+        api.session.cookies = []
+        sync._maybe_renew_session(api)  # noqa: SLF001
+        api._authenticate_with_token.assert_not_called()  # noqa: SLF001
+
+    def test_failure_is_logged_and_retried_next_cycle(self):
+        from icloudpy import exceptions
+
+        from src import sync
+
+        api = self._api()
+        api._authenticate_with_token.side_effect = [  # noqa: SLF001
+            exceptions.ICloudPyAPIResponseException("Service Temporarily Unavailable", 503),
+            None,
+        ]
+        with self.assertLogs(sync.LOGGER, level="WARNING") as logs:
+            sync._maybe_renew_session(api)  # noqa: SLF001
+        self.assertIn("Could not renew the iCloud session", logs.output[0])
+        sync._maybe_renew_session(api)  # noqa: SLF001
+        self.assertEqual(api._authenticate_with_token.call_count, 2)  # noqa: SLF001
+
+    def test_an_answer_without_services_counts_as_a_failure(self):
+        from src import sync
+
+        api = self._api()
+        api.data = {"error": "x"}
+        with self.assertLogs(sync.LOGGER, level="WARNING"):
+            sync._maybe_renew_session(api)  # noqa: SLF001
+        self.assertEqual(sync._SESSION_RENEWED_AT, {})  # noqa: SLF001
+
+
+    def test_an_unreadable_jar_never_breaks_the_loop(self):
+        from unittest.mock import Mock
+
+        from src import sync
+
+        api = self._api()
+        api.session.cookies = Mock()  # not iterable
+        with self.assertLogs(sync.LOGGER, level="WARNING") as logs:
+            sync._maybe_renew_session(api)  # noqa: SLF001
+        self.assertNotIn("it expires", logs.output[0])
+        api._authenticate_with_token.assert_not_called()  # noqa: SLF001
+
+    def test_renewed_without_a_new_cookie_says_unknown(self):
+        from src import sync
+
+        api = self._api()
+        api._authenticate_with_token.side_effect = lambda: api.session.cookies.clear()  # noqa: SLF001
+        with self.assertLogs(sync.LOGGER, level="INFO") as logs:
+            sync._maybe_renew_session(api)  # noqa: SLF001
+        self.assertIn("now expires unknown", logs.output[-1])
+
+
+class TestWarnDeadlineWithoutPassword(unittest.TestCase):
+    """With no stored password the web session is a deadline too."""
+
+    def setUp(self):
+        from src import web_signals
+
+        web_signals.record_trust_state(expires_at_iso=None, warned_for_expires_at="")
+
+    def _cookies(self, session_days, trust_days=80):
+        now = datetime.datetime.now(tz=datetime.UTC)
+        return [
+            _fake_cookie("X-APPLE-WEBAUTH-HSA-TRUST", int((now + datetime.timedelta(days=trust_days)).timestamp())),
+            _fake_cookie("X-APPLE-WEBAUTH-USER", int((now + datetime.timedelta(days=session_days)).timestamp())),
+        ]
+
+    def _session_only(self, session_days):
+        from src import sync
+
+        api = object.__new__(sync.SessionOnlyICloudPyService)
+        api.session = MagicMock()
+        api.session.cookies = self._cookies(session_days)
+        return api
+
+    def test_warns_when_the_session_runs_short(self):
+        from src import notify, sync
+
+        cfg = {"app": {"trust_expiry_warn_days": 15}}
+        with patch.object(notify, "send_trust_expiring") as send:
+            sync._maybe_warn_trust_expiring(cfg, self._session_only(10), "u@e.com")  # noqa: SLF001
+        send.assert_called_once()
+        self.assertEqual(send.call_args.kwargs["days_remaining"], 9)
+
+    def test_quiet_while_renewals_keep_it_young(self):
+        from src import notify, sync
+
+        cfg = {"app": {"trust_expiry_warn_days": 15}}
+        with patch.object(notify, "send_trust_expiring") as send:
+            sync._maybe_warn_trust_expiring(cfg, self._session_only(29), "u@e.com")  # noqa: SLF001
+        send.assert_not_called()
+
+    def test_session_only_without_trust_cookie_uses_the_session(self):
+        from src import notify, sync
+
+        api = self._session_only(5)
+        api.session.cookies = api.session.cookies[1:]
+        with patch.object(notify, "send_trust_expiring") as send:
+            sync._maybe_warn_trust_expiring({}, api, "u@e.com")  # noqa: SLF001
+        send.assert_called_once()
+
+    def test_trust_stays_the_deadline_when_it_comes_first(self):
+        from src import notify, sync
+
+        api = self._session_only(29)
+        api.session.cookies = self._cookies(session_days=29, trust_days=3)
+        with patch.object(notify, "send_trust_expiring") as send:
+            sync._maybe_warn_trust_expiring({}, api, "u@e.com")  # noqa: SLF001
+        self.assertEqual(send.call_args.kwargs["days_remaining"], 2)
+
+    def test_with_a_password_the_session_is_not_a_deadline(self):
+        """A password signs in again by itself, so only the trust counts."""
+        from src import notify, sync
+
+        api = MagicMock()
+        api.session.cookies = self._cookies(session_days=3)
+        with patch.object(notify, "send_trust_expiring") as send:
+            sync._maybe_warn_trust_expiring({}, api, "u@e.com")  # noqa: SLF001
+        send.assert_not_called()
