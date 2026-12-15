@@ -6,11 +6,25 @@ that are no longer on the server.
 
 ___author___ = "Mandar Patil <mandarons@pm.me>"
 
+import os
 from pathlib import Path
 
 from src import DEFAULT_OBSOLETE_DELETE_LIMIT_PERCENT, get_logger
 
 LOGGER = get_logger()
+
+
+def _real(path: str) -> str:
+    """A path with symlinks resolved and the platform's case rule applied."""
+    return os.path.normcase(os.path.realpath(path))
+
+
+def _real_in(path: Path, real_parents: dict[Path, str]) -> str:
+    """The real path of a file, resolving each folder once rather than once per file."""
+    parent = path.parent
+    if parent not in real_parents:
+        real_parents[parent] = _real(str(parent))
+    return os.path.join(real_parents[parent], os.path.normcase(path.name))
 
 
 def remove_obsolete_files(
@@ -19,6 +33,7 @@ def remove_obsolete_files(
     exclude_filenames: set[str] | None = None,
     limit_percent: int = DEFAULT_OBSOLETE_DELETE_LIMIT_PERCENT,
     recycle_bin=None,
+    exclude_dirs: set[str] | None = None,
 ) -> set[str]:
     """Remove local obsolete files that are no longer on server.
 
@@ -30,6 +45,11 @@ def remove_obsolete_files(
             protect the mount-marker sentinel file from cleanup.
         recycle_bin: ``RecycleBin`` to move removed files to instead of
             deleting them. The delete limit applies the same either way.
+        exclude_dirs: Directories cleanup leaves alone: nothing under them is
+            removed or even stat'ed, and their files do not count towards the
+            delete limit.
+            Used for ``Shared Albums``, which cleanup must not touch
+            however the libraries are laid out.
 
     Returns:
         Set of paths that were removed
@@ -46,9 +66,16 @@ def remove_obsolete_files(
     # of a path in ``tracked_files`` -- so any bug that leaves paths
     # untracked reads as "the server no longer has these" and is acted on
     # at full speed. Counting first makes that recoverable.
+    # Compared by real path: a symlinked photos folder, or a destination spelled
+    # another way than the excluded folder, must not let cleanup into it.
+    skipped = tuple(os.path.join(_real(d), "") for d in exclude_dirs or ())
+    real_parents: dict[Path, str] = {}
     candidates = []
     present = 0
     for path in Path(destination_path).rglob("*"):
+        # Before ``is_file``: an excluded file costs no stat (its folder resolves once).
+        if skipped and _real_in(path, real_parents).startswith(skipped):
+            continue
         if not path.is_file():
             continue
         local_file = str(path.absolute())

@@ -77,6 +77,31 @@ class TestServices(unittest.TestCase):
         self.assertEqual(service["facts"], "1 new · 38,714 already here")
         self.assertEqual(service["schedule"], "every 12 h")
 
+    def test_dashboard_line(self):
+        shared = {"albums": 52, "new": 3, "failed": 0}
+        self.assertEqual(self._one(shared_albums=shared)["shared_albums_line"], "Shared Albums: 52 albums, 3 new photos")
+        self.assertEqual(
+            self._one(shared_albums={"albums": 1, "new": 1, "failed": 2})["shared_albums_line"],
+            "Shared Albums: 1 album, 1 new photo, 2 failed",
+        )
+
+    def test_the_first_run_says_it_is_slower_once(self):
+        self.assertEqual(
+            self._one(shared_albums={"first_run": True})["shared_albums_line"],
+            "Shared Albums: first run, a little slower this once",
+        )
+
+    def test_a_step_that_cannot_run_says_why(self):
+        line = lambda problem: self._one(shared_albums={"problem": problem})["shared_albums_line"]  # noqa: E731
+        self.assertEqual(line("unavailable"), "Shared Albums: not available (needs a newer iCloudPy)")
+        self.assertEqual(line("failed"), "Shared Albums: last run failed, retrying next cycle")
+        self.assertIsNone(line("something else"))
+
+    def test_no_dashboard_line_until_the_step_has_run(self):
+        self.assertIsNone(self._one()["shared_albums_line"])
+        self.assertIsNone(self._one(shared_albums={})["shared_albums_line"])
+        self.assertIsNone(self._one(shared_albums="junk")["shared_albums_line"])
+
     def test_facts_name_removals_and_failures(self):
         stats = {"last_sync_relative": "1 h ago", "files_removed": 3, "errors": 2}
         self.assertEqual(self._one(stats=stats)["facts"], "3 removed · 2 failed")
