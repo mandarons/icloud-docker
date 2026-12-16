@@ -398,6 +398,8 @@ accounts:
       remove_obsolete: true
 ```
 
+Everything else, `sync_interval` included, is the main account's: members back up in turn on its timer.
+
 An icloudpd tree that already sits in `photos/alex` is adopted in place. Name its folder in `folder:` if it isn't called after the id.
 
 ## Dry Run and File Checking

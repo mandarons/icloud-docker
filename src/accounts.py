@@ -377,14 +377,13 @@ MEMBER_PHOTO_KEYS = frozenset(
         "adopt",
         "remove_obsolete",
         "obsolete_delete_limit_percent",
-        "sync_interval",
     },
 )
 
 
 # Drive settings a member entry may change. Filters and the ignore list
 # are not inherited either: they name the main account's own folders.
-MEMBER_DRIVE_KEYS = frozenset({"enabled", "remove_obsolete", "sync_interval"})
+MEMBER_DRIVE_KEYS = frozenset({"enabled", "remove_obsolete"})
 
 
 def _entry(config: dict | None, account_id: str) -> dict:
