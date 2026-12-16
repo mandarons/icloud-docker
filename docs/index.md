@@ -52,6 +52,7 @@ iCloud Docker is a containerized sync client that downloads files from Apple iCl
 | Configuration | YAML parsing, env overrides, validation | `src/config_parser.py`, `config_utils.py` | [docs/systems/configuration.md](systems/configuration.md) |
 | Drive Sync | File downloading, parallel threads, filtering | `src/sync_drive.py` + 7 helpers | [docs/systems/drive-sync.md](systems/drive-sync.md) |
 | Photos Sync | Photo downloading, albums, hardlinks | `src/sync_photos.py` + 6 helpers | [docs/systems/photos-sync.md](systems/photos-sync.md) |
+| Household | Several Apple IDs in one container: per-account folders, member sign-in and sync, the one-time move | `src/accounts.py`, `member_signin.py`, `member_sync.py`, `household_move.py`, `member_report.py`, `photo_adopt.py` | [docs/systems/household.md](systems/household.md) |
 | Web UI | Flask dashboard, 2FA auth flow, CSRF | `src/web.py` | [docs/systems/web-ui.md](systems/web-ui.md) |
 | Security-key signer | Standalone script run on the machine holding the key | `src/icloud_sign.py` | [docs/flows/authentication.md](flows/authentication.md) |
 | Notifications | Discord, Telegram, Pushover, SMTP | `src/notify.py` | [docs/systems/notifications.md](systems/notifications.md) |
@@ -62,8 +63,8 @@ iCloud Docker is a containerized sync client that downloads files from Apple iCl
 
 | Flow | Description | Doc |
 |------|-------------|-----|
-| Authentication | 2FA handling, password management, China region | [docs/flows/authentication.md](flows/authentication.md) |
-| Sync Cycle | End-to-end sync loop execution | [docs/flows/sync-cycle.md](flows/sync-cycle.md) |
+| Authentication | 2FA handling, password management, China region, household member sign-in | [docs/flows/authentication.md](flows/authentication.md) |
+| Sync Cycle | End-to-end sync loop execution, and the household member thread | [docs/flows/sync-cycle.md](flows/sync-cycle.md) |
 
 ## Standards
 
@@ -79,6 +80,7 @@ iCloud Docker is a containerized sync client that downloads files from Apple iCl
 4. **Photos sync:** `sync_photos.py` enumerates albums, downloads with hardlink dedup
 5. **Notifications:** `notify.py` sends 2FA alerts and sync summaries
 6. **Telemetry:** `usage.py` sends anonymized stats (opt-out available)
+7. **Household (only with `accounts:`):** `member_sync.py` backs up each member's Photos and Drive on a second thread, one member after another, each into a folder of their own. See [Household](systems/household.md)
 
 ## External Dependencies
 

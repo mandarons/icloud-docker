@@ -35,6 +35,10 @@ The config system is a pure data layer — it does NOT perform sync operations, 
 | `get_photos_folder_format_in_albums(config)` | Whether `folder_format` applies inside album folders (default true; `All Photos` and `all` always keep it) |
 | `get_photos_preserve_originals_as_bak(config)` | Write originals of edited photos as `*.original.bak` (default false) |
 | `get_photos_fallback_to_original(config)` | Download `original` when a requested version is absent (default false); `live_video_*` never falls back |
+| `get_photos_all_folder(config)` | `photos.all_folder` — folder under a library's destination that holds the dated tree (default `all`; empty puts dated folders straight under the destination) |
+| `get_photos_folder_timezone(config)` | `photos.folder_timezone` — `local` (the container's `TZ`) or an IANA name for dated folders; unset keeps UTC |
+| `get_photos_adopt(config)` | `photos.adopt` — `icloudpd` to recognise that tool's file names in place; unset or false is off |
+| `get_photos_library_destinations(config)` | `photos.library_destinations` — library name to subfolder (in household mode, paths from the photos folder; see `accounts.library_paths()`) |
 | `get_web_ui_enabled(config)` | Check if web UI is enabled |
 | `get_telegram_listen_enabled(config)` | `app.telegram.listen` — complete 2FA by replying in Telegram (default off) |
 | `get_telegram_auth_keyword(config)` | `app.telegram.auth_keyword` — the reply that requests a 2FA push (default `auth`, lower-cased) |
@@ -51,6 +55,39 @@ number for a one-shot service. **`0` is neither and is rejected:**
 invalid value and return `DEFAULT_SYNC_INTERVAL_SEC` (1800) instead. A service
 configured with 0 is due on every pass, so the scheduler would sleep 0 and sync
 it back to back — the fastest way to get throttled by Apple.
+
+## Household
+
+These keys only matter in household mode. See [Household](household.md) for how they are used. The `accounts:` list is read by `src/accounts.py`, and `app.credentials.name` and `folder` by `accounts.primary_id()` and `accounts.primary_folder()`, not by `config_parser` getters.
+
+| Key | Purpose |
+|-----|---------|
+| `app.credentials.name` | The main account's id. Default: the Apple ID's local part (before the `@`) |
+| `app.credentials.folder` | The main account's folder under `photos/` and `drive/`. Default: its id |
+| `accounts` | List of other Apple IDs. Household mode is on when at least one entry is valid |
+| `accounts[].id` | Required. Short lowercase slug (letters, digits, `-`, `_`; 32 characters at most). Names the person's page and the default folder. `add` and `move` are reserved |
+| `accounts[].username` | Optional Apple ID. Without it the first sign-in sets it |
+| `accounts[].name` | Optional display name. Default: the id in title case |
+| `accounts[].folder` | Optional folder under `photos/` and `drive/`. Default: the id |
+| `accounts[].photos` | Optional photo settings for this person. Only the keys below are read |
+| `accounts[].drive` | Optional Drive settings for this person, or `false` to turn their Drive off |
+| `photos.folder_format` | As the main account's key, for this person |
+| `photos.folder_timezone` | `local` or an IANA name; names day folders in that zone (default UTC) |
+| `photos.all_folder` | Folder holding the dated tree. Default `all`; `""` puts dated folders straight under the person's folder |
+| `photos.adopt` | `icloudpd`: count another tool's files, under its names, as already backed up. The first backup waits for a report to be reviewed |
+| `photos.remove_obsolete` | Cleanup for this person. Off by default for members |
+| `photos.obsolete_delete_limit_percent` | Cleanup ceiling for this person |
+| `drive.enabled` | `false` turns this person's Drive off. Default: on whenever the main account syncs Drive |
+| `drive.remove_obsolete` | Drive cleanup for this person. Off by default for members |
+
+The rows from `photos.folder_format` down are keys inside `accounts[].photos` and `accounts[].drive`. A key not listed is ignored with a warning, because it is shared with the main account. Members share the main account's sync interval, so there is no per-person interval key. The member thread uses the main account's photos `sync_interval`, with a floor of 5 minutes.
+
+`photos.folder_timezone` and `photos.all_folder` also work in the main account's own `photos:` section, and members inherit them from it unless their entry sets its own. `photos.adopt` acts only in a member's passes: the main account's own passes ignore it.
+
+Two top-level keys change meaning in household mode:
+
+- `photos.library_destinations` values become paths from the `photos` folder, not from the main account's folder. `{folder}` and `{id}` stand for the main account's folder and id. An empty value or `.` means the main account's folder. A value that is absolute or reaches above `photos` is refused with an error, and that library goes to `<folder>/<library>`.
+- Without `library_destinations`, all of the main account's libraries go into its folder.
 
 ## Config Access Pattern
 

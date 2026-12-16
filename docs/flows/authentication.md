@@ -101,6 +101,19 @@ For an Apple ID with security keys enrolled, Apple returns a WebAuthn challenge 
 3. `src/icloud_sign.py` prints what it will sign, asks for a touch, and copies the assertion
 4. `POST /auth/security-key` hands the assertion to icloudpy (`confirm_security_key`), trusts the session, and wakes the sync loop
 
+## Household member sign-in
+
+With `accounts:` configured, each member has an Apple ID of their own and signs in from their page on the dashboard. The main account's flow above is unchanged. See [Household](../systems/household.md).
+
+1. The operator opens `/household/<id>` and starts a sign-in. That opens a short browser session (30 minutes) for that one account.
+2. The member enters their password (and their Apple ID, when the entry has no `username`). `src/member_signin.py` signs in with `ICloudPyService` in a staging folder beside the saved session. The password is never saved: not in the keyring, not on disk.
+3. If Apple asks for a second factor, the page asks for the 6-digit code (a push is requested, and the page can resend). The pending sign-in lasts 10 minutes and allows three tries.
+4. On success the session is trusted and moved into place at `<config>/accounts/<id>/session_data`, replacing the old one. The Apple ID is pinned to the account (`account.json`) when the entry had none, and the member thread is woken.
+
+A refused password counts as a failure. After three in an hour the page refuses further tries until the hour is up, so it cannot get an Apple ID locked. Apple IDs with a security key are not supported for members; the main account's `/auth` page handles those.
+
+Afterwards the member thread resumes the saved session with the same session logic as the main account's session-only mode: `get_api_instance()` is called with no password, which gives `SessionOnlyICloudPyService`. It validates the session and stops there. No lifetime is promised for a member's session. When Apple stops accepting it (or asks for the code again), the member's status becomes `needs_sign_in`, nothing is retried, and the operator gets one notification. Recovery is signing in again from the member's page. A member who has never signed in produces no notification.
+
 ## Cross-Cutting Concerns
 
 - **Error handling:** All auth failures are caught and trigger retry with notification
@@ -111,5 +124,6 @@ For an Apple ID with security keys enrolled, Apple returns a WebAuthn challenge 
 ## Related Docs
 
 - [Sync Engine](../systems/sync-engine.md)
+- [Household](../systems/household.md)
 - [Web UI](../systems/web-ui.md)
 - [Configuration](../systems/configuration.md)
