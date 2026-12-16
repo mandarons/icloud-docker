@@ -11,6 +11,7 @@ The sync cycle is the core operational loop that alternates between Drive and Ph
 1. **Config reload** (`_load_configuration()`)
    - Read YAML config from `ENV_CONFIG_FILE_PATH` or default path
    - Config is reloaded EVERY iteration — values can change at runtime
+   - In household mode (`accounts:` set), a requested move of the main account's files runs here first (`household_move.run()`), then `accounts.primary_config()` points the main account's Drive and Photos at its own folder. Until the move is done the config is left as it was
 
 2. **Sync interval extraction** (`_extract_sync_intervals()`)
    - Read `drive.sync_interval` and `photos.sync_interval` from config
@@ -99,6 +100,23 @@ When `sync_interval` is negative (e.g., `-1`), the system runs once and exits:
 - `_should_exit_oneshot_mode()` checks if ALL configured intervals are negative
 - Useful for cron-style scheduling from outside the container
 
+## Household Member Cycle
+
+With `accounts:` configured, the loop above is the main account's only. Members run on a second daemon thread (`member_sync`), started from `main.run()` and not in a dry run. The two loops share nothing but the config file and the dashboard's state files.
+
+1. **Load config** (`_load_config()`). Read every cycle, as for the main account.
+2. **Shared Library owners** (`_shared_owners()`). Which account already backs up each Shared Library, the main account first.
+3. **Each member, one after another** (`run_member()`), in config order, inside that member's state and log context:
+   - Wait while the main account's files have not moved into its folder (`blocked`)
+   - Wait for a first sign-in (`needs_sign_in`)
+   - Resume the saved session, with no password (`needs_sign_in` if Apple refuses it, `error` if iCloud is unreachable)
+   - Check the photos mount marker
+   - With `photos.adopt` and no approved backup yet, write the read-only report and stop (`review`)
+   - Otherwise add the member's own Shared Library if no other account backs it up, run the Photos pass, then the Drive pass if Drive is on
+4. **Sleep** until the next interval or `member_sync.wake()` (sign-in done, backup started, "Sync now").
+
+A member's failure is logged and recorded on their card. The next member still runs. The interval is the main account's photos `sync_interval`, never shorter than 5 minutes; a one-shot or missing value means an hour. Members are never one-shot.
+
 ## Cross-Cutting Concerns
 
 - **Error handling:** Only a 2FA prompt ends the auth attempt with a wait —
@@ -119,3 +137,4 @@ When `sync_interval` is negative (e.g., `-1`), the system runs once and exits:
 - [Drive Sync](../systems/drive-sync.md)
 - [Photos Sync](../systems/photos-sync.md)
 - [Authentication](authentication.md)
+- [Household](../systems/household.md)

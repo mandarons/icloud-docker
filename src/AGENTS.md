@@ -25,6 +25,12 @@ This directory contains the application source code for iCloud Docker.
 | `web.py` | Flask web UI |
 | `icloud_sign.py` | Security-key signer the operator runs on the machine holding the key; not imported by the app |
 | `web_signals.py` | Cross-thread signalling |
+| `accounts.py` | Household accounts: `accounts:` entries, per-account folders, the config each account runs with |
+| `member_signin.py` | Household member sign-in pages (`/sign-in`); the password is never stored |
+| `member_sync.py` | Household member sync thread: one pass per member, one after another |
+| `household_move.py` | One-time rename of the main account's files into its own folder |
+| `member_report.py` | Read-only report of what a member's first backup would do |
+| `photo_adopt.py` | Recognise photos another tool (icloudpd) already saved, by its names |
 | `notify.py` | Multi-provider notifications |
 | `usage.py` | Anonymized usage tracking |
 | `templates/` | Flask HTML templates |
@@ -38,7 +44,7 @@ This directory contains the application source code for iCloud Docker.
 
 ## Related Docs
 
-- `docs/systems/` — Per-component documentation
+- `docs/systems/` — Per-component documentation (household modules: `docs/systems/household.md`)
 - `docs/standards/coding.md` — Coding standards
 - `docs/standards/testing.md` — Testing standards
 
