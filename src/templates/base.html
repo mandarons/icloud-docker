@@ -265,7 +265,8 @@
     .rows dt { color: var(--text-secondary); }
     .rows dd { margin: 0; text-align: right; }
     .rows .sub { display: block; font-size: 12px; color: var(--text-tertiary); }
-    .btn-pair { display: flex; gap: 8px; margin-top: 16px; }
+    /* Wraps, so a long name on a button takes its own line on a phone. */
+    .btn-pair { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .btn-pair form { flex: 1; margin: 0; display: flex; }
     .btn-pair .btn { flex: 1; white-space: nowrap; }
   </style>
