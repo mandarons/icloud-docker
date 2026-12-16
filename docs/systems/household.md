@@ -101,7 +101,7 @@ A Drive failure is shown on the member's card as a sentence and does not fail th
 
 ## Shared Libraries
 
-A Shared Library is backed up by exactly one account. The main account comes first: its Shared Libraries are backed up as they always were. For a member, `_shared_owners()` reads each account's recorded library states, the main account first, and a library stays with whoever has been backing it up. A member backs up a Shared Library they own only when no other account already does. It goes to `Shared` inside the member's folder (`Shared/<zone>` when there is more than one). When another account backs it up, the member's card says which.
+A Shared Library is backed up by exactly one account. The main account comes first: its Shared Libraries are backed up as they always were. For a member, `_shared_owners()` reads each account's recorded library states, the main account first, and a library stays with whoever has been backing it up. A member backs up a Shared Library they own only when no other account already does. It goes to `Shared` inside the member's folder (`Shared/<zone>` when there is more than one). When another account backs it up, the pass records that account and the library's zone (`shared_owner`, `shared_zone`), and the member's page shows that account's backup of it as the member's own: when it was last backed up, whether it is running or failed, and where the files are.
 
 ## The move
 
