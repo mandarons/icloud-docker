@@ -398,6 +398,8 @@ class TestMembersSharedLibrary(_Dirs):
         self.assertEqual(photos["destination"], "photos/member")
         self.assertFalse(photos["remove_obsolete"])
         self.assertEqual(self._state()["shared_library"], "Shared")
+        self.assertEqual(self._state()["shared_zone"], ZONE)
+        self.assertNotIn("shared_owner", self._state())
 
     def test_never_twice_when_the_main_account_already_backs_it_up(self):
         web_signals.record_library_finished(ZONE, ok=True)
@@ -409,6 +411,8 @@ class TestMembersSharedLibrary(_Dirs):
         self.assertIn("already backed up by the main account", "\n".join(logs.output))
         self.assertNotIn("shared_library", self._state())
         self.assertEqual(self._state()["shared_by"], "the main account")
+        # The page shows the main account's backup of it as the member's own.
+        self.assertEqual((self._state()["shared_owner"], self._state()["shared_zone"]), ("", ZONE))
 
     def test_never_twice_between_members(self):
         self.config["accounts"] = [
@@ -425,6 +429,7 @@ class TestMembersSharedLibrary(_Dirs):
         self.assertIn(ZONE, seen["member"]["filters"]["libraries"])
         self.assertEqual(seen["second"]["filters"]["libraries"], ["PrimarySync"])
         self.assertEqual(self._state("second")["shared_by"], "Member")
+        self.assertEqual(self._state("second")["shared_owner"], "member")
         self.assertNotIn("shared_by", self._state())
         # Next cycle it stays with the member who has been backing it up,
         # whatever order the accounts run in.

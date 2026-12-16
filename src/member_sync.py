@@ -288,7 +288,8 @@ def _with_own_shared_library(
     ``owners`` tracks across the cycle, the main account first. It lands
     in ``Shared`` inside the member's folder (``Shared/<zone>`` when there
     is more than one), the personal library keeping the folder's root.
-    When another account backs it up the member's card says who.
+    When another account backs it up the member's page shows that
+    account's backup of it, and says whose it is.
     """
     try:
         zones = [name for name in api.photos.libraries if str(name).startswith("SharedSync-")]
@@ -296,7 +297,7 @@ def _with_own_shared_library(
         LOGGER.warning(f"Member sync: could not list {account.id}'s libraries: {e!s}")
         return member
     mine = []
-    backed_up_by = None
+    backed_up_by = owned_by = theirs = None
     for zone in zones:
         owner = owners.setdefault(zone, account.id)
         if owner != account.id:
@@ -305,6 +306,7 @@ def _with_own_shared_library(
             )
             other = accounts.get_account(config, owner)
             backed_up_by = other.label if other else "the main account"
+            owned_by, theirs = owner, zone
             continue
         mine.append(zone)
     shared = None
@@ -315,7 +317,14 @@ def _with_own_shared_library(
             photos["filters"]["libraries"].append(zone)
             mapping[zone] = "Shared" if len(mine) == 1 else os.path.join("Shared", zone)
         shared = mapping[mine[0]]
-    web_signals.record_member(shared_library=shared, shared_by=None if shared else backed_up_by)
+    # Whose backup holds it and under which zone, so the member's page can
+    # show that backup's state as theirs.
+    web_signals.record_member(
+        shared_library=shared,
+        shared_by=None if shared else backed_up_by,
+        shared_owner=None if shared else owned_by,
+        shared_zone=mine[0] if mine else theirs,
+    )
     return member
 
 

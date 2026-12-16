@@ -5,7 +5,7 @@
 {% set expired = session_saved and backup.status == 'needs_sign_in' %}
 <p class="page-sub">{{ account.username or "No Apple ID yet" }} · {% if expired %}sign-in expired{% elif session_saved %}signed in{% else %}not signed in{% endif %}</p>
 
-<p style="font-size: 14px; color: var(--text-secondary); margin: 0 0 16px;">Photos{% if backup.drive.on %} and iCloud Drive{% endif %}. {% if backup.shared_library %}<span title="In {{ backup.shared_library }}, inside their folder.">Their Shared Library too.</span>{% elif backup.shared_by %}Shared Library is backed up by {{ backup.shared_by }}, so it isn't copied twice.{% elif shared_folder %}<span title="In {{ shared_folder }}, so it isn't copied twice.">Shared Library is in the main backup.</span>{% else %}Shared Library isn't backed up.{% endif %}</p>
+<p style="font-size: 14px; color: var(--text-secondary); margin: 0 0 16px;">{% set parts = ['Photos'] + (['iCloud Drive'] if backup.drive.on else []) + (['the Shared Library'] if backup.shared or shared_folder else []) %}{{ parts[:-1]|join(', ') ~ ' and ' ~ parts[-1] if parts|length > 1 else parts[0] }}.</p>
 
 {% if expired %}
 <form action="/household/{{ account.id }}/sign-in" method="post" class="card" style="max-width: 640px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 16px 20px;">
@@ -31,6 +31,13 @@
   <button type="submit" class="btn btn-small">{{ 'Turn off' if backup.drive.on else 'Turn on' }}</button>
 </form>
 {% endif %}
+
+{% set shared = backup.shared %}
+<div class="card" style="max-width: 640px; margin-bottom: 20px; padding: 16px 20px;">
+  <strong>Shared Library</strong>
+  <div style="font-size: 13px; color: var(--text-tertiary);">{% if shared %}{% if shared.running %}Backing up now{% elif shared.failed %}<span style="color: var(--err-fg);">The last backup of it failed</span>{% if shared.last_sync_relative %} · backed up {{ shared.last_sync_relative }}{% endif %}{% elif shared.last_sync_relative %}Backed up {{ shared.last_sync_relative }}{% else %}Starts with the next backup{% endif %}{% if shared.by %} · with {{ shared.by }}'s photos, so it isn't copied twice{% endif %}{% elif shared_folder %}In the main account's backup, so it isn't copied twice{% else %}Not backed up{% endif %}</div>
+  {% set where = shared.folder if shared else shared_folder %}{% if where %}<div class="mono" style="font-size: 13px; color: var(--text-tertiary); margin-top: 4px; overflow-wrap: anywhere;">{{ where }}</div>{% endif %}
+</div>
 
 {% if session_saved and next_up %}
 <form action="/household/{{ next_up.id }}/sign-in" method="post" class="card" style="max-width: 640px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; padding: 16px 20px;">
