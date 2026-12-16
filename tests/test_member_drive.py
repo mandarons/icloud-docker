@@ -46,7 +46,9 @@ class TestMemberDrive(_Dirs):
                 "destination": "drive/M",
                 "remove_obsolete": True,
                 "filters": {"x": 1},
+                "sync_interval": 60,
             },
+            "photos": {"sync_interval": 60},
         }
         with self.assertLogs(accounts.LOGGER, "WARNING") as logs:
             member = accounts.member_config(_with_drive(self.root, entry), ME)
@@ -56,8 +58,11 @@ class TestMemberDrive(_Dirs):
             ("drive/Main/member", True),
         )
         self.assertNotIn("enabled", member["drive"])
-        self.assertIn("drive.filters", "\n".join(logs.output))
-        self.assertIn("drive.destination", "\n".join(logs.output))
+        # Every account runs on the main account's timer.
+        self.assertEqual(member["drive"]["sync_interval"], 600)
+        self.assertEqual(member["photos"]["sync_interval"], 600)
+        for key in ("drive.filters", "drive.destination", "drive.sync_interval", "photos.sync_interval"):
+            self.assertIn(key, "\n".join(logs.output))
 
     def test_on_and_off(self):
         for value, on in (
