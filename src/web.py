@@ -661,7 +661,9 @@ def _member_shared_library(
         "folder": folder,
         "running": library.get("state") == "syncing",
         "failed": library.get("state") == "failed",
-        "last_sync_relative": web_signals.format_relative_time(completed) if completed else None,
+        "last_sync_relative": web_signals.format_relative_time(completed).replace("Just now", "just now")
+        if completed
+        else None,
     }
 
 

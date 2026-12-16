@@ -252,7 +252,7 @@ class TestHouseholdPage(_Dirs):
         with web_signals.as_account("member"):
             web_signals.record_library_finished("SharedSync-1", ok=True)
         page = self._page(config)
-        self.assertIn("Backed up just now", page.replace("Just now", "just now"))
+        self.assertIn("Backed up just now", page)
         self.assertNotIn("copied twice", page)
 
     def test_shows_the_main_accounts_backup_of_it_as_theirs(self):
@@ -261,7 +261,7 @@ class TestHouseholdPage(_Dirs):
         web_signals.record_library_finished("SharedSync-1", ok=True)
         page = self._page(config, shared_by="the main account", shared_owner="", shared_zone="SharedSync-1")
         self.assertIn("with the main account's photos, so it isn't copied twice", page)
-        self.assertIn("Backed up just now", page.replace("Just now", "just now"))
+        self.assertIn("Backed up just now", page)
         self.assertIn("photos/main/Shared", page)
         web_signals.record_library_finished("SharedSync-1", ok=False, error="boom")
         self.assertIn("The last backup of it failed", self._page(config))
@@ -276,7 +276,7 @@ class TestHouseholdPage(_Dirs):
             web_signals.record_library_finished("SharedSync-1", ok=True)
         page = self._page(config, shared_by="Alex", shared_owner="alex", shared_zone="SharedSync-1")
         self.assertIn("with Alex's photos", page)
-        self.assertIn("Backed up just now", page.replace("Just now", "just now"))
+        self.assertIn("Backed up just now", page)
         self.assertIn("photos/alex/Shared", page)
 
     def test_an_owner_who_left_is_not_shown(self):
