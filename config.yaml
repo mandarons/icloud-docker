@@ -13,6 +13,10 @@ app:
   credentials:
     # iCloud drive username
     username: "please@replace.me"
+    # Household only (see accounts: at the end): this account's id and
+    # folder. Default: the Apple ID's local part, for both.
+    # name: me
+    # folder: me
     # Retry interval - default is 10 minutes. Also the first retry after a
     # failed sync, doubling up to that service's sync_interval. Negative exits
     # instead of retrying.
@@ -237,3 +241,20 @@ photos:
       # (live_video_medium / live_video_thumb for smaller variants). Non-Live
       # Photos don't have these versions and are skipped.
       # - "live_video_original"
+
+# Household (optional): more people backed up by this container. Each signs
+# in from their own page in the web UI; their password is never saved.
+# Their photos go to <photos destination>/<folder> and their iCloud Drive to
+# <drive destination>/<folder>. Adding the first person moves this account's
+# files into its own folder once, from a review page. Everything not set
+# here, sync_interval included, is the main account's. See the README.
+# accounts:
+#   - id: alex                    # short name, page address and default folder
+#   - id: sam
+#     username: sam@example.com   # optional; otherwise the first sign-in sets it
+#     folder: Sam                 # optional; default is the id
+#     photos:
+#       folder_format: "%Y/%m/%d"
+#       remove_obsolete: true     # follow deletions in iCloud
+#       adopt: icloudpd           # keep an existing icloudpd folder in place
+#     drive: false                # or {remove_obsolete: true}
