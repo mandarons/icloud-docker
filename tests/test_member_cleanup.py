@@ -237,21 +237,54 @@ class TestHouseholdPage(_Dirs):
         config = _config(self.root, {"id": "member", "username": MEMBER})
         config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "{folder}/Shared"}
         page = self._page(config)
-        self.assertIn("Shared Library is in the main backup", page)
+        self.assertIn("In the main account's backup, so it isn't copied twice", page)
         self.assertIn("photos/main/Shared", page)
         config["photos"]["filters"]["libraries"] = ["PrimarySync"]
-        self.assertIn("Shared Library isn't backed up", self._page(config))
+        page = self._page(config)
+        self.assertIn("Not backed up", page)
+        self.assertIn("Photos and iCloud Drive.", page)
 
     def test_says_when_the_member_owns_a_shared_library(self):
         config = _config(self.root, {"id": "member", "username": MEMBER})
-        page = self._page(config, shared_library="Shared")
-        self.assertIn("Their Shared Library too.", page)
-        self.assertIn("In Shared, inside their folder", page)
+        page = self._page(config, shared_library="Shared", shared_zone="SharedSync-1")
+        self.assertIn("Starts with the next backup", page)
+        self.assertIn("photos/member/Shared", page)
+        with web_signals.as_account("member"):
+            web_signals.record_library_finished("SharedSync-1", ok=True)
+        page = self._page(config)
+        self.assertIn("Backed up just now", page.replace("Just now", "just now"))
+        self.assertNotIn("copied twice", page)
 
-    def test_says_who_backs_up_the_shared_library_when_not_this_member(self):
+    def test_shows_the_main_accounts_backup_of_it_as_theirs(self):
         config = _config(self.root, {"id": "member", "username": MEMBER})
-        page = self._page(config, shared_by="Alex")
-        self.assertIn("Shared Library is backed up by Alex, so it isn't copied twice.", page)
+        config["photos"]["library_destinations"] = {"PrimarySync": "{folder}", "SharedLibrary": "{folder}/Shared"}
+        web_signals.record_library_finished("SharedSync-1", ok=True)
+        page = self._page(config, shared_by="the main account", shared_owner="", shared_zone="SharedSync-1")
+        self.assertIn("with the main account's photos, so it isn't copied twice", page)
+        self.assertIn("Backed up just now", page.replace("Just now", "just now"))
+        self.assertIn("photos/main/Shared", page)
+        web_signals.record_library_finished("SharedSync-1", ok=False, error="boom")
+        self.assertIn("The last backup of it failed", self._page(config))
+        web_signals.record_library_started("SharedSync-1")
+        self.assertIn("Backing up now", self._page(config))
+
+    def test_shows_another_members_backup_of_it_as_theirs(self):
+        config = _config(self.root, {"id": "member", "username": MEMBER})
+        config["accounts"].append({"id": "alex", "username": "alex@example.com"})
+        with web_signals.as_account("alex"):
+            web_signals.record_member(shared_library="Shared", shared_zone="SharedSync-1")
+            web_signals.record_library_finished("SharedSync-1", ok=True)
+        page = self._page(config, shared_by="Alex", shared_owner="alex", shared_zone="SharedSync-1")
+        self.assertIn("with Alex's photos", page)
+        self.assertIn("Backed up just now", page.replace("Just now", "just now"))
+        self.assertIn("photos/alex/Shared", page)
+
+    def test_an_owner_who_left_is_not_shown(self):
+        config = _config(self.root, {"id": "member", "username": MEMBER})
+        config["photos"]["filters"]["libraries"] = ["PrimarySync"]
+        page = self._page(config, shared_by="Gone", shared_owner="gone", shared_zone="SharedSync-1")
+        self.assertNotIn("Gone", page)
+        self.assertIn("Not backed up", page)
 
     def test_report_says_what_will_be_deleted(self):
         self._signed_in()

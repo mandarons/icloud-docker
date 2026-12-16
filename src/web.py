@@ -607,8 +607,7 @@ def _member_backup(account_id: str, config: dict | None = None) -> dict[str, Any
         "last_sync_relative": web_signals.format_relative_time(completed) if completed else None,
         "files_downloaded": photos.get("files_downloaded"),
         "adopted": member.get("adopted"),
-        "shared_library": member.get("shared_library"),
-        "shared_by": member.get("shared_by"),
+        "shared": _member_shared_library(config, account, member),
         "drive": {
             # None when the config wasn't read: the switch is then not shown.
             "on": accounts.drive_enabled(config, account) if account else None,
@@ -618,6 +617,51 @@ def _member_backup(account_id: str, config: dict | None = None) -> dict[str, Any
             "files_downloaded": drive.get("files_downloaded"),
             "files_skipped": drive.get("files_skipped"),
         },
+    }
+
+
+def _member_shared_library(
+    config: dict | None,
+    account: accounts.Account | None,
+    member: dict[str, Any],
+) -> dict[str, Any] | None:
+    """The member's Shared Library and the backup that holds it, or None.
+
+    A Shared Library is backed up by one account only. When that is
+    another account, its backup of the library is shown here as the
+    member's own: where the files are and when they were last backed up.
+    Small reads of the owner's state file, no network.
+    """
+    if config is None or account is None:
+        return None
+    if member.get("shared_library"):
+        owner = account
+        by = None
+    elif member.get("shared_by"):
+        owner_id = member.get("shared_owner")
+        owner = accounts.get_account(config, owner_id) if owner_id else None
+        if owner_id and owner is None:
+            return None  # that account was removed; the next pass decides again
+        by = member["shared_by"]
+    else:
+        return None
+    if owner is None:
+        state = web_signals.get_library_states()
+        folder = accounts.shared_library_folder(accounts.primary_config(config))
+    else:
+        with web_signals.as_account(owner.id):
+            state = web_signals.get_library_states()
+            relative = member.get("shared_library") if owner is account else web_signals.get_member().get("shared_library")
+        destination = accounts.member_config(config, owner)["photos"]["destination"]
+        folder = os.path.join(destination, relative) if relative else None
+    library = state.get(member.get("shared_zone") or "", {})
+    completed = library.get("completed_at")
+    return {
+        "by": by,
+        "folder": folder,
+        "running": library.get("state") == "syncing",
+        "failed": library.get("state") == "failed",
+        "last_sync_relative": web_signals.format_relative_time(completed) if completed else None,
     }
 
 
@@ -1612,6 +1656,8 @@ def create_app(testing: bool = False) -> Flask:
         account = accounts.get_account(config, account_id)
         if account is None:
             return redirect(url_for("dashboard"))
+        # First: on a fresh install this settles the move, and the paths below depend on it.
+        move = _move_view(config)
         return render_template(
             "household.html",
             account=account,
@@ -1624,7 +1670,7 @@ def create_app(testing: bool = False) -> Flask:
             if request.args.get("signed_in")
             else None,
             backup=_member_backup(account.id, config),
-            move=_move_view(config),
+            move=move,
             shared_folder=accounts.shared_library_folder(accounts.primary_config(config)),
             active_nav="dashboard",
             version=os.environ.get("APP_VERSION", ""),
