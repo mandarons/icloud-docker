@@ -33,4 +33,13 @@ Domain terminology, acronyms, and project-specific vocabulary.
 | **all_albums** | Config flag to preserve album structure. When true, photos organized by album. |
 | **remove_obsolete** | Config flag to delete local files not present on server. |
 | **obsolete_delete_limit_percent** | Ceiling on how much of a destination one cleanup run may delete (default 25, 0 disables). Above it the run reports instead of deleting. |
+| **Household** | One container backing up several Apple IDs. On when `accounts:` has at least one valid entry. See `docs/systems/household.md`. |
+| **Primary** | The main account, under `app.credentials`. Runs on the main sync loop and keeps its stored-password or session-only behaviour. Also has a folder of its own in household mode. |
+| **Member** | An Apple ID listed under `accounts:`. Signs in from the dashboard, never has a stored password, and is backed up on the member thread. |
+| **Account folder** | The one-name folder an account's files live in under `photos/` and `drive/` (`photos/alex`). Default: the account's id. |
+| **Member sync** | The daemon thread (`member_sync.py`) that backs up members one after another, beside the main loop. |
+| **The move** | The one-time rename of the main account's existing files into its own folder when the first member is added. Same disk, nothing downloaded or deleted. |
+| **Adopt** | `photos.adopt: icloudpd`. Counts a file another tool saved, under that tool's names, as already backed up. Nothing is renamed. |
+| **Backup report** | The read-only check of a member's first backup, shown before it starts. Written by `member_report.py`. |
+| **Shared Library** | An iCloud Photos library shared by several people (`SharedSync-…`). In household mode exactly one account backs each one up, the main account first. |
 | **adaptive scheduling** | Algorithm that alternates Drive/Photos sync based on countdown timers. |
