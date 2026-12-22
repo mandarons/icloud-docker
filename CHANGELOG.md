@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Several Apple IDs in one container ("household"). List the other people
+  under `accounts:`; each signs in from their own page in the web UI, their
+  password is never stored, and their photos and iCloud Drive go into a
+  folder of their own (`photos/<id>`, `drive/<id>`). The main account moves
+  into `photos/<folder>` and `drive/<folder>` once, from a review page, by a
+  rename on the same disk. A Shared Library is backed up once, by one
+  account, the main account first. Nothing changes for a config without
+  `accounts:`
+  ([#112](https://github.com/mandarons/icloud-docker/issues/112),
+  [#600](https://github.com/mandarons/icloud-docker/pull/600))
+
+### Changed
+
+- **`/api/health` answers 503 while the container waits for a sign-in**, a
+  2FA code included, for every install, not only households. It used to
+  answer 200 while waiting for a code, so a health check stayed green while
+  nothing was syncing. The body says `{"state": "needs_sign_in"}`
+  ([#600](https://github.com/mandarons/icloud-docker/pull/600))
+- **iCloud Drive skips folders someone else shared with you** (`share:
+  TO_ME`). Downloading them through your account fails with `NOT_FOUND`, and
+  their owner's backup is where they belong. What an earlier sync already
+  copied is kept, not cleaned up
+  ([#600](https://github.com/mandarons/icloud-docker/pull/600))
+
 ### Fixed
 
 - `photos.use_hardlinks` now deduplicates against files that are already on disk.

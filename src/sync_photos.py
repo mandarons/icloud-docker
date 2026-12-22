@@ -11,7 +11,7 @@ import os
 import requests
 from icloudpy import exceptions
 
-from src import config_parser, configure_icloudpy_logging, get_logger, recycle_bin
+from src import accounts, config_parser, configure_icloudpy_logging, get_logger, recycle_bin
 from src.album_sync_orchestrator import sync_album_photos
 from src.download_report import log_download_summary, reset_download_report
 from src.hardlink_registry import create_hardlink_registry
@@ -374,29 +374,17 @@ def remove_obsolete(destination_path, files):
     return remove_obsolete_files(destination_path, files)
 
 
-def sync_photos(config, photos):
-    """Sync all photos.
+def apply_naming_settings(config) -> dict:
+    """Set the process-wide naming switches a photo pass reads; return the filters.
 
-    Main orchestration function that coordinates the entire photo sync process.
-    This function has been refactored to use the new modular architecture while
-    maintaining backward compatibility.
-
-    Args:
-        config: Configuration dictionary
-        photos: Photos object from iCloudPy
-
-    Returns:
-        Tuple of (total_successful, total_failed) download counts
+    Called at the start of every pass, and by read-only reports that must
+    name files exactly as a pass would.
     """
-    # A new report per run: failures are reported once per asset per pass.
-    reset_download_report()
-    # Parse configuration using centralized config parser
-    destination_path = config_parser.prepare_photos_destination(config=config)
-    library_destinations = config_parser.get_photos_library_destinations(config=config)
     # Apply the requested filename convention for this sync run. The module-level
     # default in photo_path_utils flows down through generate_photo_path -> all
     # downloads without requiring a per-call signature change.
-    from src.photo_path_utils import set_default_filename_format, set_file_format
+    from src.photo_path_utils import FOLDER_TZ, set_default_filename_format, set_file_format
+    FOLDER_TZ.set(config_parser.get_photos_folder_timezone(config=config))
     set_default_filename_format(config_parser.get_photos_filename_format(config=config))
     set_file_format(
         config_parser.get_photos_file_format(config=config),
@@ -432,6 +420,29 @@ def sync_photos(config, photos):
     set_fallback_to_original(
         bool(filters.get("fallback_to_original")) and "original" not in file_sizes,
     )
+    return filters
+
+
+def sync_photos(config, photos):
+    """Sync all photos.
+
+    Main orchestration function that coordinates the entire photo sync process.
+    This function has been refactored to use the new modular architecture while
+    maintaining backward compatibility.
+
+    Args:
+        config: Configuration dictionary
+        photos: Photos object from iCloudPy
+
+    Returns:
+        Tuple of (total_successful, total_failed) download counts
+    """
+    # A new report per run: failures are reported once per asset per pass.
+    reset_download_report()
+    # Parse configuration using centralized config parser
+    destination_path = config_parser.prepare_photos_destination(config=config)
+    library_destinations = config_parser.get_photos_library_destinations(config=config)
+    filters = apply_naming_settings(config)
     files = set()
     download_all = config_parser.get_photos_all_albums(config=config)
     use_hardlinks = config_parser.get_photos_use_hardlinks(config=config)
@@ -460,6 +471,7 @@ def sync_photos(config, photos):
     # library, kept out of cleanup: an incomplete listing would read as
     # deletions.
     indexing_libraries = _libraries_still_indexing(photos, libraries)
+    library_destinations, implicit = _household_fallback(config, libraries, library_destinations)
 
     # Special handling for "All Photos" when hardlinks are enabled
     if use_hardlinks and download_all:
@@ -503,6 +515,12 @@ def sync_photos(config, photos):
         exclude = {marker_filename}
         limit = config_parser.get_photos_obsolete_delete_limit_percent(config=config)
         bin_ = recycle_bin.from_config(config, "photos")
+        # In household mode every mapped folder is judged on its own, and
+        # may hold another library's folder (``Shared`` inside ``me``).
+        root_mode = config.get(accounts.ROOT_KEY)
+        space = "" if root_mode else config.get(accounts.SPACE_KEY) or ""
+        household = bool(space or root_mode)
+        cleaned: set[str] = set()
         if library_destinations:
             for library in libraries:
                 if library in failed_libraries:
@@ -518,8 +536,37 @@ def sync_photos(config, photos):
                         f"listing may be incomplete.",
                     )
                     continue
+                if library in implicit:
+                    LOGGER.warning(
+                        f"Skipping obsolete-file cleanup for {library}: it has no "
+                        f"library_destinations entry, so it is kept in {implicit[library]} "
+                        f"and never cleaned.",
+                    )
+                    continue
                 lib_dest = _library_destination(destination_path, library, library_destinations)
-                if lib_dest == destination_path:
+                exclude_dirs = None
+                if household and _is_mapped(library, library_destinations):
+                    # Clean the library's folder once, however many libraries
+                    # share it, but not the folders other libraries are mapped
+                    # to inside it.
+                    folder = os.path.normpath(lib_dest)
+                    if folder in cleaned:
+                        continue
+                    if _folder_libraries_unsafe(
+                        libraries,
+                        destination_path,
+                        library_destinations,
+                        failed_libraries | indexing_libraries,
+                        folder,
+                    ):
+                        LOGGER.warning(
+                            f"Skipping obsolete-file cleanup of {lib_dest}: a library "
+                            f"that is stored there could not be read, or is still being indexed.",
+                        )
+                        continue
+                    cleaned.add(folder)
+                    exclude_dirs = _nested_directories(folder, destination_path, library_destinations) or None
+                elif lib_dest == destination_path:
                     # An unmapped library falls through to the shared root,
                     # which holds every other library's tree -- and anything
                     # else the user keeps there. Cleaning it on behalf of one
@@ -532,12 +579,16 @@ def sync_photos(config, photos):
                         f"shared root and cleaning it would affect other libraries.",
                     )
                     continue
+                subfolder = _bin_subfolder(lib_dest, destination_path, library)
+                if space:
+                    subfolder = os.path.normpath(os.path.join(space, subfolder))
                 remove_obsolete_files(
                     lib_dest,
                     files,
                     exclude_filenames=exclude,
                     limit_percent=limit,
-                    recycle_bin=bin_ and bin_.within(_bin_subfolder(lib_dest, destination_path, library)),
+                    recycle_bin=bin_ and bin_.within(subfolder),
+                    exclude_dirs=exclude_dirs,
                 )
         elif failed_libraries:
             # One shared destination: ``files`` cannot say which library a
@@ -561,11 +612,65 @@ def sync_photos(config, photos):
                 files,
                 exclude_filenames=exclude,
                 limit_percent=limit,
-                recycle_bin=bin_,
+                recycle_bin=bin_.within(space) if bin_ and space else bin_,
             )
 
     log_download_summary()
     return total_successful, total_failed
+
+
+def _is_mapped(library: str, library_destinations: dict) -> bool:
+    """Whether ``library_destinations`` names this library, as ``_library_destination`` reads it."""
+    return library in library_destinations or (
+        library.startswith("SharedSync-") and "SharedLibrary" in library_destinations
+    )
+
+
+def _household_fallback(config: dict, libraries, library_destinations: dict) -> tuple[dict, dict[str, str]]:
+    """Where the main account's unmapped libraries go in household mode, and which they are.
+
+    The photos folder is everyone's root there, so a library the mapping
+    doesn't name goes to ``<folder>/<library>`` rather than the root. It
+    is never cleaned: only a mapping says a folder is the library's own.
+    Returns the mapping with those added, and library -> folder for each.
+    """
+    folder = config.get(accounts.ROOT_KEY)
+    if not folder:
+        return library_destinations, {}
+    mapping = dict(library_destinations)
+    implicit = {}
+    for library in libraries:
+        if not _is_mapped(library, library_destinations):
+            implicit[library] = mapping[library] = os.path.join(folder, library)
+    return mapping, implicit
+
+
+def _folder_libraries_unsafe(libraries, destination_path: str, library_destinations: dict, unsafe: set, folder: str):
+    """Whether a library stored in ``folder`` failed or is indexing.
+
+    Cleaning a folder judges every file under it, so one such library
+    makes the whole walk untrustworthy.
+    """
+    return any(
+        library in unsafe
+        and os.path.normpath(_library_destination(destination_path, library, library_destinations)) == folder
+        for library in libraries
+    )
+
+
+def _nested_directories(folder: str, destination_path: str, library_destinations: dict) -> set[str]:
+    """Folders inside ``folder`` that libraries are mapped to, for its walk to leave alone.
+
+    Every mapping counts, synced or not: a library filtered out of this
+    run still keeps its files there.
+    """
+    root = os.path.normpath(destination_path)
+    directories = set()
+    for subdir in library_destinations.values():
+        path = os.path.normpath(os.path.join(root, subdir))
+        if path != folder and path.startswith(folder + os.sep):
+            directories.add(path)
+    return directories
 
 
 def _bin_subfolder(lib_dest: str, destination_path: str, library: str) -> str:
@@ -1027,6 +1132,12 @@ def _sync_filtered_albums_in_library(
     return total_successful, total_failed
 
 
+def _all_photos_folder(destination_path: str, config) -> str:
+    """Where a library's whole tree goes: ``<dest>/all`` unless configured."""
+    folder = config_parser.get_photos_all_folder(config=config)
+    return os.path.join(destination_path, folder) if folder else destination_path
+
+
 def _sync_all_photos_in_library(
     photos,
     library,
@@ -1054,7 +1165,7 @@ def _sync_all_photos_in_library(
     """
     result = sync_album_photos(
         album=photos.libraries[library].all,
-        destination_path=os.path.join(destination_path, "all"),
+        destination_path=_all_photos_folder(destination_path, config),
         file_sizes=filters["file_sizes"],
         extensions=filters["extensions"],
         files=files,
