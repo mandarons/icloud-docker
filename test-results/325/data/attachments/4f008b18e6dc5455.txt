@@ -1,0 +1,1 @@
+[38;5;196m2026-12-22 05:47:37,030 :: ERROR :: root :: notify.py :: 223 :: Failed to send telegram notification. Response: <MagicMock name='post().text' id='139767788507824'>[0m

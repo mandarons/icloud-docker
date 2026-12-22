@@ -1,0 +1,338 @@
+[38;21m2026-12-22 05:47:39,804 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,804 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,804 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,804 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,804 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,804 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,808 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,808 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;5;39m2026-12-22 05:47:39,809 :: INFO :: root :: config_logging.py :: 35 :: Syncing drive every 1 seconds.[0m
+[38;5;39m2026-12-22 05:47:39,809 :: INFO :: root :: config_logging.py :: 35 :: Syncing drive every 1 seconds.[0m
+[38;5;39m2026-12-22 05:47:39,809 :: INFO :: root :: config_logging.py :: 35 :: Syncing photos every 2 seconds.[0m
+[38;5;39m2026-12-22 05:47:39,809 :: INFO :: root :: config_logging.py :: 35 :: Syncing photos every 2 seconds.[0m
+[38;21m2026-12-22 05:47:39,809 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,809 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,809 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,809 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,809 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,809 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,814 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,814 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,814 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,814 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,815 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,815 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,815 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,815 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,815 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,815 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,815 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,815 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,815 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,815 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,816 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,816 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,816 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;5;39m2026-12-22 05:47:39,816 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 114 :: Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 114 :: Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 442 :: New installation detected, registering...[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 442 :: New installation detected, registering...[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 289 :: Installing new instance[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 289 :: Installing new instance[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: None[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: None[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: 41f29548-96e7-4315-8177-aadcd2b4bb6a[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: 41f29548-96e7-4315-8177-aadcd2b4bb6a[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 295 :: Installation completed with ID: 41f29548-96e7-4315-8177-aadcd2b4bb6a[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 295 :: Installation completed with ID: 41f29548-96e7-4315-8177-aadcd2b4bb6a[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 446 :: Installation registration completed[0m
+[38;21m2026-12-22 05:47:39,817 :: DEBUG :: root :: usage.py :: 446 :: Installation registration completed[0m
+[38;21m2026-12-22 05:47:39,818 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;21m2026-12-22 05:47:39,818 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;5;39m2026-12-22 05:47:39,818 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,818 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;21m2026-12-22 05:47:39,818 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,818 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,818 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,818 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,818 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,818 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,822 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,822 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,823 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,823 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,823 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,823 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,823 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,823 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,823 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,823 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 407 :: Sending first heartbeat[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 407 :: Sending first heartbeat[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 313 :: Posting heartbeat to: None[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 313 :: Posting heartbeat to: None[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 317 :: Heartbeat sent successfully[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 317 :: Heartbeat sent successfully[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 410 :: First heartbeat sent successfully[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 410 :: First heartbeat sent successfully[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,824 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,825 :: DEBUG :: root :: usage.py :: 456 :: Heartbeat completed successfully[0m
+[38;21m2026-12-22 05:47:39,825 :: DEBUG :: root :: usage.py :: 456 :: Heartbeat completed successfully[0m
+[38;5;39m2026-12-22 05:47:39,825 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,825 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;21m2026-12-22 05:47:39,825 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,825 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,825 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,825 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,825 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,825 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,830 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,830 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,830 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,830 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,830 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,830 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,830 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,830 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,831 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,831 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,831 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,831 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,831 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,831 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,831 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,831 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,832 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;5;39m2026-12-22 05:47:39,832 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;21m2026-12-22 05:47:39,832 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,832 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,832 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,832 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,832 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,832 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.008882[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.008882[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;5;39m2026-12-22 05:47:39,833 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,833 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,833 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,833 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,833 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,834 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,834 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,838 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,838 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,838 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,838 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,839 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,839 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,839 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,839 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,839 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.015545[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.015545[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;5;39m2026-12-22 05:47:39,840 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,840 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,840 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,840 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,840 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,844 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,844 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,845 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,845 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,845 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,845 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,845 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,845 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,846 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,846 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,846 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,846 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,846 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,846 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,846 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,846 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,846 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;5;39m2026-12-22 05:47:39,846 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.023157[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.023157[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;21m2026-12-22 05:47:39,847 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;5;39m2026-12-22 05:47:39,847 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,847 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;21m2026-12-22 05:47:39,848 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,848 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,848 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,848 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,848 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,848 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,852 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,852 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,853 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,853 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,853 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,853 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,853 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,853 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,854 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,854 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.030204[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.030204[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,854 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;5;39m2026-12-22 05:47:39,854 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,854 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;21m2026-12-22 05:47:39,855 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,855 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,855 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,855 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,855 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,855 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,859 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,859 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,860 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,860 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,860 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,860 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,860 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,860 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,860 :: INFO :: root :: sync.py :: 855 :: Syncing photos...[0m
+[38;5;39m2026-12-22 05:47:39,861 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;5;39m2026-12-22 05:47:39,861 :: INFO :: root :: sync.py :: 861 :: Photos synced[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.038039[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.038039[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;5;39m2026-12-22 05:47:39,862 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,862 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-22 05:47:39,862 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloud_test_config_32p10ynv/session_data/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-22 05:47:39,863 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-22 05:47:39,863 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-22 05:47:39,863 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,863 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-22 05:47:39,867 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,867 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-22 05:47:39,868 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,868 :: INFO :: root :: sync.py :: 761 :: Syncing drive...[0m
+[38;5;39m2026-12-22 05:47:39,868 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;5;39m2026-12-22 05:47:39,868 :: INFO :: root :: sync.py :: 767 :: Drive synced[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: usage.py :: 436 :: Usage tracking alive check started[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,868 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 105 :: Loaded and validated usage cache from: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 452 :: Installation already registered, checking heartbeat[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.044617[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 388 :: Time since last heartbeat: 0:00:00.044617[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 400 :: Heartbeat throttled (same UTC day)[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;21m2026-12-22 05:47:39,869 :: DEBUG :: root :: usage.py :: 459 :: No heartbeat required or heartbeat failed[0m
+[38;5;39m2026-12-22 05:47:39,869 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m
+[38;5;39m2026-12-22 05:47:39,869 :: INFO :: root :: sync.py :: 1680 :: Resyncing at Tue Dec 22 05:47:40 2026 ...[0m

@@ -1,0 +1,12 @@
+[38;21m2026-12-22 05:47:37,325 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Gnome[0m
+[38;21m2026-12-22 05:47:37,326 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Google[0m
+[38;21m2026-12-22 05:47:37,327 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Windows (alt)[0m
+[38;21m2026-12-22 05:47:37,328 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading file[0m
+[38;21m2026-12-22 05:47:37,328 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading keyczar[0m
+[38;21m2026-12-22 05:47:37,328 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading multi[0m
+[38;21m2026-12-22 05:47:37,328 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading KWallet[0m
+[38;21m2026-12-22 05:47:37,328 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading SecretService[0m
+[38;21m2026-12-22 05:47:37,340 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Windows[0m
+[38;21m2026-12-22 05:47:37,340 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading chainer[0m
+[38;21m2026-12-22 05:47:37,340 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading libsecret[0m
+[38;21m2026-12-22 05:47:37,341 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading macOS[0m

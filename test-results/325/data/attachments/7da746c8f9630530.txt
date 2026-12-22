@@ -1,0 +1,2 @@
+[38;5;226m2026-12-22 05:47:46,668 :: WARNING :: root :: web_signals.py :: 245 :: web_signals: failed to load /tmp/tmp5s843m2e/.last-sync-state.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1) — treating as empty[0m
+[38;5;226m2026-12-22 05:47:46,668 :: WARNING :: root :: web_signals.py :: 245 :: web_signals: failed to load /tmp/tmp5s843m2e/.last-sync-state.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1) — treating as empty[0m

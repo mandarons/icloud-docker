@@ -1,0 +1,1 @@
+[38;5;196m2026-12-22 05:47:36,985 :: ERROR :: root :: sync.py :: 639 :: Photos mount marker missing: /tmp/tmpfrc_ccov/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmpfrc_ccov/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.[0m

@@ -1,0 +1,4 @@
+[38;5;39m2026-12-22 05:47:44,292 :: INFO :: root :: photo_file_utils.py :: 512 :: Downloading /tmp/tmp3m42pbqq/x.jpg ...[0m
+[38;5;39m2026-12-22 05:47:44,292 :: INFO :: root :: photo_file_utils.py :: 512 :: Downloading /tmp/tmp3m42pbqq/x.jpg ...[0m
+[38;5;196m2026-12-22 05:47:44,293 :: ERROR :: root :: photo_file_utils.py :: 560 :: Incomplete download of /tmp/tmp3m42pbqq/x.jpg: got 0 of 1 bytes. Will retry on the next sync.[0m
+[38;5;196m2026-12-22 05:47:44,293 :: ERROR :: root :: photo_file_utils.py :: 560 :: Incomplete download of /tmp/tmp3m42pbqq/x.jpg: got 0 of 1 bytes. Will retry on the next sync.[0m

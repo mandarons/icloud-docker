@@ -1,0 +1,1 @@
+[38;5;196m2026-12-22 05:47:36,976 :: ERROR :: root :: sync.py :: 639 :: Photos mount marker missing: /tmp/tmpo04pslju/shared/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmpo04pslju/shared/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.[0m

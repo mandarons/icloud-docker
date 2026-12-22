@@ -1,0 +1,1 @@
+[38;5;196m2026-12-22 05:47:37,024 :: ERROR :: root :: notify.py :: 384 :: Failed to send Pushover notification. Response: <MagicMock name='post().text' id='139767788508832'>[0m
