@@ -13,7 +13,7 @@
   <Category>Backup: Cloud: Downloaders: HomeAutomation: Tools: Status:Stable</Category>
   <WebUI>http://[IP]:[PORT:8080]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/mandarons/icloud-docker/main/unraid/icloud.xml</TemplateURL>
-  <Icon>https://help.apple.com/assets/60AD31069883FC55AC222539/60AD310B9883FC55AC22254A/de_DE/712e44cf3701cf5bc9580c9367fa5526.png</Icon>
+  <Icon>https://raw.githubusercontent.com/mandarons/icloud-docker/main/images/icloud-icon.png</Icon>
   <ExtraParams/>
   <PostArgs/>
   <CPUset/>
