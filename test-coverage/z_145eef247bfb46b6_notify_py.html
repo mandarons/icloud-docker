@@ -54,18 +54,18 @@
             </div>
         </aside>
         <h2>
-            <span class="text">442 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">442<span class="text"> run</span></button>
+            <span class="text">450 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">450<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">0<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">2<span class="text"> excluded</span></button>
         </h2>
         <p class="text">
             <a id="prevFileLink" class="nav" href="z_145eef247bfb46b6_migration_check_py.html">&#xab; prev</a> &nbsp; &nbsp;
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
-            <a id="nextFileLink" class="nav" href="z_145eef247bfb46b6_photo_cleanup_utils_py.html">&#xbb; next</a>
+            <a id="nextFileLink" class="nav" href="z_145eef247bfb46b6_photo_adopt_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 05:47 +0000
+            created at 2026-12-24 05:47 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -1360,16 +1360,37 @@
     <p class="pln"><span class="n"><a id="t1278" href="#t1278">1278</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1279" href="#t1279">1279</a></span><span class="t">    <span class="nam">ping_webhook</span><span class="op">(</span><span class="nam">config</span><span class="op">,</span> <span class="nam">boundary</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1280" href="#t1280">1280</a></span><span class="t">    <span class="nam">post_event_to_webhook</span><span class="op">(</span><span class="nam">config</span><span class="op">,</span> <span class="nam">_CYCLE_EVENTS</span><span class="op">[</span><span class="nam">boundary</span><span class="op">]</span><span class="op">,</span> <span class="nam">message</span><span class="op">,</span> <span class="nam">data</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1281" href="#t1281">1281</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1282" href="#t1282">1282</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1283" href="#t1283">1283</a></span><span class="t"><span class="key">def</span> <span class="nam">send_household</span><span class="op">(</span><span class="nam">config</span><span class="op">,</span> <span class="nam">message</span><span class="op">:</span> <span class="nam">str</span><span class="op">,</span> <span class="nam">subject</span><span class="op">:</span> <span class="nam">str</span> <span class="op">=</span> <span class="str">&quot;iCloud backup: household&quot;</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">bool</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1284" href="#t1284">1284</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Tell the operator something about a household member&#x27;s backup.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1285" href="#t1285">1285</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1286" href="#t1286">1286</a></span><span class="t"><span class="str">    Rare by construction (a report ready to review, a sign-in Apple</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1287" href="#t1287">1287</a></span><span class="t"><span class="str">    stopped accepting), so no throttle: every configured channel gets it</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1288" href="#t1288">1288</a></span><span class="t"><span class="str">    once. Returns True if any channel took it.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1289" href="#t1289">1289</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1290" href="#t1290">1290</a></span><span class="t">    <span class="nam">sent</span> <span class="op">=</span> <span class="key">False</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1291" href="#t1291">1291</a></span><span class="t">    <span class="key">for</span> <span class="nam">attempt</span> <span class="key">in</span> <span class="op">(</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1292" href="#t1292">1292</a></span><span class="t">        <span class="key">lambda</span><span class="op">:</span> <span class="nam">_send_telegram_no_throttle</span><span class="op">(</span><span class="nam">config</span><span class="op">,</span> <span class="nam">message</span><span class="op">,</span> <span class="nam">dry_run</span><span class="op">=</span><span class="key">False</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1293" href="#t1293">1293</a></span><span class="t">        <span class="key">lambda</span><span class="op">:</span> <span class="nam">_send_discord_no_throttle</span><span class="op">(</span><span class="nam">config</span><span class="op">,</span> <span class="nam">message</span><span class="op">,</span> <span class="nam">dry_run</span><span class="op">=</span><span class="key">False</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1294" href="#t1294">1294</a></span><span class="t">        <span class="key">lambda</span><span class="op">:</span> <span class="nam">_send_pushover_no_throttle</span><span class="op">(</span><span class="nam">config</span><span class="op">,</span> <span class="nam">message</span><span class="op">,</span> <span class="nam">dry_run</span><span class="op">=</span><span class="key">False</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1295" href="#t1295">1295</a></span><span class="t">        <span class="key">lambda</span><span class="op">:</span> <span class="nam">_send_email_no_throttle</span><span class="op">(</span><span class="nam">config</span><span class="op">,</span> <span class="nam">message</span><span class="op">,</span> <span class="nam">subject</span><span class="op">,</span> <span class="nam">dry_run</span><span class="op">=</span><span class="key">False</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1296" href="#t1296">1296</a></span><span class="t">    <span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1297" href="#t1297">1297</a></span><span class="t">        <span class="key">try</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1298" href="#t1298">1298</a></span><span class="t">            <span class="nam">sent</span> <span class="op">=</span> <span class="nam">attempt</span><span class="op">(</span><span class="op">)</span> <span class="key">or</span> <span class="nam">sent</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1299" href="#t1299">1299</a></span><span class="t">        <span class="key">except</span> <span class="nam">Exception</span> <span class="key">as</span> <span class="nam">e</span><span class="op">:</span>  <span class="com"># noqa: BLE001 - one channel must not stop the rest</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1300" href="#t1300">1300</a></span><span class="t">            <span class="nam">LOGGER</span><span class="op">.</span><span class="nam">warning</span><span class="op">(</span><span class="fst">f&quot;</span><span class="fst">Household notification failed on one channel: </span><span class="op">{</span><span class="nam">e</span><span class="op">!</span><span class="nam">s</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1301" href="#t1301">1301</a></span><span class="t">    <span class="key">return</span> <span class="nam">sent</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
         <p>
             <a class="nav" href="z_145eef247bfb46b6_migration_check_py.html">&#xab; prev</a> &nbsp; &nbsp;
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
-            <a class="nav" href="z_145eef247bfb46b6_photo_cleanup_utils_py.html">&#xbb; next</a>
+            <a class="nav" href="z_145eef247bfb46b6_photo_adopt_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 05:47 +0000
+            created at 2026-12-24 05:47 +0000
         </p>
     </div>
 </footer>
