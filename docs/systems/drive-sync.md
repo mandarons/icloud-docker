@@ -14,6 +14,8 @@ The drive sync system (`src/sync_drive.py` + 7 helper modules) handles downloadi
 - Keep the root-level `app.mount_marker_filename` during Drive cleanup (including
   recycle-bin cleanup); only the root sentinel is excluded, not namesakes in
   nested folders. This lets `drive.require_mount_marker` pass on later cycles.
+- Keep the local copy of a folder that could not be listed: an incomplete listing
+  must not read as deletions
 - Handle file existence checks to avoid re-downloading
 - Bound download streams with `drive.request_timeout` (default 30s) so a
   stalled connection cannot freeze a worker forever
