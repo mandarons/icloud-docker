@@ -11,7 +11,7 @@ import pytest
 from icloudpy.exceptions import ICloudPyServiceNotActivatedException
 
 import tests
-from src import read_config, sync, web_signals
+from src import accounts, read_config, sync, web_signals
 from src.shared_albums import SHARED_ALBUMS_FOLDER, photo_index, step
 from src.shared_albums.photo_index import PhotoIndex
 from src.shared_albums.state import SharedAlbumsState
@@ -446,6 +446,19 @@ class TestInSyncLoop:
         assert stats.photos_downloaded == 0
         assert SHARED_ALBUMS_FOLDER not in stats.albums_synced
 
+    def test_in_a_household_the_albums_sit_beside_the_accounts_folders(self, config):
+        config["photos"]["shared_albums"] = True
+        config["photos"]["destination"] = "photos/main"
+        config[accounts.SPACE_KEY] = "main"
+        top = os.path.join(config["app"]["root"], "photos")
+        roots = []
+        with (
+            patch("src.sync_photos._sync_photos", side_effect=lambda _c, _p, recorder: roots.append(recorder.root)),
+            patch("src.sync._perform_shared_albums", side_effect=lambda _c, _a, root: roots.append(root)),
+        ):
+            sync._perform_photos_sync(config, SimpleNamespace(photos=object()), sync.SyncState(), 15)  # noqa: SLF001
+        assert roots == [top, top]
+
     def test_step_error_does_not_fail_photo_pass(self, config, caplog):
         with patch(
             "src.shared_albums.step.sync_shared_albums",
@@ -663,6 +676,16 @@ class TestLostFiles:
         assert "in_library" not in item
         assert os.path.exists(env.path("Shared Albums", "Beach Week", "IMG_8813.JPG"))
         assert env.state().albums["A1"].ctag == "t1"
+
+    def test_a_library_moved_into_its_household_folder_is_followed(self, env):
+        env.library_copy("2025/IMG_8813.HEIC")
+        service = FakeSharedStreams([_beach()])
+        env.cycle(service)
+        os.makedirs(env.path("main"))
+        os.rename(env.path("2025"), env.path("main", "2025"))
+        env.library_copy("main/2025/IMG_8813.HEIC")
+        assert env.cycle(service).new == 0
+        assert env.manifest("Beach Week")["items"][1]["file"] == "main/2025/IMG_8813.HEIC"
 
     def test_an_empty_library_file_counts_as_lost(self, env):
         library_file = env.library_copy()

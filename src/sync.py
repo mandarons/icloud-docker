@@ -981,7 +981,7 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
         # and marked as running so the Photos card shows it is still busy.
         _publish_running("photos", True)
         try:
-            _perform_shared_albums(config, api, destination_path)
+            _perform_shared_albums(config, api, accounts.marker_dir(config, destination_path, "photos"))
         finally:
             _publish_running("photos", False)
 
