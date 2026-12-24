@@ -442,7 +442,7 @@ def sync_photos(config, photos):
     if config_parser.get_photos_shared_albums(config=config) is not None:
         recorder = photo_index.Recorder(
             photo_index.PhotoIndex(photo_index.default_path()),
-            root=config_parser.prepare_photos_destination(config=config),
+            root=accounts.marker_dir(config, config_parser.prepare_photos_destination(config=config), "photos"),
         )
     with photo_index.recording(recorder):
         return _sync_photos(config, photos, recorder)
@@ -535,7 +535,8 @@ def _sync_photos(config, photos, recorder):
 
     # Shared Albums are not part of any library's listing, so ``files`` never holds
     # them; cleanup must never enter that folder, whichever layout reaches it.
-    shared_albums_dir = {os.path.join(destination_path, SHARED_ALBUMS_FOLDER)}
+    # It sits at the top of ``photos/``, beside the accounts' folders.
+    shared_albums_dir = {os.path.join(accounts.marker_dir(config, destination_path, "photos"), SHARED_ALBUMS_FOLDER)}
 
     # Clean up obsolete files if enabled. When per-library destinations are
     # configured we walk each library's subdir independently, otherwise the
