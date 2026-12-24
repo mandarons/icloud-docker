@@ -123,10 +123,21 @@ def _keep_what_is_here(item: Any, destination_path: str, files: set[str]) -> Non
     """Skip a shared-with-me item, keeping any local copy out of cleanup."""
     local = os.path.join(destination_path, unquote(item.name))
     LOGGER.info(f"Skipping {local}: shared with this account by its owner, whose backup has it")
-    files.add(unicodedata.normalize("NFC", local))
+    _record_local_copy(local, files)
+
+
+def _record_local_copy(local: str, files: set[str]) -> None:
+    """Record a local folder and all it holds, so that cleanup leaves it alone.
+
+    What is inside is recorded as it is on disk as well: the contents of a
+    package keep the names they were extracted with.
+    """
+    local = unicodedata.normalize("NFC", local)
+    files.add(local)
     for folder, dirs, names in os.walk(local):
         for name in dirs + names:
-            files.add(unicodedata.normalize("NFC", os.path.join(folder, name)))
+            path = os.path.join(folder, name)
+            files.update((path, unicodedata.normalize("NFC", path)))
 
 
 def _process_folder_item(
@@ -173,9 +184,12 @@ def _process_folder_item(
             config=config,
         )
         files.update(subdirectory_files)
-    except Exception:
-        # Continue execution to next item, without crashing the app
-        pass
+    except Exception as e:
+        # Continue with the next item, without crashing the app. The listing of
+        # this folder is incomplete, so what is missing from it must not read as
+        # deleted in iCloud: keep the local copy out of cleanup.
+        LOGGER.error(f"Failed to sync the folder {new_folder}, keeping its local copy: {e!s}")
+        _record_local_copy(new_folder, files)
 
 
 def _process_file_item(
