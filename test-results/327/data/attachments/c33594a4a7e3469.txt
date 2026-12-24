@@ -1,0 +1,4 @@
+[38;5;39m2026-12-24 05:47:41,638 :: INFO :: root :: web.py :: 2041 :: Web UI: session check -> requires_2fa=False[0m
+[38;5;39m2026-12-24 05:47:41,638 :: INFO :: root :: web.py :: 2041 :: Web UI: session check -> requires_2fa=False[0m
+[38;5;39m2026-12-24 05:47:41,638 :: INFO :: root :: web.py :: 1468 :: Web UI: stored password removed; syncing from the saved session[0m
+[38;5;39m2026-12-24 05:47:41,638 :: INFO :: root :: web.py :: 1468 :: Web UI: stored password removed; syncing from the saved session[0m

@@ -1,0 +1,2 @@
+INFO     root:web.py:1742 Web UI: signing in account member on this device
+INFO     root:member_signin.py:268 Member sign-in: account member entered an Apple ID the page turned back: Enter

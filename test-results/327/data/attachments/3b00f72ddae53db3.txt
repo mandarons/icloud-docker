@@ -1,0 +1,2 @@
+[38;5;39m2026-12-24 05:47:31,200 :: INFO :: root :: web.py :: 1838 :: Web UI: set photos.use_hardlinks to True[0m
+[38;5;39m2026-12-24 05:47:31,205 :: INFO :: root :: web.py :: 1838 :: Web UI: set photos.use_hardlinks to False[0m

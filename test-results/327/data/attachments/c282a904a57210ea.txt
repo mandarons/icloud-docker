@@ -1,0 +1,8 @@
+[38;5;196m2026-12-24 05:47:33,318 :: ERROR :: root :: sync.py :: 1600 :: Sync failed and will be retried: Zone does not exist[0m
+[38;5;196m2026-12-24 05:47:33,318 :: ERROR :: root :: sync.py :: 1600 :: Sync failed and will be retried: Zone does not exist[0m
+[38;5;39m2026-12-24 05:47:33,318 :: INFO :: root :: sync.py :: 1680 :: Retrying sync at Thu Dec 24 06:17:33 2026 ...[0m
+[38;5;39m2026-12-24 05:47:33,318 :: INFO :: root :: sync.py :: 1680 :: Retrying sync at Thu Dec 24 06:17:33 2026 ...[0m
+[38;5;196m2026-12-24 05:47:33,319 :: ERROR :: root :: sync.py :: 1600 :: Sync failed and will be retried: Zone does not exist[0m
+[38;5;196m2026-12-24 05:47:33,319 :: ERROR :: root :: sync.py :: 1600 :: Sync failed and will be retried: Zone does not exist[0m
+[38;5;39m2026-12-24 05:47:33,319 :: INFO :: root :: sync.py :: 1680 :: Retrying sync at Thu Dec 24 06:17:33 2026 ...[0m
+[38;5;39m2026-12-24 05:47:33,319 :: INFO :: root :: sync.py :: 1680 :: Retrying sync at Thu Dec 24 06:17:33 2026 ...[0m

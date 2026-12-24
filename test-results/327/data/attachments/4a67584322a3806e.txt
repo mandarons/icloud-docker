@@ -1,0 +1,2 @@
+[38;5;226m2026-12-24 05:47:31,491 :: WARNING :: root :: album_sync_orchestrator.py :: 189 :: Error processing photo (id: <unknown>), skipping: KeyError: 'fields'[0m
+[38;5;226m2026-12-24 05:47:31,491 :: WARNING :: root :: album_sync_orchestrator.py :: 189 :: Error processing photo (id: <unknown>), skipping: KeyError: 'fields'[0m

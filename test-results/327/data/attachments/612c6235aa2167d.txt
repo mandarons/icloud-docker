@@ -1,0 +1,2 @@
+[38;5;226m2026-12-24 05:47:28,147 :: WARNING :: root :: config_logging.py :: 26 :: [member] app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-24 05:47:28,147 :: WARNING :: root :: member_sync.py :: 157 :: [member] Member sync: could not reach iCloud: down[0m

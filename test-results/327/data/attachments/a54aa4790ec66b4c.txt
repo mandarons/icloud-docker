@@ -1,0 +1,2 @@
+INFO     root:sync.py:268 Trust token has 2d left (threshold 14d) -- refreshing.
+INFO     root:sync.py:274 Trust refreshed; now expires 2027-01-23T05:47:38.330238+00:00.

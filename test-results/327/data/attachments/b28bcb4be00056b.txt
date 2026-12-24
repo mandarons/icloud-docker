@@ -1,0 +1,2 @@
+[38;5;39m2026-12-24 05:47:24,570 :: INFO :: root :: drive_sync_directory.py :: 125 :: Skipping /tmp/tmpnrk1x3ta/Their Folder: shared with this account by its owner, whose backup has it[0m
+[38;5;39m2026-12-24 05:47:24,570 :: INFO :: root :: drive_cleanup.py :: 61 :: Removing /tmp/tmpnrk1x3ta/gone.txt ...[0m

@@ -1,0 +1,2 @@
+[38;5;226m2026-12-24 05:47:28,159 :: WARNING :: root :: config_logging.py :: 26 :: [member] app > region not found. Using default value - global ...[0m
+[38;5;39m2026-12-24 05:47:28,159 :: INFO :: root :: member_sync.py :: 150 :: [member] Member sync: the saved session is no longer accepted; waiting for a new sign-in[0m

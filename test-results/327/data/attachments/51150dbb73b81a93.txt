@@ -1,0 +1,19 @@
+INFO     root:config_logging.py:35 Syncing drive every -1 seconds.
+INFO     root:config_logging.py:35 Syncing photos every -1 seconds.
+WARNING  root:sync.py:296 trust refresh failed: 'Mock' object is not iterable
+WARNING  root:sync.py:346 trust-expiring check failed: 'Mock' object is not iterable
+DEBUG    root:usage.py:436 Usage tracking alive check started
+DEBUG    root:config_logging.py:44 Checking root destination ...
+DEBUG    root:usage.py:43 Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data
+DEBUG    root:usage.py:114 Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data
+DEBUG    root:usage.py:144 Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data
+DEBUG    root:usage.py:442 New installation detected, registering...
+DEBUG    root:usage.py:289 Installing new instance
+DEBUG    root:usage.py:233 Posting new installation to: None
+DEBUG    root:usage.py:239 Successfully registered new installation: ba96c9a3-10ef-4ad5-9677-46d76ee3e31e
+DEBUG    root:usage.py:295 Installation completed with ID: ba96c9a3-10ef-4ad5-9677-46d76ee3e31e
+DEBUG    root:usage.py:144 Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/tests/temp/.data
+DEBUG    root:usage.py:446 Installation registration completed
+DEBUG    root:notify.py:898 Sync summary notification skipped (not enabled or no activity)
+INFO     root:sync.py:1736 Resyncing at Thu Dec 24 05:47:33 2026 ...
+INFO     root:sync.py:2078 All configured sync intervals are negative, exiting oneshot mode...

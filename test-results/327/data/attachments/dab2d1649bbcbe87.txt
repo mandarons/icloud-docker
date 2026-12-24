@@ -1,0 +1,1 @@
+[38;5;226m2026-12-24 05:47:24,401 :: WARNING :: root :: drive_package_processing.py :: 200 :: Zip Slip blocked: refused to extract '/etc/poisoned' -> '/etc/poisoned' (outside safety boundary '/tmp/tmprqlhf2m5/extract')[0m

@@ -1,0 +1,2 @@
+[38;5;226m2026-12-24 05:47:26,698 :: WARNING :: root :: accounts.py :: 255 :: accounts[0] (alex): its folder MAIN is the main account's. Set folder on this entry; skipping[0m
+[38;5;226m2026-12-24 05:47:26,698 :: WARNING :: root :: accounts.py :: 255 :: accounts[2] (kim): its folder shared is already sam's. Set folder on this entry; skipping[0m

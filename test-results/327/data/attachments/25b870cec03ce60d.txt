@@ -1,0 +1,2 @@
+ERROR    root:config_logging.py:57 photos > folder_timezone: 'Mars/Olympus' is not a time zone; using UTC.
+ERROR    root:config_logging.py:57 photos > folder_timezone: '../etc' is not a time zone; using UTC.

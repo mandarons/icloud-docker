@@ -1,0 +1,6 @@
+[38;21m2026-12-24 05:47:35,300 :: DEBUG :: root :: drive_parallel_download.py :: 147 :: [Thread] Starting download of /tmp/tmp2m36pznn/südkreuz 2/Runner.app[0m
+[38;21m2026-12-24 05:47:35,300 :: DEBUG :: root :: drive_parallel_download.py :: 147 :: [Thread] Starting download of /tmp/tmp2m36pznn/südkreuz 2/Runner.app[0m
+[38;21m2026-12-24 05:47:35,300 :: DEBUG :: root :: drive_parallel_download.py :: 168 :: [Thread] Completed download of /tmp/tmp2m36pznn/südkreuz 2/Runner.app[0m
+[38;21m2026-12-24 05:47:35,300 :: DEBUG :: root :: drive_parallel_download.py :: 168 :: [Thread] Completed download of /tmp/tmp2m36pznn/südkreuz 2/Runner.app[0m
+[38;21m2026-12-24 05:47:35,301 :: DEBUG :: root :: drive_file_existence.py :: 84 :: No changes detected. Skipping the package /tmp/tmp2m36pznn/südkreuz 2/Runner.app ...[0m
+[38;21m2026-12-24 05:47:35,301 :: DEBUG :: root :: drive_file_existence.py :: 84 :: No changes detected. Skipping the package /tmp/tmp2m36pznn/südkreuz 2/Runner.app ...[0m

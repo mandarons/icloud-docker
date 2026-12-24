@@ -1,0 +1,10 @@
+DEBUG    icloudpy.base:base.py:284 Using session file /config/session_data/aicloudcom.session
+INFO     icloudpy.base:base.py:291 Session file does not exist
+DEBUG    icloudpy.base:base.py:356 Authenticating as a@icloud.com
+DEBUG    icloudpy.base.http:base.py:76 POST https://idmsa.apple.com/appleauth/auth/signin/init {"a": "NHDwu6lQtwH/NfdD2QlStxG6p2t385hMgpq9TLlyuM88t590x+TdpPlHuU7Ua3Fs4uq1LcbzDprjdvrqjY9wXw4D8Atj3z4Q8V8CbQFL///I5Pmykxo9xAJpn4UmnywESfGXvJPuQT30Iszf2H3+YR2UjqvYHeOPO875FHgs1B/MM9p4jBTRyHKXvS1CaIipqI5BcOQ6UhvdJ15pFrh/0aEMTMBxE/lJzNObP6kHF0vk2xxc0l8hPjTTxvbpjGYS7Ih7sjwihJPTEMs9TQJ/LJaw9ejF9MS6idSBoUmx9aGm9JOsvWnW6oWdbaNe5c1pLfyh+3khbJfUyQQzurf+GA==", "accountName": "a@icloud.com", "protocols": ["s2k", "s2k_fo"]}
+DEBUG    urllib3.connectionpool:connectionpool.py:1071 Starting new HTTPS connection (1): idmsa.apple.com:443
+DEBUG    urllib3.connectionpool:connectionpool.py:550 https://idmsa.apple.com:443 "POST /appleauth/auth/signin/init HTTP/1.1" 503 190
+DEBUG    icloudpy.base:base.py:95 Saved session data to file
+DEBUG    icloudpy.base:base.py:99 Cookies saved to /config/session_data/aicloudcom
+ERROR    icloudpy.base:base.py:176 Service Temporarily Unavailable (503)
+WARNING  root:web.py:2039 Web UI: session failed to authenticate: ('Failed to initiate srp authentication.', ICloudPyAPIResponseException('Service Temporarily Unavailable (503)'))

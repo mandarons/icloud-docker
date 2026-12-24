@@ -1,0 +1,10 @@
+[38;5;226m2026-12-24 05:47:28,109 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 05:47:28,109 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-24 05:47:28,109 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;226m2026-12-24 05:47:28,110 :: WARNING :: root :: config_logging.py :: 26 :: photos > filters > albums not found. Downloading all albums ...[0m
+[38;5;226m2026-12-24 05:47:28,110 :: WARNING :: root :: config_logging.py :: 26 :: photos > filters > extensions not found. Downloading all extensions ...[0m
+[38;21m2026-12-24 05:47:28,110 :: DEBUG :: root :: member_report.py :: 81 :: Member report: no photo count: object of type 'generator' has no len()[0m
+[38;5;39m2026-12-24 05:47:28,110 :: INFO :: root :: member_report.py :: 167 :: Member report: 1 photos; 0 files already in place, 0 under the old names, 1 to download, 0 unclaimed files in the folder[0m
+[38;5;226m2026-12-24 05:47:28,112 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 05:47:28,112 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-24 05:47:28,112 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m

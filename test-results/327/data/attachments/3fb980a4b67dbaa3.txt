@@ -1,0 +1,4 @@
+[38;5;226m2026-12-24 05:47:28,090 :: WARNING :: root :: config_logging.py :: 26 :: photos > filters > albums not found. Downloading all albums ...[0m
+[38;5;226m2026-12-24 05:47:28,090 :: WARNING :: root :: config_logging.py :: 26 :: photos > filters > extensions not found. Downloading all extensions ...[0m
+[38;5;39m2026-12-24 05:47:28,090 :: INFO :: root :: config_logging.py :: 35 :: Using format %Y/%m/%d.[0m
+[38;5;39m2026-12-24 05:47:28,091 :: INFO :: root :: member_report.py :: 167 :: Member report: 4 photos; 1 files already in place, 2 under the old names, 1 to download, 2 unclaimed files in the folder[0m

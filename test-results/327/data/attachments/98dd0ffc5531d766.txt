@@ -1,0 +1,18 @@
+[38;21m2026-12-24 05:47:32,902 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-24 05:47:32,902 :: DEBUG :: icloudpy.base :: base.py :: 284 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-24 05:47:32,902 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;5;39m2026-12-24 05:47:32,902 :: INFO :: icloudpy.base :: base.py :: 291 :: Session file does not exist[0m
+[38;21m2026-12-24 05:47:32,902 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-24 05:47:32,902 :: DEBUG :: icloudpy.base :: base.py :: 356 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-24 05:47:32,907 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;21m2026-12-24 05:47:32,907 :: DEBUG :: icloudpy.base :: base.py :: 460 :: Authentication completed successfully[0m
+[38;5;39m2026-12-24 05:47:32,910 :: INFO :: root :: config_logging.py :: 35 :: Syncing drive every -1 seconds.[0m
+[38;5;39m2026-12-24 05:47:32,910 :: INFO :: root :: config_logging.py :: 35 :: Syncing drive every -1 seconds.[0m
+[38;5;39m2026-12-24 05:47:32,910 :: INFO :: root :: config_logging.py :: 35 :: Syncing photos every -1 seconds.[0m
+[38;5;39m2026-12-24 05:47:32,910 :: INFO :: root :: config_logging.py :: 35 :: Syncing photos every -1 seconds.[0m
+[38;21m2026-12-24 05:47:32,911 :: DEBUG :: root :: sync.py :: 1982 :: Failed to send usage statistics: Network timeout[0m
+[38;21m2026-12-24 05:47:32,911 :: DEBUG :: root :: sync.py :: 1982 :: Failed to send usage statistics: Network timeout[0m
+[38;5;39m2026-12-24 05:47:32,912 :: INFO :: root :: sync.py :: 1736 :: Resyncing at Thu Dec 24 05:47:32 2026 ...[0m
+[38;5;39m2026-12-24 05:47:32,912 :: INFO :: root :: sync.py :: 1736 :: Resyncing at Thu Dec 24 05:47:32 2026 ...[0m
+[38;5;39m2026-12-24 05:47:32,912 :: INFO :: root :: sync.py :: 2078 :: All configured sync intervals are negative, exiting oneshot mode...[0m
+[38;5;39m2026-12-24 05:47:32,912 :: INFO :: root :: sync.py :: 2078 :: All configured sync intervals are negative, exiting oneshot mode...[0m

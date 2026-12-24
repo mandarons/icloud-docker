@@ -1,0 +1,2 @@
+[38;5;39m2026-12-24 05:47:27,495 :: INFO :: root :: web.py :: 1742 :: Web UI: signing in account member on this device[0m
+[38;5;39m2026-12-24 05:47:27,506 :: INFO :: root :: member_signin.py :: 268 :: Member sign-in: account member entered an Apple ID the page turned back: Enter[0m

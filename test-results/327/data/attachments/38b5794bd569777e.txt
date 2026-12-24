@@ -1,0 +1,2 @@
+[38;5;39m2026-12-24 05:47:25,187 :: INFO :: root :: web.py :: 1715 :: Web UI: asked to move the main account's files into its folder[0m
+[38;5;39m2026-12-24 05:47:25,199 :: INFO :: root :: household_move.py :: 287 :: Household move done: 4 top-level entries moved into main.[0m

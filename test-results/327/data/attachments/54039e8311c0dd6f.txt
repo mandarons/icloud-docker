@@ -1,0 +1,20 @@
+[38;5;226m2026-12-24 05:47:33,276 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;226m2026-12-24 05:47:33,276 :: WARNING :: root :: config_logging.py :: 26 :: drive > sync_interval is not found. Using default sync_interval: 1800 seconds ...[0m
+[38;5;196m2026-12-24 05:47:33,277 :: ERROR :: root :: sync.py :: 1327 :: Error: 2FA is required. Please log in.[0m
+[38;5;196m2026-12-24 05:47:33,277 :: ERROR :: root :: sync.py :: 1327 :: Error: 2FA is required. Please log in.[0m
+[38;5;39m2026-12-24 05:47:33,278 :: INFO :: root :: sync.py :: 1303 :: Requested a 2FA push notification to your trusted devices.[0m
+[38;5;39m2026-12-24 05:47:33,278 :: INFO :: root :: sync.py :: 1303 :: Requested a 2FA push notification to your trusted devices.[0m
+[38;5;39m2026-12-24 05:47:33,278 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 05:47:33,278 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 05:47:33,278 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 05:57:33 2026 ...[0m
+[38;5;39m2026-12-24 05:47:33,278 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 05:57:33 2026 ...[0m
+[38;5;226m2026-12-24 05:47:33,278 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-24 05:47:33,278 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;196m2026-12-24 05:47:33,279 :: ERROR :: root :: sync.py :: 1327 :: Error: 2FA is required. Please log in.[0m
+[38;5;196m2026-12-24 05:47:33,279 :: ERROR :: root :: sync.py :: 1327 :: Error: 2FA is required. Please log in.[0m
+[38;5;39m2026-12-24 05:47:33,279 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 05:47:33,279 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 05:47:33,279 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 05:57:33 2026 ...[0m
+[38;5;39m2026-12-24 05:47:33,279 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 05:57:33 2026 ...[0m
+[38;5;226m2026-12-24 05:47:33,279 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-24 05:47:33,279 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m

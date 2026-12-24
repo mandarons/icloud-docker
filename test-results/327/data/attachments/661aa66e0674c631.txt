@@ -1,0 +1,23 @@
+[38;5;226m2026-12-24 05:47:28,236 :: WARNING :: root :: config_logging.py :: 26 :: [member] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 05:47:28,236 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking photos destination ...[0m
+[38;21m2026-12-24 05:47:28,236 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 05:47:28,238 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 05:47:28,238 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 05:47:28,239 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 05:47:28,239 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;5;226m2026-12-24 05:47:28,241 :: WARNING :: root :: config_logging.py :: 26 :: [second] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 05:47:28,241 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking photos destination ...[0m
+[38;21m2026-12-24 05:47:28,241 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;21m2026-12-24 05:47:28,242 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking drive destination ...[0m
+[38;21m2026-12-24 05:47:28,242 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;21m2026-12-24 05:47:28,243 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking drive destination ...[0m
+[38;21m2026-12-24 05:47:28,243 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;5;226m2026-12-24 05:47:28,245 :: WARNING :: root :: config_logging.py :: 26 :: [member] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 05:47:28,245 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking photos destination ...[0m
+[38;21m2026-12-24 05:47:28,245 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 05:47:28,247 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 05:47:28,247 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 05:47:28,248 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 05:47:28,248 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;5;226m2026-12-24 05:47:28,250 :: WARNING :: root :: config_logging.py :: 26 :: [second] app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-24 05:47:28,250 :: WARNING :: root :: member_sync.py :: 157 :: [second] Member sync: could not reach iCloud: '/tmp/tmpk81q47wg/accounts/second/session_data'[0m

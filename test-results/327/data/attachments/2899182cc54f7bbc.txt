@@ -1,0 +1,4 @@
+INFO     root:web.py:1742 Web UI: signing in account member on this device
+WARNING  root:config_logging.py:26 app > region not found. Using default value - global ...
+WARNING  root:member_signin.py:452 Member sign-in: trusting the session for account member failed: x
+INFO     root:member_signin.py:362 Member sign-in: account member signed in
