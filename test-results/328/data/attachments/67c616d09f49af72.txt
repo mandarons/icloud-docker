@@ -1,0 +1,1 @@
+ERROR    root:config_logging.py:57 photos > adopt: 'osxphotos' is not one of icloudpd; ignoring it.

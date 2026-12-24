@@ -1,0 +1,2 @@
+INFO     root:web.py:1715 Web UI: asked to move the main account's files into its folder
+INFO     root:household_move.py:287 Household move done: 4 top-level entries moved into main.

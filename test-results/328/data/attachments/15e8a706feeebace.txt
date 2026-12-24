@@ -1,0 +1,1 @@
+[38;5;226m2026-12-24 15:26:15,778 :: WARNING :: root :: accounts.py :: 255 :: accounts[0] (main): its id is also the main account's. Change id on this entry, or set app.credentials.name; skipping[0m

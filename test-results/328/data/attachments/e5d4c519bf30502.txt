@@ -1,0 +1,1 @@
+[38;5;196m2026-12-24 15:26:18,069 :: ERROR :: root :: sync.py :: 673 :: Photos mount marker missing: /tmp/tmpjdmn2w2x/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmpjdmn2w2x/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.[0m

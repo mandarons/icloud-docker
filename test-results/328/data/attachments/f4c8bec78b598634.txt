@@ -1,0 +1,4 @@
+[38;5;39m2026-12-24 15:26:30,026 :: INFO :: root :: photo_file_utils.py :: 512 :: Downloading /tmp/tmpchlx11k5/IMG_0003.MOV ...[0m
+[38;5;39m2026-12-24 15:26:30,026 :: INFO :: root :: photo_file_utils.py :: 512 :: Downloading /tmp/tmpchlx11k5/IMG_0003.MOV ...[0m
+[38;5;196m2026-12-24 15:26:30,026 :: ERROR :: root :: photo_file_utils.py :: 624 :: Failed to download /tmp/tmpchlx11k5/IMG_0003.MOV: peer went away mid-transfer[0m
+[38;5;196m2026-12-24 15:26:30,026 :: ERROR :: root :: photo_file_utils.py :: 624 :: Failed to download /tmp/tmpchlx11k5/IMG_0003.MOV: peer went away mid-transfer[0m

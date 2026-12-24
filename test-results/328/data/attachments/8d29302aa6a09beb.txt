@@ -1,0 +1,2 @@
+INFO     root:sync.py:268 Trust token has 0d left (threshold 14d) -- refreshing.
+INFO     root:sync.py:274 Trust refreshed; now expires unknown.

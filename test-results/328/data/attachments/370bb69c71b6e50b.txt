@@ -1,0 +1,1 @@
+[38;5;196m2026-12-24 15:26:18,057 :: ERROR :: root :: sync.py :: 673 :: Photos mount marker missing: /tmp/tmpgnbrsbkz/never-mounted/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmpgnbrsbkz/never-mounted/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.[0m

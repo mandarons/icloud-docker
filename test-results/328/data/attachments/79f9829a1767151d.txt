@@ -1,0 +1,5 @@
+[38;5;226m2026-12-24 15:26:17,052 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-24 15:26:17,053 :: WARNING :: root :: config_logging.py :: 26 :: app > root root destination is missing. Using default root destination: ./icloud[0m
+[38;5;226m2026-12-24 15:26:17,053 :: WARNING :: root :: config_logging.py :: 26 :: app > root root destination is missing. Using default root destination: ./icloud[0m
+[38;5;226m2026-12-24 15:26:17,053 :: WARNING :: root :: config_logging.py :: 26 :: app > root root destination is missing. Using default root destination: ./icloud[0m
+[38;5;226m2026-12-24 15:26:17,053 :: WARNING :: root :: config_logging.py :: 26 :: app > root root destination is missing. Using default root destination: ./icloud[0m

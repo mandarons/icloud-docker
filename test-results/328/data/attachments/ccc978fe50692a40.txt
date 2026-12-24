@@ -1,0 +1,25 @@
+[38;5;196m2026-12-24 15:26:24,301 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: Service Unavailable (503)[0m
+[38;5;196m2026-12-24 15:26:24,301 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: Service Unavailable (503)[0m
+[38;5;39m2026-12-24 15:26:24,301 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,301 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,301 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+[38;5;39m2026-12-24 15:26:24,301 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+u[38;5;196m2026-12-24 15:26:24,302 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: Internal Server Error (500)[0m
+[38;5;196m2026-12-24 15:26:24,302 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: Internal Server Error (500)[0m
+[38;5;39m2026-12-24 15:26:24,302 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,302 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,302 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+[38;5;39m2026-12-24 15:26:24,302 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+u[38;5;196m2026-12-24 15:26:24,303 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: name resolution failed[0m
+[38;5;196m2026-12-24 15:26:24,303 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: name resolution failed[0m
+[38;5;39m2026-12-24 15:26:24,304 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,304 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,304 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+[38;5;39m2026-12-24 15:26:24,304 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+u[38;5;196m2026-12-24 15:26:24,305 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: timed out[0m
+[38;5;196m2026-12-24 15:26:24,305 :: ERROR :: root :: sync.py :: 1537 :: Sign-in failed and will be retried: timed out[0m
+[38;5;39m2026-12-24 15:26:24,305 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,305 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-24 15:26:24,305 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+[38;5;39m2026-12-24 15:26:24,305 :: INFO :: root :: sync.py :: 1680 :: Retrying login at Thu Dec 24 15:56:24 2026 ...[0m
+u

@@ -1,0 +1,2 @@
+WARNING  root:accounts.py:255 accounts[0] (alex): its folder MAIN is the main account's. Set folder on this entry; skipping
+WARNING  root:accounts.py:255 accounts[2] (kim): its folder shared is already sam's. Set folder on this entry; skipping

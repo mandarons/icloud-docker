@@ -1,0 +1,7 @@
+[38;5;226m2026-12-24 15:26:17,863 :: WARNING :: root :: config_logging.py :: 26 :: [member] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 15:26:17,863 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking photos destination ...[0m
+[38;21m2026-12-24 15:26:17,864 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,865 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,865 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,866 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,866 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m

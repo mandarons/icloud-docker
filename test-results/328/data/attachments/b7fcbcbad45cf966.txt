@@ -1,0 +1,2 @@
+[38;5;196m2026-12-24 15:26:12,723 :: ERROR :: root :: drive_sync_directory.py :: 191 :: Failed to sync the folder /tmp/tmpsh7naocr/Documents/2025, keeping its local copy: Read timed out.[0m
+[38;5;39m2026-12-24 15:26:12,724 :: INFO :: root :: drive_cleanup.py :: 61 :: Removing /tmp/tmpsh7naocr/Documents/gone.txt ...[0m

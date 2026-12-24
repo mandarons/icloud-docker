@@ -1,0 +1,4 @@
+[38;5;196m2026-12-24 15:26:24,374 :: ERROR :: root :: sync.py :: 1600 :: Sync failed and will be retried: zone unavailable[0m
+[38;5;196m2026-12-24 15:26:24,374 :: ERROR :: root :: sync.py :: 1600 :: Sync failed and will be retried: zone unavailable[0m
+[38;5;39m2026-12-24 15:26:24,374 :: INFO :: root :: sync.py :: 1680 :: Retrying sync at Thu Dec 24 15:36:24 2026 ...[0m
+[38;5;39m2026-12-24 15:26:24,374 :: INFO :: root :: sync.py :: 1680 :: Retrying sync at Thu Dec 24 15:36:24 2026 ...[0m

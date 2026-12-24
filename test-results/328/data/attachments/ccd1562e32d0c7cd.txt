@@ -1,0 +1,2 @@
+[38;5;226m2026-12-24 15:26:13,504 :: WARNING :: root :: accounts.py :: 240 :: accounts[0]: move is a name the pages use; choose another id; skipping[0m
+[38;5;226m2026-12-24 15:26:13,504 :: WARNING :: root :: accounts.py :: 240 :: accounts[1]: add is a name the pages use; choose another id; skipping[0m

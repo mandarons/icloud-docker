@@ -1,0 +1,2 @@
+[38;5;196m2026-12-24 15:26:14,524 :: ERROR :: root :: config_logging.py :: 57 :: photos > folder_timezone: 'Mars/Olympus' is not a time zone; using UTC.[0m
+[38;5;196m2026-12-24 15:26:14,524 :: ERROR :: root :: config_logging.py :: 57 :: photos > folder_timezone: '../etc' is not a time zone; using UTC.[0m

@@ -1,0 +1,30 @@
+[38;5;226m2026-12-24 15:26:17,806 :: WARNING :: root :: config_logging.py :: 26 :: [member] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 15:26:17,806 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking photos destination ...[0m
+[38;21m2026-12-24 15:26:17,806 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,808 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,808 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,809 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,809 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;5;226m2026-12-24 15:26:17,811 :: WARNING :: root :: config_logging.py :: 26 :: [second] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 15:26:17,811 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking photos destination ...[0m
+[38;21m2026-12-24 15:26:17,811 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;5;39m2026-12-24 15:26:17,811 :: INFO :: root :: member_sync.py :: 304 :: [second] Member sync: second's Shared Library is already backed up by member.[0m
+[38;21m2026-12-24 15:26:17,813 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,813 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,815 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,815 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;5;226m2026-12-24 15:26:17,818 :: WARNING :: root :: config_logging.py :: 26 :: [second] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 15:26:17,818 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking photos destination ...[0m
+[38;21m2026-12-24 15:26:17,818 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;5;39m2026-12-24 15:26:17,818 :: INFO :: root :: member_sync.py :: 304 :: [second] Member sync: second's Shared Library is already backed up by member.[0m
+[38;21m2026-12-24 15:26:17,820 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,820 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,821 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,821 :: DEBUG :: root :: config_logging.py :: 44 :: [second] Checking root destination ...[0m
+[38;5;226m2026-12-24 15:26:17,822 :: WARNING :: root :: config_logging.py :: 26 :: [member] app > region not found. Using default value - global ...[0m
+[38;21m2026-12-24 15:26:17,823 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking photos destination ...[0m
+[38;21m2026-12-24 15:26:17,823 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,825 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,825 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m
+[38;21m2026-12-24 15:26:17,825 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking drive destination ...[0m
+[38;21m2026-12-24 15:26:17,825 :: DEBUG :: root :: config_logging.py :: 44 :: [member] Checking root destination ...[0m

@@ -1,0 +1,12 @@
+[38;21m2026-12-24 15:26:30,832 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-24 15:26:30,832 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-24 15:26:30,832 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-24 15:26:30,832 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: http://test.com[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: http://test.com[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: ba1b701d-0093-40d5-aaf6-f328cc5e56fb[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: ba1b701d-0093-40d5-aaf6-f328cc5e56fb[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-24 15:26:30,833 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
