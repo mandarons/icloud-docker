@@ -14,6 +14,7 @@ from threading import Lock
 from src import DEFAULT_REQUEST_TIMEOUT_SEC, config_parser, get_logger
 from src.download_report import get_download_report
 from src.hardlink_registry import HardlinkRegistry
+from src.immich_hearts import LISTING
 from src.photo_file_utils import create_hardlink, download_photo_from_server
 from src.photo_path_utils import (
     _LIVE_VIDEO_SIZES,
@@ -282,6 +283,13 @@ def _register_existing_source(
         hardlink_registry.register_photo_path(photo_key, file_size, photo_path)
 
 
+def _note_heart(photo, file_size: str, path: str) -> None:
+    """Tell the Immich hearts step where this photo is kept, when that is on."""
+    seen = LISTING.get()
+    if seen is not None:
+        seen.add(photo, file_size, path)
+
+
 def _adopted(photo, file_size: str, destination_path: str, folder_format: str | None, files) -> bool:
     """True when another tool's copy of this version was found and tracked."""
     from src.photo_adopt import ADOPTER, expected_path
@@ -300,6 +308,7 @@ def _adopted(photo, file_size: str, destination_path: str, folder_format: str | 
         if files is not None:
             files.add(found)
     adopter.adopted += 1
+    _note_heart(photo, file_size, found)
     LOGGER.debug(f"Already backed up by {adopter.source}: {found}")
     return True
 
@@ -377,6 +386,7 @@ def collect_download_task(
     from src.photo_file_utils import check_photo_exists
 
     if check_photo_exists(photo, file_size, photo_path):
+        _note_heart(photo, file_size, photo_path)
         if files is not None:
             with files_lock:
                 files.add(photo_path)
@@ -433,6 +443,7 @@ def collect_download_task(
             f"using suffix path {photo_path} to preserve both photos.",
         )
         if check_photo_exists(photo, file_size, photo_path):
+            _note_heart(photo, file_size, photo_path)
             if files is not None:
                 with files_lock:
                     files.add(photo_path)
@@ -456,6 +467,7 @@ def collect_download_task(
         hardlink_source=hardlink_source,
         hardlink_registry=hardlink_registry,
     )
+    _note_heart(photo, file_size, photo_path)
     # Bound here, granted only when execute_download_task's write verifies.
     task.files = files
     return task

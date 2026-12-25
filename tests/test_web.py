@@ -2165,3 +2165,25 @@ class TestWebAuthRegionEndpoints(unittest.TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(get_api.call_args.kwargs["server_region"], "china")
+
+
+def test_the_photos_card_shows_hearts_only_while_they_are_on(tmp_path):
+    from unittest.mock import patch as _patch
+
+    from src import web
+
+    record = {"dry_run": False, "new": 3, "total": 1204, "missing": 0, "held": 0}
+    with (
+        _patch("src.web.web_signals.get_sync_state", return_value={"immich_hearts": record}),
+        _patch("src.web.web_signals.pending_force_syncs", return_value=[]),
+    ):
+
+        def shown(mode, service="photos"):
+            both = {"destination": str(tmp_path), "immich": {"hearts": mode}}
+            return web._build_service({"photos": both, "drive": both}, service, ".mounted")["immich_hearts"]  # noqa: SLF001
+
+        assert [shown(mode) for mode in (True, "on", "dry_run")] == [record] * 3
+        assert [shown(mode) for mode in (False, "off", None)] == [None] * 3
+        assert shown(True, "drive") is None
+        plain = {"destination": str(tmp_path), "immich": True}
+        assert web._build_service({"photos": plain}, "photos", ".mounted")["immich_hearts"] is None  # noqa: SLF001

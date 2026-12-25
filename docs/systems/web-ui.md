@@ -16,6 +16,9 @@ The web UI (`src/web.py`) provides an optional Flask-based dashboard for monitor
   with the last completion); list only libraries this container syncs. A
   library Apple is still indexing says "Apple is still indexing this library ·
   downloading, cleanup paused" until its `indexing_state` reads `FINISHED`
+- With `photos.immich.hearts` on or `dry_run`, the Photos card adds one line,
+  "Immich hearts: 1,204 there, 3 new", or what is wrong (no key, key refused,
+  Immich unreachable), from the record the last pass left
 - Summarise the log: count recent errors and name the most common one, skipping
   only config defaults and the default notices on every pass
 - Present the account as a card: signed in or not, trusted until when, whether

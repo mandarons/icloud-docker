@@ -131,6 +131,11 @@ class TestRows(unittest.TestCase):
         self.assertIn("Telegram under app.telegram (on)", alerts["note"])
         self.assertIn("Email under app.smtp,", alerts["note"])
 
+    def test_a_bare_yaml_on_reads_as_on(self):
+        for value, shown in ((True, "on"), (False, "off"), ("dry_run", "dry_run")):
+            row = self._rows({"photos": {"immich": {"hearts": value}}})["photos.immich.hearts"]
+            self.assertEqual(row["display"], shown)
+
     def test_a_few_rows_are_up_front(self):
         rows = settings_view.build_rows({})
         common = [row for row in rows if row["common"]]
