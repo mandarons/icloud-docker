@@ -265,6 +265,11 @@ photos:
   use_hardlinks: false # Optional, default false. If true and all_albums is true, create hard links for duplicate photos instead of separate copies. Saves storage space.
   folder_format: "%Y/%m" # optional, if set put photos in subfolders according to format. Format cheatsheet - https://strftime.org
   # folder_format_in_albums: true # optional, default true. If false, album folders are written flat (no folder_format inside them); All Photos and "all" keep the format. Only applies when folder_format is set.
+  # immich: # Optional, default off. Carry iCloud hearts into Immich as favorites. See "Hearts into Immich" in the README.
+  #   url: http://immich.example:2283
+  #   folder: /photos # Where Immich sees your photos destination
+  #   api_key_file: /config/immich_api_key # A file holding an Immich API key with asset.read and asset.update
+  #   hearts: dry_run # dry_run only counts; on sets them; off
   # enumeration_chunk_size: 1000 # Optional, default 1000. Photos buffered per streaming chunk. Lower = lower peak memory on huge libraries, slightly more per-chunk overhead.
   # Optional: refuse to sync if a marker file is missing in the destination.
   # require_mount_marker: false
@@ -401,6 +406,31 @@ accounts:
 Everything else, `sync_interval` included, is the main account's: members back up in turn on its timer.
 
 An icloudpd tree that already sits in `photos/alex` is adopted in place. Name its folder in `folder:` if it isn't called after the id.
+
+## Hearts into Immich
+
+If [Immich](https://immich.app) shows the folder this app writes (as an external library), the photos you heart in iCloud can become favorites there. It needs Immich 3.2 or newer. After each photo pass the app finds every hearted photo in Immich by its exact file path and sets the favorite.
+
+1. In Immich, signed in as the account that owns the external library, create an API key with only the `asset.read` and `asset.update` permissions. Save it to a file in your `/config` folder that only the container's user can read.
+2. Add the settings below with `hearts: dry_run` and let a photo pass finish. It changes nothing; the Photos card and the log say how many hearts would be set.
+3. When the count looks right, set `hearts: on`.
+
+```yaml
+photos:
+  immich:
+    url: http://immich.example:2283
+    folder: /photos                        # where Immich sees your photos destination
+    api_key_file: /config/immich_api_key
+    hearts: dry_run                        # dry_run, on or off
+    # max_clears: 50                       # more removed hearts than this in one pass removes none
+```
+
+- **Removing a heart in iCloud** removes the favorite, but only one this app set. Favorites you add in Immich are never touched, and one you remove in Immich is not put back.
+- **Household:** only the main account's hearts are carried over.
+- **New photos** get their heart on the first pass after Immich has scanned the file.
+- **Who sees it:** an Immich favorite belongs to the account that owns the photo. Other Immich users don't see it.
+- **Nothing flows back:** a favorite set in Immich does not reach iCloud.
+- **To undo,** set `hearts: off`, let a running pass finish, then run `docker exec icloud su-exec abc python -m src.immich_hearts undo`. It clears only the favorites this app set, using the list in `/config/immich-hearts.json`.
 
 ## Dry Run and File Checking
 

@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   ([#112](https://github.com/mandarons/icloud-docker/issues/112),
   [#600](https://github.com/mandarons/icloud-docker/pull/600))
 
+- `photos.immich` carries iCloud hearts into [Immich](https://immich.app) as
+  favorites, for an Immich (3.2 or newer) that shows the photos folder as an
+  external library. After each photo pass every hearted photo is found by its exact
+  path. Removing a heart in iCloud removes only a favorite this app set. Off
+  by default; `hearts: dry_run` only counts, and
+  `python -m src.immich_hearts undo` takes back what it set
+
 ### Changed
 
 - **`/api/health` answers 503 while the container waits for a sign-in**, a
