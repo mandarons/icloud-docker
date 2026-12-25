@@ -190,6 +190,11 @@ photos:
   use_hardlinks: false # Optional, default false. If true and all_albums is true, create hard links for duplicate photos instead of separate copies. Saves storage space.
   # folder_format: "%Y/%m" # optional, if set put photos in subfolders according to format. Format cheatsheet - https://strftime.org
   # folder_format_in_albums: true # optional, default true. If false, album folders are written flat (no folder_format inside them); All Photos and "all" keep the format. Only applies when folder_format is set.
+  # immich: # Optional, default off. Carry iCloud hearts into Immich as favorites. See "Hearts into Immich" in the README.
+  #   url: http://immich.example:2283
+  #   folder: /photos # Where Immich sees your photos destination
+  #   api_key_file: /config/immich_api_key # A file holding an Immich API key with asset.read and asset.update
+  #   hearts: dry_run # dry_run only counts; on sets them; off
   # filename_format: metadata # optional, default "metadata". "metadata" = name__filesize__base64id.ext (legacy). "simple" = plain name.ext (boredazfcuk/Apple-style; lets you migrate without re-downloading)
   # file_format: # optional, single template applied to ALL versions (overrides filename_format).
   #   Tokens: ${photo.filename} ${photo.ext} ${photo.id} ${photo.file_size} ${photo.year} ${photo.month} ${photo.day}

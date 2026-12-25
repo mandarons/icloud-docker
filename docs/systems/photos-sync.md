@@ -30,6 +30,7 @@ The photos sync system (`src/sync_photos.py` + 6 helper modules) handles downloa
 | `download_report.py` | Per-run record of photo transfers that could not be verified |
 | `served_size_ledger.py` | Persistent accepted-size exceptions for edited renditions |
 | `photo_cleanup_utils.py` | Obsolete file removal |
+| `immich_hearts.py` | Sets an Immich favorite on every hearted photo after the pass, found by exact path. `listing()` collects each photo's file and heart while the pass runs; the ledger `/config/immich-hearts.json` says who set each heart (`ours`, `theirs`, `cleared`, or `setting` while a write is under way), so only hearts this app set are ever cleared |
 | `hardlink_registry.py` | `HardlinkRegistry` class for deduplication |
 
 ## Boundaries
