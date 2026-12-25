@@ -23,6 +23,7 @@ from src import (
     configure_icloudpy_logging,
     get_logger,
     household_move,
+    immich_hearts,
     notify,
     read_config,
     sync_drive,
@@ -911,7 +912,9 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
         LOGGER.info("Syncing photos...")
         _publish_running("photos", True)
         try:
-            sync_result = sync_photos.sync_photos(config=config, photos=api.photos)
+            with immich_hearts.listing(config, accounts.marker_dir(config, destination_path, "photos")) as seen:
+                sync_result = sync_photos.sync_photos(config=config, photos=api.photos)
+            _perform_immich_hearts(config, seen)
         finally:
             _publish_running("photos", False)
         LOGGER.info("Photos synced")
@@ -980,6 +983,27 @@ def _perform_photos_sync(config, api, sync_state: SyncState, photos_sync_interva
         sync_state.photos_time_remaining = photos_sync_interval
         return stats
     return None
+
+
+def _perform_immich_hearts(config, seen) -> None:
+    """Carry hearts into Immich when ``photos.immich.hearts`` is on. Never fails the photo pass."""
+    try:
+        immich_hearts.sync_hearts(config, seen)
+    except Exception as e:  # noqa: BLE001 - the photo pass must not fail because of this step
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        why = type(e).__name__ + (f", status {status}" if status else "")
+        LOGGER.warning(f"Immich hearts could not run this cycle ({why}); it will try again next cycle.")
+        _publish_immich_problem(immich_hearts.problem_of(e))
+
+
+def _publish_immich_problem(problem: str) -> None:
+    """Tell the Photos card the hearts step failed. Best-effort."""
+    try:
+        from src import web_signals
+
+        web_signals.record_immich_hearts(problem=problem)
+    except Exception as e:  # noqa: BLE001
+        LOGGER.debug(f"Could not publish the Immich state: {e!s}")
 
 
 def _perform_dry_run(config, api, check_files: int | None = None) -> None:

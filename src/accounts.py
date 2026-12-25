@@ -422,6 +422,7 @@ def member_config(config: dict, account: Account) -> dict:
     photos["filters"] = filters
     photos["all_albums"] = False
     photos.pop("library_destinations", None)
+    photos.pop("immich", None)  # the main account's step
     photos["destination"] = os.path.join(_destination(photos, DEFAULT_PHOTOS_DESTINATION), account.folder)
     photos["remove_obsolete"] = False
     overrides = _entry(config, account.id).get("photos")
