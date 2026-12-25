@@ -11,7 +11,7 @@ import os
 import requests
 from icloudpy import exceptions
 
-from src import accounts, config_parser, configure_icloudpy_logging, get_logger, recycle_bin
+from src import accounts, config_parser, configure_icloudpy_logging, get_logger, immich_hearts, recycle_bin
 from src.album_sync_orchestrator import sync_album_photos
 from src.download_report import log_download_summary, reset_download_report
 from src.hardlink_registry import create_hardlink_registry
@@ -615,6 +615,9 @@ def sync_photos(config, photos):
                 recycle_bin=bin_.within(space) if bin_ and space else bin_,
             )
 
+    seen = immich_hearts.LISTING.get()
+    if seen is not None:
+        seen.partial = bool(failed_libraries or indexing_libraries)
     log_download_summary()
     return total_successful, total_failed
 
