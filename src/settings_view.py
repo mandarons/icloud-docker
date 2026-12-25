@@ -245,6 +245,8 @@ SETTINGS: tuple[Setting, ...] = (
         "list",
     ),
     Setting("Photos", ("photos", "filters", "albums"), "Albums filter", None, "list"),
+    Setting("Photos", ("photos", "immich", "hearts"), "Hearts into Immich", "off"),
+    Setting("Photos", ("photos", "immich", "url"), "Immich server"),
     Setting("Photos", ("photos", "filters", "file_sizes"), "Versions", ["original"], "list"),
     Setting(
         "Photos",
@@ -412,6 +414,8 @@ def _display(setting: Setting, value: Any) -> str:
         return ", ".join(str(v) for v in value) if value else "none"
     if setting.kind == "map":
         return ", ".join(f"{k} → {v}" for k, v in value.items()) if value else "none"
+    if isinstance(value, bool):  # YAML reads a bare ``on`` or ``off`` as true or false
+        return "on" if value else "off"
     return "" if value is None else str(value)
 
 
