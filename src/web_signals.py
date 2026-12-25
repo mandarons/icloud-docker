@@ -228,6 +228,19 @@ def record_sync_completion(
 
 
 @_locked
+def record_immich_hearts(**result: Any) -> None:
+    """Remember the last Immich hearts step for the Photos card: its counts, or ``problem`` when it could not run.
+
+    Stored inside the photos record.
+    """
+    state = _load_state()
+    entry = state.get("photos", {})
+    entry["immich_hearts"] = {**result, "completed_at": time.time()}
+    state["photos"] = entry
+    _save_state(state)
+
+
+@_locked
 def record_service_running(service: str, *, running: bool) -> None:
     """Mark ``service`` as syncing right now, or as no longer syncing.
 

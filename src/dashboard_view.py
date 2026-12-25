@@ -62,6 +62,32 @@ def _count(n: Any) -> str:
     return f"{int(n):,}"
 
 
+_IMMICH_PROBLEMS = {
+    "waiting": "Immich hearts: waiting for a photo backup",
+    "no_key": "Immich hearts: no API key found",
+    "key_refused": "Immich hearts: Immich refused the API key",
+    "unreachable": "Immich hearts: can't reach Immich, retrying next cycle",
+    "failed": "Immich hearts: last run failed, retrying next cycle",
+}
+
+
+def _immich_hearts_line(hearts: Any) -> str | None:
+    """"Immich hearts: 1,204 there, 3 new", from the last step's record (None when it never ran)."""
+    if not isinstance(hearts, dict):
+        return None
+    if hearts.get("problem"):
+        return _IMMICH_PROBLEMS.get(hearts["problem"])
+    if hearts.get("dry_run"):
+        parts = [f"dry run, {_count(hearts.get('new') or 0)} would be set"]
+    else:
+        parts = [f"{_count(hearts.get('total') or 0)} there", f"{_count(hearts.get('new') or 0)} new"]
+    if hearts.get("missing"):
+        parts.append(f"{_count(hearts.get('missing') or 0)} not in Immich yet")
+    if hearts.get("held"):
+        parts.append(f"{_count(hearts.get('held') or 0)} removals held back by the limit")
+    return "Immich hearts: " + ", ".join(parts)
+
+
 def _service_view(service: dict) -> dict[str, Any]:
     stats = service.get("stats") or {}
     facts = []
@@ -108,6 +134,7 @@ def _service_view(service: dict) -> dict[str, Any]:
         "libraries": libraries,
         "all_indexing": all_indexing,
         "problem": problem,
+        "immich_hearts_line": _immich_hearts_line(service.get("immich_hearts")),
     }
 
 
