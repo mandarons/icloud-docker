@@ -389,14 +389,14 @@ class TestSpaceRootCleanup(_Dirs):
         self.assertIn("no library_destinations entry", "\n".join(logs.output))
 
     def test_without_a_space_cleanup_is_as_it_was(self):
-        # Additive: a config without accounts: keeps today's walk, with no
-        # folders left out and none of the new root checks.
+        # Additive: a config without accounts: keeps today's walk, with only
+        # Shared Albums left out and none of the new root checks.
         config, space = self._config({"PrimarySync": "", "SharedLibrary": "Shared"}, household=False)
         kept = self._tree(space)
         with patch.object(sync_photos, "remove_obsolete_files") as clean:
             self._run(config, ["PrimarySync"], tracked={kept})
         clean.assert_called_once()
-        self.assertIsNone(clean.call_args.kwargs["exclude_dirs"])
+        self.assertEqual(clean.call_args.kwargs["exclude_dirs"], {os.path.join(space, "Shared Albums")})
         self.assertIsNone(clean.call_args.kwargs["recycle_bin"])
 
     def test_a_mapping_outside_or_at_the_folder_is_not_a_folder_to_leave_alone(self):

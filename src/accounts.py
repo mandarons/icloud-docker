@@ -55,6 +55,7 @@ import unicodedata
 from dataclasses import dataclass
 
 from src import DEFAULT_DRIVE_DESTINATION, DEFAULT_PHOTOS_DESTINATION, config_parser, get_logger
+from src.shared_albums import SHARED_ALBUMS_FOLDER
 
 LOGGER = get_logger()
 
@@ -196,12 +197,15 @@ def library_paths(config: dict | None, log: bool = False) -> dict[str, str]:
 
 
 def outside_folders(config: dict | None) -> set[str]:
-    """Top-level photo folders the main account's mapped libraries use.
+    """Top-level photo folders the main account's mapped libraries use, and Shared Albums when on.
 
     The move keeps them where they are, and no member can take one as
     their folder.
     """
-    return {path.split(os.sep)[0] for path in library_paths(config).values()}
+    folders = {path.split(os.sep)[0] for path in library_paths(config).values()}
+    if config_parser.get_photos_shared_albums(config=config) is not None:
+        folders.add(SHARED_ALBUMS_FOLDER)
+    return folders
 
 
 def _same_folder(a: str, b: str) -> bool:
@@ -422,6 +426,9 @@ def member_config(config: dict, account: Account) -> dict:
     photos["filters"] = filters
     photos["all_albums"] = False
     photos.pop("library_destinations", None)
+    # The main account's step. With it on, a member's pass would write the
+    # photo index over the one that step reads.
+    photos.pop("shared_albums", None)
     photos["destination"] = os.path.join(_destination(photos, DEFAULT_PHOTOS_DESTINATION), account.folder)
     photos["remove_obsolete"] = False
     overrides = _entry(config, account.id).get("photos")

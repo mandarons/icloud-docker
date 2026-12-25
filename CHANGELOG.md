@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `accounts:`
   ([#112](https://github.com/mandarons/icloud-docker/issues/112),
   [#600](https://github.com/mandarons/icloud-docker/pull/600))
+- `photos.shared_albums` backs up the Shared Albums you see, each into
+  `<photos destination>/Shared Albums/<Album>/` with a `<Album>.json` manifest
+  beside it listing every photo, who added it and when. A photo that is also
+  in your library is not stored twice, and an album that disappears from
+  iCloud stays on disk. Obsolete cleanup never enters the folder. Set it to
+  `true`, or `{exclude: ["Album name"]}` to skip some. Needs icloudpy with
+  `api.shared_albums` ([#612](https://github.com/mandarons/icloud-docker/pull/612))
 
 ### Changed
 

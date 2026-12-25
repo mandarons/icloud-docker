@@ -508,6 +508,21 @@ class TestSyncPhotos(unittest.TestCase):
         obsolete_path = os.path.join(self.destination_path, "obsolete")
         self.assertTrue(len(sync_photos.remove_obsolete(destination_path=obsolete_path, files=None)) == 0)
 
+    def test_remove_obsolete_leaves_excluded_dirs(self):
+        """The legacy wrapper passes exclude_dirs on, so it never enters an excluded folder."""
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        albums = os.path.join(root, "Shared Albums")
+        os.makedirs(albums)
+        kept = os.path.join(albums, "a.jpg")
+        gone = os.path.join(root, "b.jpg")
+        tracked = {os.path.join(root, f"{n}.jpg") for n in range(4)}  # keeps the one removal under the delete limit
+        for path in (kept, gone, *tracked):
+            Path(path).write_bytes(b"x")
+        sync_photos.remove_obsolete(destination_path=root, files=tracked, exclude_dirs={albums})
+        self.assertTrue(os.path.exists(kept))
+        self.assertFalse(os.path.exists(gone))
+
     @patch(target="keyring.get_password", return_value=data.VALID_PASSWORD)
     @patch(target="src.config_parser.get_username", return_value=data.AUTHENTICATED_USER)
     @patch("icloudpy.ICloudPyService")

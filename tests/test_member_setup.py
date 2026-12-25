@@ -67,6 +67,15 @@ class TestMemberConfig(_Dirs):
         self.assertIn("filename_format", "\n".join(logs.output))
         self.assertIn("library_destinations", "\n".join(logs.output))
 
+    def test_shared_albums_are_the_main_accounts(self):
+        config = _config(self.root, {"id": "member", "username": MEMBER, "folder": "shared albums"})
+        self.assertEqual([a.id for a in accounts.get_accounts(config)], ["member"])
+        config["photos"]["shared_albums"] = True
+        self.assertIn("folder", accounts.get_blocked(config)["member"])
+        member = accounts.member_config(config, accounts.Account("member", MEMBER))
+        self.assertNotIn("shared_albums", member["photos"])
+        self.assertTrue(config["photos"]["shared_albums"])
+
     def test_sparse_config(self):
         config = {
             "app": {"credentials": "junk"},
