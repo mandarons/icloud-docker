@@ -525,8 +525,8 @@ def sync_photos(config, photos):
             for library in libraries:
                 if library in failed_libraries:
                     LOGGER.warning(
-                        f"Skipping obsolete-file cleanup for {library}: it could not "
-                        f"be read this run, so its local files cannot be verified.",
+                        f"Skipping obsolete-file cleanup for {library}: the library "
+                        f"could not be fully verified this run.",
                     )
                     continue
                 if library in indexing_libraries:
@@ -561,7 +561,7 @@ def sync_photos(config, photos):
                     ):
                         LOGGER.warning(
                             f"Skipping obsolete-file cleanup of {lib_dest}: a library "
-                            f"that is stored there could not be read, or is still being indexed.",
+                            f"stored there could not be fully verified or is still being indexed.",
                         )
                         continue
                     cleaned.add(folder)
@@ -596,7 +596,7 @@ def sync_photos(config, photos):
             # untrustworthy for deletion.
             LOGGER.warning(
                 "Skipping obsolete-file cleanup: "
-                f"{len(failed_libraries)} library(ies) could not be read this run.",
+                f"{len(failed_libraries)} library(ies) could not be fully verified this run.",
             )
         elif indexing_libraries:
             # Same reasoning: one shared destination cannot be cleaned while

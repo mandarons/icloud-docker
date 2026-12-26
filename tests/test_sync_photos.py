@@ -765,6 +765,7 @@ class TestSyncPhotos(unittest.TestCase):
             sync_photos.sync_photos(config=config, photos=mock_service.photos)
 
         self.assertTrue(any("Album Renamed album not found in PrimarySync" in line for line in logs.output))
+        self.assertIn("could not be fully verified this run", "\n".join(logs.output))
         self.assertTrue(os.listdir(os.path.join(self.destination_path, existing_album)))
         self.assertTrue(os.path.isfile(saved))
 
