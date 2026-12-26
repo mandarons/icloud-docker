@@ -35,6 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- An album in `photos.filters.albums` that the personal library does not have
+  (misspelled, renamed or deleted) no longer stops the whole sync with a
+  `KeyError`. It is skipped with a warning, as already happened for Shared
+  Libraries. Obsolete-file cleanup is skipped for that library, so photos
+  already saved from the album are kept; this is new for Shared Libraries too
 - `photos.use_hardlinks` now deduplicates against files that are already on disk.
   The hardlink registry was fed only by downloads made in the current run, so a
   second sync over an existing "All Photos" backup registered nothing — its log
