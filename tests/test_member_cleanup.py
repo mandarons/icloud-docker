@@ -378,7 +378,7 @@ class TestSpaceRootCleanup(_Dirs):
         with self.assertLogs(sync_photos.LOGGER, "WARNING") as logs:
             self._run(config, ["PrimarySync", "Other"], tracked={kept}, indexing={"Other"})
         self.assertTrue(os.path.exists(os.path.join(space, "2024", "gone.jpg")))
-        self.assertIn("could not be read, or is still being indexed", "\n".join(logs.output))
+        self.assertIn("could not be fully verified or is still being indexed", "\n".join(logs.output))
 
     def test_an_unmapped_library_still_never_cleans_the_root(self):
         config, space = self._config({"PrimarySync": "Mine"})
@@ -455,7 +455,7 @@ class TestSpaceRootCleanup(_Dirs):
         with self.assertLogs(sync_photos.LOGGER, "WARNING") as logs:
             self._run(config, ["PrimarySync", "Other"], tracked={kept}, indexing={"Other"})
         self.assertTrue(os.path.exists(os.path.join(root, "main", "2024", "gone.jpg")))
-        self.assertIn("could not be read, or is still being indexed", "\n".join(logs.output))
+        self.assertIn("could not be fully verified or is still being indexed", "\n".join(logs.output))
 
     def test_an_unmapped_library_is_kept_in_the_main_folder_and_never_cleaned(self):
         config, root = self._root_config({"PrimarySync": "main"})
