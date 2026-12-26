@@ -6,6 +6,7 @@ separating parallel execution logic from sync operations per SRP.
 
 __author__ = "Mandar Patil (mandarons@pm.me)"
 
+import hashlib
 import os
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -31,6 +32,23 @@ LOGGER = get_logger()
 
 # Thread-safe lock for file set operations
 files_lock = Lock()
+
+
+def local_drive_filename(name: str) -> str:
+    """Decode and normalize a Drive filename, leaving room for temporary suffixes."""
+    decoded = unicodedata.normalize("NFC", unquote(name))
+    encoded = decoded.encode()
+    if len(encoded) <= 240:
+        return decoded
+
+    stem, extension = os.path.splitext(decoded)
+    digest = hashlib.sha256(encoded).hexdigest()[:16]
+    suffix = f"__{digest}{extension}"
+    if len(suffix.encode()) > 240:
+        return digest
+    prefix = stem.encode()[: 240 - len(suffix.encode())]
+    # The byte limit can split the last UTF-8 character.
+    return prefix.decode(errors="ignore") + suffix
 
 
 def collect_file_for_download(
@@ -59,7 +77,7 @@ def collect_file_for_download(
 
     # Decode URL-encoded filename from iCloud API
     # This handles special characters like %CC%88 (combining diacritical marks)
-    decoded_name = unquote(item.name)
+    decoded_name = local_drive_filename(item.name)
     local_file = os.path.join(destination_path, decoded_name)
     local_file = unicodedata.normalize("NFC", local_file)
 

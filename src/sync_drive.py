@@ -10,7 +10,6 @@ import os
 import unicodedata
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote
 
 from src import config_parser, configure_icloudpy_logging, get_logger
 from src.drive_cleanup import remove_obsolete  # noqa: F401
@@ -19,7 +18,7 @@ from src.drive_file_existence import file_exists, is_package, package_bundle_unc
 from src.drive_filtering import ignored_path, wanted_file, wanted_folder, wanted_parent_folder  # noqa: F401
 from src.drive_folder_processing import process_folder  # noqa: F401
 from src.drive_package_processing import process_package  # noqa: F401
-from src.drive_parallel_download import collect_file_for_download, download_file_task, files_lock  # noqa: F401
+from src.drive_parallel_download import collect_file_for_download, download_file_task, files_lock, local_drive_filename  # noqa: F401
 from src.drive_sync_directory import sync_directory
 from src.drive_thread_config import get_max_threads  # noqa: F401
 
@@ -84,7 +83,7 @@ def process_file(
         return False
     # Decode URL-encoded filename from iCloud API
     # This handles special characters like %CC%88 (combining diacritical marks)
-    decoded_name = unquote(item.name)
+    decoded_name = local_drive_filename(item.name)
     local_file = os.path.join(destination_path, decoded_name)
     local_file = unicodedata.normalize("NFC", local_file)
     if not wanted_file(filters=filters, ignore=ignore, file_path=local_file):
