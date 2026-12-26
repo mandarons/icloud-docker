@@ -942,7 +942,7 @@ def _sync_albums_by_configuration(
                     hardlink_registry,
                     config,
                 )
-            elif filters["albums"] and library == "PrimarySync":
+            elif filters["albums"]:
                 sub_successful, sub_failed = _sync_filtered_albums(
                     photos,
                     library,
@@ -952,17 +952,7 @@ def _sync_albums_by_configuration(
                     folder_format,
                     hardlink_registry,
                     config,
-                )
-            elif filters["albums"]:
-                sub_successful, sub_failed = _sync_filtered_albums_in_library(
-                    photos,
-                    library,
-                    filters,
-                    lib_dest,
-                    files,
-                    folder_format,
-                    hardlink_registry,
-                    config,
+                    failed_libraries=failed_libraries,
                 )
             else:
                 sub_successful, sub_failed = _sync_all_photos_in_library(
@@ -1050,8 +1040,13 @@ def _sync_filtered_albums(
     folder_format,
     hardlink_registry,
     config,
+    failed_libraries: set | None = None,
 ) -> tuple[int, int]:
-    """Sync only albums specified in filters.
+    """Sync only the albums named in filters.
+
+    An album the library does not have is skipped with a warning. The library
+    is then barred from obsolete-file cleanup: the album may only be renamed or
+    misspelled, and cleanup would delete the photos already saved from it.
 
     Args:
         photos: Photos object from iCloudPy
@@ -1062,50 +1057,7 @@ def _sync_filtered_albums(
         folder_format: Folder format string
         hardlink_registry: Registry for tracking downloaded files
         config: Configuration dictionary
-
-    Returns:
-        Tuple of (total_successful, total_failed) aggregated across all synced albums
-    """
-    total_successful, total_failed = 0, 0
-    for album in iter(filters["albums"]):
-        result = sync_album_photos(
-            album=photos.libraries[library].albums[album],
-            destination_path=os.path.join(destination_path, album),
-            file_sizes=filters["file_sizes"],
-            extensions=filters["extensions"],
-            files=files,
-            folder_format=_folder_format_for_album(album, folder_format, config),
-            hardlink_registry=hardlink_registry,
-            config=config,
-        )
-        if result is not None:
-            sub_successful, sub_failed = result
-            total_successful += sub_successful
-            total_failed += sub_failed
-    return total_successful, total_failed
-
-
-def _sync_filtered_albums_in_library(
-    photos,
-    library,
-    filters,
-    destination_path,
-    files,
-    folder_format,
-    hardlink_registry,
-    config,
-) -> tuple[int, int]:
-    """Sync filtered albums in a specific library.
-
-    Args:
-        photos: Photos object from iCloudPy
-        library: Library name to sync
-        filters: Photo filters configuration
-        destination_path: Base destination path
-        files: Set to track downloaded files
-        folder_format: Folder format string
-        hardlink_registry: Registry for tracking downloaded files
-        config: Configuration dictionary
+        failed_libraries: Set of libraries to keep out of cleanup
 
     Returns:
         Tuple of (total_successful, total_failed) aggregated across all synced albums
@@ -1129,6 +1081,8 @@ def _sync_filtered_albums_in_library(
                 total_failed += sub_failed
         else:
             LOGGER.warning(f"Album {album} not found in {library}. Skipping the album {album} ...")
+            if failed_libraries is not None:
+                failed_libraries.add(library)
     return total_successful, total_failed
 
 

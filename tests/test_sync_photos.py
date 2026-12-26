@@ -740,6 +740,38 @@ class TestSyncPhotos(unittest.TestCase):
     @patch(target="src.config_parser.get_username", return_value=data.AUTHENTICATED_USER)
     @patch("icloudpy.ICloudPyService")
     @patch("src.read_config")
+    def test_missing_album_is_skipped_and_its_files_are_kept(
+        self,
+        mock_read_config,
+        mock_service,
+        mock_get_username,
+        mock_get_password,
+    ):
+        """An album Apple does not list skips only itself, and cleanup keeps what was saved from it."""
+        mock_service = self.service
+        config = self.config.copy()
+        config["photos"]["destination"] = self.destination_path
+        config["photos"]["remove_obsolete"] = True
+        config["photos"]["filters"]["libraries"] = ["PrimarySync"]
+        existing_album = config["photos"]["filters"]["albums"][0]
+        config["photos"]["filters"]["albums"] = ["Renamed album", existing_album]
+        mock_read_config.return_value = config
+        saved = os.path.join(self.destination_path, "Renamed album", "saved.jpg")
+        os.makedirs(os.path.dirname(saved))
+        with open(saved, "wb") as f:
+            f.write(b"photo")
+
+        with self.assertLogs(level="WARNING") as logs:
+            sync_photos.sync_photos(config=config, photos=mock_service.photos)
+
+        self.assertTrue(any("Album Renamed album not found in PrimarySync" in line for line in logs.output))
+        self.assertTrue(os.listdir(os.path.join(self.destination_path, existing_album)))
+        self.assertTrue(os.path.isfile(saved))
+
+    @patch(target="keyring.get_password", return_value=data.VALID_PASSWORD)
+    @patch(target="src.config_parser.get_username", return_value=data.AUTHENTICATED_USER)
+    @patch("icloudpy.ICloudPyService")
+    @patch("src.read_config")
     def test_get_name_and_extension(self, mock_read_config, mock_service, mock_get_username, mock_get_password):
         """Test for successful original_alt photo size download."""
         mock_service = self.service
