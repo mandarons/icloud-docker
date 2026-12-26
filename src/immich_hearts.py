@@ -386,16 +386,17 @@ def _clear(chosen: Settings, immich: Immich, ledger: dict, unhearted: list[str])
         return 0
     theirs = [path for path in unhearted if ledger[path]["by"] in (THEIRS, CLEARED)]
     settled, ours, gone = _look_up(immich, ledger, [p for p in unhearted if ledger[p]["by"] in (OURS, SETTING)])
-    held = len(theirs) + len(settled) + len(ours)
-    if held > chosen.max_clears:
+    if len(ours) > chosen.max_clears:
         LOGGER.warning(
-            f"Immich hearts: {held} un-hearted at once is over the limit of {chosen.max_clears}; clearing none. "
+            f"Immich hearts: {len(ours)} un-hearted at once is over the limit of {chosen.max_clears}; clearing none. "
             "If they are right, raise photos.immich.max_clears for one pass.",
         )
-        return held
+        return len(ours)
     if chosen.write:
+        # Over the limit in all may be a bad list. Forgetting what people changed would undo it on the next good one.
+        forget = theirs + settled if len(theirs + settled + ours) <= chosen.max_clears else []
         ours = _take_back(immich, ledger, ours)
-        for path in theirs + settled:
+        for path in forget:
             del ledger[path]
         _save_ledger(ledger)
     verb = "cleared" if chosen.write else "would clear"

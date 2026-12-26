@@ -213,7 +213,7 @@ def test_many_unhearts_at_once_clear_none(immich, caplog):
 
 
 def test_a_bad_listing_does_not_forget_what_someone_cleared(immich):
-    names = [f"P{n}" for n in range(immich_hearts.MAX_CLEARS + 1)]
+    names = [f"P{n}" for n in range(immich_hearts.MAX_CLEARS + 2)]
     for name in names:
         immich.add(f"{name}.HEIC")
     icloud(dict.fromkeys(names, True))
@@ -227,6 +227,29 @@ def test_a_bad_listing_does_not_forget_what_someone_cleared(immich):
     icloud(dict.fromkeys(names, True))
     run(config(immich))
     assert "P0.HEIC" not in immich.hearted()
+
+
+def test_hearts_people_changed_do_not_hold_up_ours(immich, caplog):
+    theirs = [f"P{n}" for n in range(immich_hearts.MAX_CLEARS)]
+    for name in theirs:
+        immich.add(f"{name}.HEIC", True)
+    immich.add("A.HEIC")
+    immich.add("B.HEIC")
+    icloud(dict.fromkeys([*theirs, "A", "B"], True))
+    run(config(immich))
+    immich.add("B.HEIC", False)
+    run(config(immich))
+    icloud(dict.fromkeys([*theirs, "A", "B"], False))
+    with caplog.at_level("INFO"):
+        run(config(immich))
+    assert "A.HEIC" not in immich.hearted()
+    assert len(immich.hearted()) == len(theirs)
+    assert "over the limit" not in caplog.text
+    # It may have been a bad list, so the one someone cleared is still known.
+    icloud(dict.fromkeys([*theirs, "A", "B"], True))
+    run(config(immich))
+    assert "B.HEIC" not in immich.hearted()
+    assert "A.HEIC" in immich.hearted()
 
 
 def test_a_copy_missing_from_the_pass_does_not_follow_another_copy(immich):
