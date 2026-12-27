@@ -87,6 +87,25 @@ class TestServices(unittest.TestCase):
         self.assertEqual(service["facts"], "1 new · 38,714 already here")
         self.assertEqual(service["schedule"], "every 12 h")
 
+    def test_the_immich_line_counts_hearts(self):
+        def line(**hearts):
+            counts = {"dry_run": False, "new": 0, "total": 1204, "missing": 0, "held": 0}
+            return self._one(immich_hearts={**counts, **hearts})["immich_hearts_line"]
+
+        self.assertEqual(line(new=3), "Immich hearts: 1,204 there, 3 new")
+        self.assertEqual(line(dry_run=True, new=5), "Immich hearts: dry run, 5 would be set")
+        self.assertEqual(
+            line(missing=2, held=60),
+            "Immich hearts: 1,204 there, 0 new, 2 not in Immich yet, 60 removals held back by the limit",
+        )
+
+    def test_the_immich_line_says_what_is_wrong(self):
+        problem = self._one(immich_hearts={"problem": "key_refused"})
+        self.assertEqual(problem["immich_hearts_line"], "Immich hearts: Immich refused the API key")
+        self.assertIsNone(self._one(immich_hearts={"problem": "junk"})["immich_hearts_line"])
+        self.assertIsNone(self._one()["immich_hearts_line"])
+        self.assertEqual(self._one(immich_hearts={})["immich_hearts_line"], "Immich hearts: 0 there, 0 new")
+
     def test_facts_name_removals_and_failures(self):
         stats = {"last_sync_relative": "1 h ago", "files_removed": 3, "errors": 2}
         self.assertEqual(self._one(stats=stats)["facts"], "3 removed · 2 failed")

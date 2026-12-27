@@ -31,6 +31,7 @@ This directory contains the application source code for iCloud Docker.
 | `household_move.py` | One-time rename of the main account's files into its own folder |
 | `member_report.py` | Read-only report of what a member's first backup would do |
 | `photo_adopt.py` | Recognise photos another tool (icloudpd) already saved, by its names |
+| `immich_hearts.py` | Carries iCloud hearts into Immich after the photo pass; its ledger is `/config/immich-hearts.json` |
 | `notify.py` | Multi-provider notifications |
 | `usage.py` | Anonymized usage tracking |
 | `templates/` | Flask HTML templates |

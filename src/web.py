@@ -306,6 +306,13 @@ def _get_configured_libraries(config: dict) -> list[str]:
     return list(dict.fromkeys(named + list(_get_library_destinations(config=config))))
 
 
+def _immich_hearts_status(config: dict, service: str, state: dict) -> dict | None:
+    """The Photos card's Immich hearts record: shown only while hearts are on, or being tried out."""
+    immich = get_config_value_or_none(config=config, config_path=["photos", "immich"])
+    mode = immich.get("hearts") if isinstance(immich, dict) else None
+    return state.get("immich_hearts") if service == "photos" and mode in (True, "on", "dry_run") else None
+
+
 def _build_service(config: dict, service: str, marker_filename: str) -> dict[str, Any]:
     """Compose a single service entry (Photos or Drive) for /api/status."""
     if service == "photos":
@@ -378,6 +385,7 @@ def _build_service(config: dict, service: str, marker_filename: str) -> dict[str
             else []
         ),
         "stats": stats,
+        "immich_hearts": _immich_hearts_status(config, service, state),
         "syncing_since_relative": (
             web_signals.format_relative_time(state["running_since"]) if state.get("running_since") else None
         ),
