@@ -1,0 +1,1 @@
+WARNING  root:sync.py:995 Immich hearts could not run this cycle (HTTPError, status 403); it will try again next cycle.

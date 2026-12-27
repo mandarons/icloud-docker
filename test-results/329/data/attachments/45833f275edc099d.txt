@@ -1,0 +1,4 @@
+[38;5;196m2026-12-27 17:39:00,044 :: ERROR :: root :: sync.py :: 733 :: Drive sync failed and will be retried: Read timed out. (read timeout=30)[0m
+[38;5;196m2026-12-27 17:39:00,044 :: ERROR :: root :: sync.py :: 733 :: Drive sync failed and will be retried: Read timed out. (read timeout=30)[0m
+[38;5;39m2026-12-27 17:39:00,044 :: INFO :: root :: sync.py :: 1704 :: Retrying drive sync at Sun Dec 27 17:49:00 2026 ...[0m
+[38;5;39m2026-12-27 17:39:00,044 :: INFO :: root :: sync.py :: 1704 :: Retrying drive sync at Sun Dec 27 17:49:00 2026 ...[0m

@@ -1,0 +1,14 @@
+[38;21m2026-12-27 17:38:51,313 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-27 17:38:51,313 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;196m2026-12-27 17:38:51,314 :: ERROR :: root :: sync.py :: 674 :: Photos mount marker missing: /tmp/tmppsakdjqh/photos/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmppsakdjqh/photos/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.[0m
+[38;21m2026-12-27 17:38:51,314 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-27 17:38:51,314 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;196m2026-12-27 17:38:51,314 :: ERROR :: root :: sync.py :: 674 :: Drive mount marker missing: /tmp/tmppsakdjqh/drive/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmppsakdjqh/drive/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.[0m
+[38;21m2026-12-27 17:38:51,314 :: DEBUG :: root :: config_logging.py :: 44 :: Checking photos destination ...[0m
+[38;21m2026-12-27 17:38:51,315 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-27 17:38:51,315 :: INFO :: root :: sync.py :: 912 :: Syncing photos...[0m
+[38;5;39m2026-12-27 17:38:51,315 :: INFO :: root :: sync.py :: 920 :: Photos synced[0m
+[38;21m2026-12-27 17:38:51,316 :: DEBUG :: root :: config_logging.py :: 44 :: Checking drive destination ...[0m
+[38;21m2026-12-27 17:38:51,316 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;5;39m2026-12-27 17:38:51,316 :: INFO :: root :: sync.py :: 814 :: Syncing drive...[0m
+[38;5;39m2026-12-27 17:38:51,317 :: INFO :: root :: sync.py :: 820 :: Drive synced[0m

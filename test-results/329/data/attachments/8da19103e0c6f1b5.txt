@@ -1,0 +1,5 @@
+[38;5;39m2026-12-27 17:38:49,520 :: INFO :: root :: immich_hearts.py :: 373 :: Immich hearts: set 52, 0 already hearted, 0 not in Immich now, 0 cleared there before a rename, 0 refused[0m
+[38;5;39m2026-12-27 17:38:49,522 :: INFO :: root :: immich_hearts.py :: 373 :: Immich hearts: set 0, 0 already hearted, 0 not in Immich now, 0 cleared there before a rename, 0 refused[0m
+[38;5;226m2026-12-27 17:38:49,522 :: WARNING :: root :: immich_hearts.py :: 390 :: Immich hearts: 51 un-hearted at once is over the limit of 50; clearing none. If they are right, raise photos.immich.max_clears for one pass.[0m
+[38;5;39m2026-12-27 17:38:49,522 :: INFO :: root :: immich_hearts.py :: 373 :: Immich hearts: set 0, 0 already hearted, 0 not in Immich now, 0 cleared there before a rename, 0 refused[0m
+[38;5;39m2026-12-27 17:38:49,523 :: INFO :: root :: immich_hearts.py :: 373 :: Immich hearts: set 0, 0 already hearted, 0 not in Immich now, 0 cleared there before a rename, 0 refused[0m

@@ -1,0 +1,2 @@
+INFO     root:photo_download_manager.py:441 Filename collision for IMG_0001.HEIC (id=ABC123); using suffix path /tmp/tmp79lxcasy/IMG_0001__original__X.HEIC to preserve both photos.
+DEBUG    root:photo_download_manager.py:492 [Thread] Starting processing of /tmp/tmp79lxcasy/IMG_0001__original__X.HEIC

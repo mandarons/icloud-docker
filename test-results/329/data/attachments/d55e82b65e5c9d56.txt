@@ -1,0 +1,24 @@
+[38;21m2026-12-27 17:39:06,166 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-27 17:39:06,166 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-27 17:39:06,166 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,166 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,166 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-27 17:39:06,166 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 114 :: Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 114 :: Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 144 :: Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 289 :: Installing new instance[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 289 :: Installing new instance[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: None[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 233 :: Posting new installation to: None[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: cecc3a62-652d-4c1c-8ed3-4998786b0ffd[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 239 :: Successfully registered new installation: cecc3a62-652d-4c1c-8ed3-4998786b0ffd[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 295 :: Installation completed with ID: cecc3a62-652d-4c1c-8ed3-4998786b0ffd[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: usage.py :: 295 :: Installation completed with ID: cecc3a62-652d-4c1c-8ed3-4998786b0ffd[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-27 17:39:06,167 :: DEBUG :: root :: config_logging.py :: 44 :: Checking root destination ...[0m
+[38;21m2026-12-27 17:39:06,168 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m
+[38;21m2026-12-27 17:39:06,168 :: DEBUG :: root :: usage.py :: 43 :: Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data[0m

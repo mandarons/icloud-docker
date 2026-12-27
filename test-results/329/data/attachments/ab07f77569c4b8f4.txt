@@ -1,0 +1,3 @@
+[38;5;39m2026-12-27 17:38:51,551 :: INFO :: root :: web.py :: 1750 :: Web UI: signing in account member on this device[0m
+[38;5;226m2026-12-27 17:38:51,566 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-27 17:38:51,566 :: WARNING :: root :: member_signin.py :: 307 :: Member sign-in: sign-in for account member failed: down [0m

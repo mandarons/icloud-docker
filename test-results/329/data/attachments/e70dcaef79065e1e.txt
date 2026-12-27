@@ -1,0 +1,4 @@
+[38;21m2026-12-27 17:39:00,036 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;21m2026-12-27 17:39:00,036 :: DEBUG :: root :: notify.py :: 898 :: Sync summary notification skipped (not enabled or no activity)[0m
+[38;5;39m2026-12-27 17:39:00,036 :: INFO :: root :: sync.py :: 1760 :: Resyncing at Sun Dec 27 17:39:00 2026 ...[0m
+[38;5;39m2026-12-27 17:39:00,036 :: INFO :: root :: sync.py :: 1760 :: Resyncing at Sun Dec 27 17:39:00 2026 ...[0m

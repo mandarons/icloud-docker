@@ -1,0 +1,2 @@
+[38;5;226m2026-12-27 17:38:49,979 :: WARNING :: root :: sync.py :: 995 :: Immich hearts could not run this cycle (KeyError); it will try again next cycle.[0m
+[38;21m2026-12-27 17:38:49,979 :: DEBUG :: root :: sync.py :: 1006 :: Could not publish the Immich state: [0m

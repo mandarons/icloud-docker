@@ -1,0 +1,1 @@
+[38;21m2026-12-27 17:38:48,296 :: DEBUG :: root :: photo_download_manager.py :: 275 :: Not offering /photos/IMG_0614.HEIC as a hardlink source: KeyError: 'recordName'[0m

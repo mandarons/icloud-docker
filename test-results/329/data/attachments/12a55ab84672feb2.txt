@@ -1,0 +1,16 @@
+DEBUG    root:config_logging.py:44 Checking root destination ...
+DEBUG    root:usage.py:43 Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data
+DEBUG    root:config_logging.py:44 Checking root destination ...
+DEBUG    root:usage.py:43 Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data
+DEBUG    root:usage.py:114 Usage cache file not found, creating: /home/runner/work/icloud-docker/icloud-docker/icloud/.data
+DEBUG    root:usage.py:144 Atomically saved usage cache to: /home/runner/work/icloud-docker/icloud-docker/icloud/.data
+DEBUG    root:usage.py:289 Installing new instance
+DEBUG    root:usage.py:233 Posting new installation to: None
+DEBUG    root:usage.py:239 Successfully registered new installation: a65c89c2-ac1d-4df7-a101-b7a72a5c3695
+DEBUG    root:usage.py:295 Installation completed with ID: a65c89c2-ac1d-4df7-a101-b7a72a5c3695
+DEBUG    root:usage.py:287 Upgrading existing installation: a65c89c2-ac1d-4df7-a101-b7a72a5c3695
+DEBUG    root:usage.py:233 Posting new installation to: None
+DEBUG    root:usage.py:239 Successfully registered new installation: a1200fd6-6487-46a5-a08c-b4cfd0d140c8
+DEBUG    root:usage.py:295 Installation completed with ID: a1200fd6-6487-46a5-a08c-b4cfd0d140c8
+DEBUG    root:config_logging.py:44 Checking root destination ...
+DEBUG    root:usage.py:43 Initialized usage cache at: /home/runner/work/icloud-docker/icloud-docker/icloud/.data

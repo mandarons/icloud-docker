@@ -1,0 +1,1 @@
+ERROR    root:sync.py:674 Photos mount marker missing: /tmp/tmp5e7d8mx4/shared/.mounted not found — refusing to sync. Create the marker file (`touch /tmp/tmp5e7d8mx4/shared/.mounted`) after confirming the destination is correctly mounted, then the next sync cycle will proceed.

@@ -1,0 +1,2 @@
+[38;5;39m2026-12-27 17:39:05,512 :: INFO :: root :: photo_download_manager.py :: 441 :: Filename collision for IMG_0001.HEIC (id=ABC123); using suffix path /tmp/tmpm6k9zvxw/IMG_0001__original__X.HEIC to preserve both photos.[0m
+[38;5;39m2026-12-27 17:39:05,512 :: INFO :: root :: photo_download_manager.py :: 441 :: Filename collision for IMG_0001.HEIC (id=ABC123); using suffix path /tmp/tmpm6k9zvxw/IMG_0001__original__X.HEIC to preserve both photos.[0m

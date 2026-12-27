@@ -1,0 +1,10 @@
+[38;5;39m2026-12-27 17:38:47,877 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,878 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,879 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,880 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,881 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,881 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,882 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,883 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;39m2026-12-27 17:38:47,884 :: INFO :: root :: drive_package_processing.py :: 300 :: Unpacking /tmp/tmpivhud0bp/bomb.bin.gz to /tmp/tmpivhud0bp[0m
+[38;5;226m2026-12-27 17:38:47,884 :: WARNING :: root :: drive_package_processing.py :: 74 :: Package nesting exceeded 8 levels for /tmp/tmpivhud0bp/bomb.bin; stopping unpack and keeping the current bytes as a single-file bundle.[0m

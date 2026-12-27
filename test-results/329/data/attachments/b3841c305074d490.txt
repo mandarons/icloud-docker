@@ -1,0 +1,2 @@
+WARNING  root:accounts.py:240 accounts[0]: move is a name the pages use; choose another id; skipping
+WARNING  root:accounts.py:240 accounts[1]: add is a name the pages use; choose another id; skipping
