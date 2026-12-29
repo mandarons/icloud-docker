@@ -56,6 +56,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   an existing backup links the albums instead of re-downloading them
   ([#614](https://github.com/mandarons/icloud-docker/issues/614),
   [#615](https://github.com/mandarons/icloud-docker/pull/615))
+- Sign-in no longer fails with Apple's `503 Service Temporarily Unavailable`
+  during the first sign-in step, and a service-side failure is reported with
+  its HTTP status and Apple's service error instead of `Bad username or
+  password`. Both come from `icloudpy` 0.13.0: it sends the
+  `X-Apple-Frame-Id` header and retries the SRP request once when Apple
+  answers HTTP 400 with service error `-900007`, and reports the failure
+  instead of calling it a bad password, leaving the stored keyring password
+  untouched
+  ([#620](https://github.com/mandarons/icloud-docker/issues/620),
+  [#621](https://github.com/mandarons/icloud-docker/issues/621),
+  [#628](https://github.com/mandarons/icloud-docker/pull/628))
 
 ## [2.5.0] 2026-12-06
 
