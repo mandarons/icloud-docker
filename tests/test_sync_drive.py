@@ -16,6 +16,7 @@ from icloudpy.exceptions import ICloudPyAPIResponseException
 
 import tests
 from src import LOGGER, read_config, sync_drive
+from src.drive_parallel_download import local_drive_filename
 from tests import DATA_DIR, data
 
 
@@ -1639,6 +1640,29 @@ class TestSyncDrive(unittest.TestCase):
         self.assertTrue(download_info["local_file"].endswith("Scanned document 1.pdf"))
         self.assertFalse(download_info["is_package"])
         self.assertIn(download_info["local_file"], files)
+
+    def test_long_unicode_filenames_are_stable_and_distinct(self):
+        """Keep the extension and distinguish names that differ beyond the cut."""
+        files = set()
+        paths = []
+        for ending in ("a", "b", "a"):
+            item = MagicMock(name="file")
+            item.name = "文" * 100 + ending + ".pdf"
+            task = sync_drive.collect_file_for_download(item, self.destination_path, ["pdf"], None, files)
+            path = Path(task["local_file"])
+            self.assertEqual(path.suffix, ".pdf")
+            self.assertLessEqual(len(path.name.encode()), 240)
+            self.assertEqual(path.parent, Path(self.destination_path))
+            paths.append(path)
+        self.assertEqual(paths[0], paths[2])
+        self.assertNotEqual(paths[0], paths[1])
+        self.assertEqual(files, {str(paths[0]), str(paths[1])})
+
+    def test_filename_byte_limit(self):
+        self.assertEqual(local_drive_filename("e%CC%81.pdf"), "é.pdf")
+        self.assertEqual(local_drive_filename("a" * 236 + ".pdf"), "a" * 236 + ".pdf")
+        self.assertEqual(len(local_drive_filename("a" * 237 + ".pdf").encode()), 240)
+        self.assertEqual(len(local_drive_filename("a." + "x" * 250)), 16)
 
     def test_collect_file_for_download_unwanted_file(self):
         """Test collecting file for download - unwanted file."""

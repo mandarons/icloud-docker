@@ -6,6 +6,8 @@ The drive sync system (`src/sync_drive.py` + 7 helper modules) handles downloadi
 
 - Walk iCloud Drive directory tree recursively
 - Download files with parallel threads (ThreadPoolExecutor)
+- Normalize filenames to NFC and shorten names over 240 UTF-8 bytes with a
+  stable hash suffix. Keep the extension when it fits.
 - Filter files/folders by glob patterns and extensions
 - Detect and auto-extract ZIP packages and gzip streams (or keep them as
   single files when `drive.flatten_packages` is enabled)
@@ -47,6 +49,7 @@ Drive sync is purely a download system — it does NOT upload files to iCloud. I
 | `sync_directory(...)` | Recursive directory walker with parallel download |
 | `download_file(...)` | Atomic file download (temp path → final path) |
 | `collect_file_for_download(...)` | Queue file for parallel download |
+| `local_drive_filename(name)` | Decode and bound the local filename |
 | `get_max_threads(config)` | Resolve thread count from config |
 
 ## Invariants
