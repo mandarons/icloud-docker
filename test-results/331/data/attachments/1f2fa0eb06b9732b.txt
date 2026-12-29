@@ -1,0 +1,16 @@
+[38;21m2026-12-29 22:23:24,549 :: DEBUG :: icloudpy.base :: base.py :: 302 :: Using session file /tmp/tmpftmco7zi/aicloudcom.session[0m
+[38;21m2026-12-29 22:23:24,549 :: DEBUG :: icloudpy.base :: base.py :: 302 :: Using session file /tmp/tmpftmco7zi/aicloudcom.session[0m
+[38;21m2026-12-29 22:23:24,549 :: DEBUG :: icloudpy.base :: base.py :: 530 :: Checking session token validity[0m
+[38;21m2026-12-29 22:23:24,549 :: DEBUG :: icloudpy.base :: base.py :: 530 :: Checking session token validity[0m
+[38;21m2026-12-29 22:23:24,550 :: DEBUG :: icloudpy.base.http :: base.py :: 94 :: POST https://setup.icloud.com/setup/ws/1/validate null[0m
+[38;21m2026-12-29 22:23:24,550 :: DEBUG :: icloudpy.base.http :: base.py :: 94 :: POST https://setup.icloud.com/setup/ws/1/validate null[0m
+[38;21m2026-12-29 22:23:24,550 :: DEBUG :: icloudpy.base :: base.py :: 113 :: Saved session data to file[0m
+[38;21m2026-12-29 22:23:24,550 :: DEBUG :: icloudpy.base :: base.py :: 113 :: Saved session data to file[0m
+[38;21m2026-12-29 22:23:24,550 :: DEBUG :: icloudpy.base :: base.py :: 117 :: Cookies saved to /tmp/tmpftmco7zi/aicloudcom[0m
+[38;21m2026-12-29 22:23:24,550 :: DEBUG :: icloudpy.base :: base.py :: 117 :: Cookies saved to /tmp/tmpftmco7zi/aicloudcom[0m
+[38;21m2026-12-29 22:23:24,551 :: DEBUG :: icloudpy.base.http :: base.py :: 156 :: {'dsInfo': {'hsaVersion': 2}, 'webservices': {'drivews': {'status': 'active'}}}[0m
+[38;21m2026-12-29 22:23:24,551 :: DEBUG :: icloudpy.base.http :: base.py :: 156 :: {'dsInfo': {'hsaVersion': 2}, 'webservices': {'drivews': {'status': 'active'}}}[0m
+[38;21m2026-12-29 22:23:24,551 :: DEBUG :: icloudpy.base :: base.py :: 533 :: Session token is still valid[0m
+[38;21m2026-12-29 22:23:24,551 :: DEBUG :: icloudpy.base :: base.py :: 533 :: Session token is still valid[0m
+[38;21m2026-12-29 22:23:24,551 :: DEBUG :: root :: sync.py :: 424 :: Resumed the saved session without a password[0m
+[38;21m2026-12-29 22:23:24,551 :: DEBUG :: root :: sync.py :: 424 :: Resumed the saved session without a password[0m

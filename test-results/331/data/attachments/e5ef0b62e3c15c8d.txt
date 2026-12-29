@@ -1,0 +1,7 @@
+DEBUG    icloudpy.base:base.py:302 Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session
+INFO     icloudpy.base:base.py:309 Session file does not exist
+DEBUG    icloudpy.base:base.py:375 Authenticating as quentintarantino@hotmail.fr
+DEBUG    icloudpy.base:base.py:488 Authentication completed successfully
+ERROR    root:sync.py:1351 Error: 2FA is required. Please log in.
+INFO     root:config_logging.py:35 Retrying login every 600 seconds.
+INFO     root:sync.py:1704 Retrying login at Tue Dec 29 22:33:23 2026 ...

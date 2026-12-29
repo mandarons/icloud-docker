@@ -1,0 +1,13 @@
+[38;5;226m2026-12-29 22:23:16,709 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;21m2026-12-29 22:23:16,712 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Gnome[0m
+[38;21m2026-12-29 22:23:16,713 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Google[0m
+[38;21m2026-12-29 22:23:16,714 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Windows (alt)[0m
+[38;21m2026-12-29 22:23:16,714 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading file[0m
+[38;21m2026-12-29 22:23:16,715 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading keyczar[0m
+[38;21m2026-12-29 22:23:16,715 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading multi[0m
+[38;21m2026-12-29 22:23:16,715 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading KWallet[0m
+[38;21m2026-12-29 22:23:16,715 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading SecretService[0m
+[38;21m2026-12-29 22:23:16,727 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading Windows[0m
+[38;21m2026-12-29 22:23:16,727 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading chainer[0m
+[38;21m2026-12-29 22:23:16,727 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading libsecret[0m
+[38;21m2026-12-29 22:23:16,728 :: DEBUG :: keyring.backend :: backend.py :: 243 :: Loading macOS[0m

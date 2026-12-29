@@ -1,0 +1,6 @@
+DEBUG    icloudpy.base:base.py:302 Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session
+INFO     icloudpy.base:base.py:309 Session file does not exist
+DEBUG    icloudpy.base:base.py:375 Authenticating as quentintarantino@hotmail.fr
+DEBUG    icloudpy.base:base.py:488 Authentication completed successfully
+INFO     root:drive_parallel_download.py:191 Starting parallel downloads with 1 threads for 1 files...
+INFO     root:drive_parallel_download.py:216 Parallel downloads completed: 0 successful, 1 failed

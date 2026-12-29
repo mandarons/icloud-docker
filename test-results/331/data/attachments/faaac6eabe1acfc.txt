@@ -1,0 +1,1 @@
+DEBUG    root:sync.py:77 could not record auth method: read-only fs

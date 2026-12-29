@@ -1,0 +1,6 @@
+DEBUG    icloudpy.base:base.py:302 Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session
+INFO     icloudpy.base:base.py:309 Session file does not exist
+DEBUG    icloudpy.base:base.py:375 Authenticating as quentintarantino@hotmail.fr
+DEBUG    icloudpy.base:base.py:488 Authentication completed successfully
+INFO     root:photo_file_utils.py:512 Downloading /tmp/tmpvs7j_a4h/test_photo.jpg ...
+ERROR    root:photo_file_utils.py:605 Failed to download /tmp/tmpvs7j_a4h/test_photo.jpg after 0 retries: Gone (410)

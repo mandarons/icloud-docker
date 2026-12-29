@@ -1,0 +1,14 @@
+[38;21m2026-12-29 22:23:26,363 :: DEBUG :: icloudpy.base :: base.py :: 302 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;21m2026-12-29 22:23:26,363 :: DEBUG :: icloudpy.base :: base.py :: 302 :: Using session file /tmp/icloudpy/runner/quentintarantinohotmailfr.session[0m
+[38;5;39m2026-12-29 22:23:26,363 :: INFO :: icloudpy.base :: base.py :: 309 :: Session file does not exist[0m
+[38;5;39m2026-12-29 22:23:26,363 :: INFO :: icloudpy.base :: base.py :: 309 :: Session file does not exist[0m
+[38;21m2026-12-29 22:23:26,364 :: DEBUG :: icloudpy.base :: base.py :: 375 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-29 22:23:26,364 :: DEBUG :: icloudpy.base :: base.py :: 375 :: Authenticating as quentintarantino@hotmail.fr[0m
+[38;21m2026-12-29 22:23:26,368 :: DEBUG :: icloudpy.base :: base.py :: 488 :: Authentication completed successfully[0m
+[38;21m2026-12-29 22:23:26,368 :: DEBUG :: icloudpy.base :: base.py :: 488 :: Authentication completed successfully[0m
+[38;21m2026-12-29 22:23:26,368 :: DEBUG :: root :: photo_download_manager.py :: 492 :: [Thread] Starting processing of /test/path.jpg[0m
+[38;21m2026-12-29 22:23:26,368 :: DEBUG :: root :: photo_download_manager.py :: 492 :: [Thread] Starting processing of /test/path.jpg[0m
+[38;5;226m2026-12-29 22:23:26,368 :: WARNING :: root :: photo_download_manager.py :: 503 :: Hard link creation failed, downloading /test/path.jpg instead[0m
+[38;5;226m2026-12-29 22:23:26,368 :: WARNING :: root :: photo_download_manager.py :: 503 :: Hard link creation failed, downloading /test/path.jpg instead[0m
+[38;21m2026-12-29 22:23:26,368 :: DEBUG :: root :: photo_download_manager.py :: 527 :: [Thread] Completed download of /test/path.jpg[0m
+[38;21m2026-12-29 22:23:26,368 :: DEBUG :: root :: photo_download_manager.py :: 527 :: [Thread] Completed download of /test/path.jpg[0m
