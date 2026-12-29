@@ -1,0 +1,10 @@
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+INFO     root:drive_package_processing.py:300 Unpacking /tmp/tmpqr41_k1p/bomb.bin.gz to /tmp/tmpqr41_k1p
+WARNING  root:drive_package_processing.py:74 Package nesting exceeded 8 levels for /tmp/tmpqr41_k1p/bomb.bin; stopping unpack and keeping the current bytes as a single-file bundle.

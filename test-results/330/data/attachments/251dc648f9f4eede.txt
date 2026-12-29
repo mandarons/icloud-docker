@@ -1,0 +1,1 @@
+[38;5;196m2026-12-29 22:11:27,524 :: ERROR :: root :: notify.py :: 315 :: Failed to send Discord notification. Response: <MagicMock name='post().text' id='140422189360736'>[0m

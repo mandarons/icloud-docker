@@ -1,0 +1,4 @@
+[38;5;39m2026-12-29 22:11:33,738 :: INFO :: root :: sync.py :: 269 :: Trust token has 3d left (threshold 14d) -- refreshing.[0m
+[38;5;39m2026-12-29 22:11:33,738 :: INFO :: root :: sync.py :: 269 :: Trust token has 3d left (threshold 14d) -- refreshing.[0m
+[38;5;39m2026-12-29 22:11:33,738 :: INFO :: root :: sync.py :: 275 :: Trust refreshed; now expires 2027-03-29T22:11:33.737751+00:00.[0m
+[38;5;39m2026-12-29 22:11:33,738 :: INFO :: root :: sync.py :: 275 :: Trust refreshed; now expires 2027-03-29T22:11:33.737751+00:00.[0m

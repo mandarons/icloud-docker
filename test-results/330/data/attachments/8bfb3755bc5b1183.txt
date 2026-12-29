@@ -1,0 +1,2 @@
+WARNING  root:sync.py:995 Immich hearts could not run this cycle (KeyError); it will try again next cycle.
+DEBUG    root:sync.py:1006 Could not publish the Immich state:

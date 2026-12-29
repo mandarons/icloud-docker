@@ -1,0 +1,8 @@
+[38;5;196m2026-12-29 22:11:33,427 :: ERROR :: root :: sync.py :: 1561 :: Sign-in failed and will be retried: rejected[0m
+[38;5;196m2026-12-29 22:11:33,427 :: ERROR :: root :: sync.py :: 1561 :: Sign-in failed and will be retried: rejected[0m
+[38;5;39m2026-12-29 22:11:33,427 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-29 22:11:33,427 :: INFO :: root :: config_logging.py :: 35 :: Retrying login every 600 seconds.[0m
+[38;5;39m2026-12-29 22:11:33,427 :: INFO :: root :: sync.py :: 1704 :: Retrying login at Tue Dec 29 22:41:33 2026 ...[0m
+[38;5;39m2026-12-29 22:11:33,427 :: INFO :: root :: sync.py :: 1704 :: Retrying login at Tue Dec 29 22:41:33 2026 ...[0m
+[38;5;226m2026-12-29 22:11:33,428 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m
+[38;5;226m2026-12-29 22:11:33,428 :: WARNING :: root :: config_logging.py :: 26 :: app > region not found. Using default value - global ...[0m

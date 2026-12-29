@@ -1,0 +1,4 @@
+[38;5;39m2026-12-29 22:11:39,983 :: INFO :: root :: sync.py :: 269 :: Trust token has 0d left (threshold 14d) -- refreshing.[0m
+[38;5;39m2026-12-29 22:11:39,983 :: INFO :: root :: sync.py :: 269 :: Trust token has 0d left (threshold 14d) -- refreshing.[0m
+[38;5;226m2026-12-29 22:11:39,984 :: WARNING :: root :: sync.py :: 297 :: trust refresh failed: apple down[0m
+[38;5;226m2026-12-29 22:11:39,984 :: WARNING :: root :: sync.py :: 297 :: trust refresh failed: apple down[0m

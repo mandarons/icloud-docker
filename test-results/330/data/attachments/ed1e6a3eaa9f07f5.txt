@@ -1,0 +1,10 @@
+[38;5;196m2026-12-29 22:11:33,777 :: ERROR :: root :: sync.py :: 733 :: Drive sync failed and will be retried: Read timed out. (read timeout=30)[0m
+[38;5;196m2026-12-29 22:11:33,777 :: ERROR :: root :: sync.py :: 733 :: Drive sync failed and will be retried: Read timed out. (read timeout=30)[0m
+[38;5;39m2026-12-29 22:11:33,778 :: INFO :: root :: sync.py :: 1704 :: Retrying drive sync at Tue Dec 29 22:21:33 2026 ...[0m
+[38;5;39m2026-12-29 22:11:33,778 :: INFO :: root :: sync.py :: 1704 :: Retrying drive sync at Tue Dec 29 22:21:33 2026 ...[0m
+[38;5;196m2026-12-29 22:11:33,778 :: ERROR :: root :: sync.py :: 733 :: Photos sync failed and will be retried: Read timed out. (read timeout=30)[0m
+[38;5;196m2026-12-29 22:11:33,778 :: ERROR :: root :: sync.py :: 733 :: Photos sync failed and will be retried: Read timed out. (read timeout=30)[0m
+[38;5;39m2026-12-29 22:11:33,778 :: INFO :: root :: sync.py :: 1704 :: Retrying photos sync at Tue Dec 29 22:21:33 2026 ...[0m
+[38;5;39m2026-12-29 22:11:33,778 :: INFO :: root :: sync.py :: 1704 :: Retrying photos sync at Tue Dec 29 22:21:33 2026 ...[0m
+[38;5;39m2026-12-29 22:11:33,778 :: INFO :: root :: sync.py :: 1760 :: Resyncing at Tue Dec 29 22:21:33 2026 ...[0m
+[38;5;39m2026-12-29 22:11:33,778 :: INFO :: root :: sync.py :: 1760 :: Resyncing at Tue Dec 29 22:21:33 2026 ...[0m
