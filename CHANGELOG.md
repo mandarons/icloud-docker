@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   path. Removing a heart in iCloud removes only a favorite this app set. Off
   by default; `hearts: dry_run` only counts, and
   `python -m src.immich_hearts undo` takes back what it set
+  ([#625](https://github.com/mandarons/icloud-docker/pull/625))
 
 ### Changed
 
@@ -47,6 +48,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `KeyError`. It is skipped with a warning, as already happened for Shared
   Libraries. Obsolete-file cleanup is skipped for that library, so photos
   already saved from the album are kept; this is new for Shared Libraries too
+  ([#627](https://github.com/mandarons/icloud-docker/pull/627))
+- With `drive.remove_obsolete: true`, a folder whose listing failed (a timeout,
+  an iCloud error, or a reply without items) is kept instead of being treated
+  as empty. The error used to be ignored, so the folder's files looked deleted
+  in iCloud and the cleanup removed the local copy. The failure is now logged
+  and the local copy kept; the next sync that can list the folder cleans it up
+  as usual. Items shared with you use the same guard, and names inside them are
+  recorded as they are on disk, not only in NFC form, so a file with an NFD
+  name is kept too
+  ([#624](https://github.com/mandarons/icloud-docker/pull/624))
 - `photos.use_hardlinks` now deduplicates against files that are already on disk.
   The hardlink registry was fed only by downloads made in the current run, so a
   second sync over an existing "All Photos" backup registered nothing — its log
