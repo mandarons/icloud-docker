@@ -31,6 +31,7 @@ The sync engine does NOT perform actual file downloads — it delegates to `sync
 | `_perform_drive_sync()` | Wrap drive sync with stats collection |
 | `_perform_photos_sync()` | Wrap photos sync with stats collection |
 | `_perform_immich_hearts()` | After the photo pass, carry its hearts into Immich (`photos.immich.hearts`); errors are logged by type and never fail the pass |
+| `_perform_shared_albums()` | After the photo pass, run the Shared Albums step (`photos.shared_albums`); its errors are logged by type and never fail the photo pass |
 | `_perform_dry_run()` | Validate config without writing files |
 
 ## Invariants

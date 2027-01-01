@@ -195,6 +195,7 @@ photos:
   #   folder: /photos # Where Immich sees your photos destination
   #   api_key_file: /config/immich_api_key # A file holding an Immich API key with asset.read and asset.update
   #   hearts: dry_run # dry_run only counts; on sets them; off
+  # shared_albums: true # Optional, default false. Back up every Shared Album you see into "<photos destination>/Shared Albums/<Album>/" with a "<Album>.json" manifest beside it. Or {exclude: ["Album name"]} to skip some. Albums are saved as Apple stores them (photos about 2048 px, videos 720p); photos you added yourself are in your library at full size.
   # filename_format: metadata # optional, default "metadata". "metadata" = name__filesize__base64id.ext (legacy). "simple" = plain name.ext (boredazfcuk/Apple-style; lets you migrate without re-downloading)
   # file_format: # optional, single template applied to ALL versions (overrides filename_format).
   #   Tokens: ${photo.filename} ${photo.ext} ${photo.id} ${photo.file_size} ${photo.year} ${photo.month} ${photo.day}

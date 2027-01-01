@@ -54,6 +54,7 @@ iCloud Docker is a containerized sync client that downloads files from Apple iCl
 | Photos Sync | Photo downloading, albums, hardlinks | `src/sync_photos.py` + 6 helpers | [docs/systems/photos-sync.md](systems/photos-sync.md) |
 | Household | Several Apple IDs in one container: per-account folders, member sign-in and sync, the one-time move | `src/accounts.py`, `member_signin.py`, `member_sync.py`, `household_move.py`, `member_report.py`, `photo_adopt.py` | [docs/systems/household.md](systems/household.md) |
 | Immich hearts | Carries iCloud hearts into Immich as favorites after the photo pass | `src/immich_hearts.py` | [docs/systems/photos-sync.md](systems/photos-sync.md) |
+| Shared Albums | Shared Album backup after the photo pass: library index, manifests, one copy per photo | `src/shared_albums/` | [docs/systems/photos-sync.md](systems/photos-sync.md) |
 | Web UI | Flask dashboard, 2FA auth flow, CSRF | `src/web.py` | [docs/systems/web-ui.md](systems/web-ui.md) |
 | Security-key signer | Standalone script run on the machine holding the key | `src/icloud_sign.py` | [docs/flows/authentication.md](flows/authentication.md) |
 | Notifications | Discord, Telegram, Pushover, SMTP | `src/notify.py` | [docs/systems/notifications.md](systems/notifications.md) |

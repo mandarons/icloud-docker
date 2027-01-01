@@ -209,6 +209,17 @@ class TestRun(_Move):
         self.assertEqual(effective["photos"]["destination"], "photos/main")
         self.assertEqual(effective["drive"]["destination"], "drive/main")
 
+    def test_shared_albums_stay_at_the_top_when_they_are_backed_up(self):
+        self._old_install()
+        album = os.path.join("Shared Albums", "Beach Week", "IMG_1.JPG")
+        _write(os.path.join(self.photos, album), 5)
+        self.config["photos"]["shared_albums"] = True
+        household_move.request()
+        household_move.run(self.config)
+        self.assertEqual(household_move.state(self.config), "done")
+        self.assertEqual(sorted(os.listdir(self.photos)), [".mounted", "Shared Albums", "main"])
+        self.assertTrue(os.path.isfile(os.path.join(self.photos, album)))
+
     def test_photos_already_where_the_paths_say_stay_and_only_drive_moves(self):
         self.config["photos"]["library_destinations"] = {"PrimarySync": "Robin", "SharedLibrary": "Shared"}
         self._old_install()

@@ -103,6 +103,10 @@ A Drive failure is shown on the member's card as a sentence and does not fail th
 
 A Shared Library is backed up by exactly one account. The main account comes first: its Shared Libraries are backed up as they always were. For a member, `_shared_owners()` reads each account's recorded library states, the main account first, and a library stays with whoever has been backing it up. A member backs up a Shared Library they own only when no other account already does. It goes to `Shared` inside the member's folder (`Shared/<zone>` when there is more than one). When another account backs it up, the pass records that account and the library's zone (`shared_owner`, `shared_zone`), and the member's page shows that account's backup of it as the member's own: when it was last backed up, whether it is running or failed, and where the files are.
 
+## Shared Albums
+
+`photos.shared_albums` is the main account's step. The albums belong to no one person, so they stay in `photos/Shared Albums`, beside the accounts' folders, before and after the move, and no member can take that name as their folder. A member's config drops the setting: with it on, a member's pass would write the photo index over the one the step reads. After the move, manifests that point at library files are repointed to where the files are now.
+
 ## The move
 
 The first time a member is added, the main account's existing files at the top of `photos/` and `drive/` have to go into `photos/<folder>` and `drive/<folder>`. `household_move` does this once.
@@ -110,7 +114,7 @@ The first time a member is added, the main account's existing files at the top o
 - The move is a rename of each top-level entry on the same disk. Nothing is downloaded and nothing is deleted.
 - The operator starts it from the review page (`/household/move`). `household_move.request()` writes a request file. The main loop carries it out at the start of its next cycle (`household_move.run()`), before any pass, so nothing is syncing while files move.
 - Until it is done, the main account syncs exactly as it always has and members wait.
-- Names that stay put: every account's folder, the first name of each `library_destinations` path, the mount marker, and anything starting with `@`, `#` or `.` (Synology's `@eaDir` and `#recycle`, hidden files).
+- Names that stay put: every account's folder, the first name of each `library_destinations` path, `Shared Albums` when `photos.shared_albums` is on, the mount marker, and anything starting with `@`, `#` or `.` (Synology's `@eaDir` and `#recycle`, hidden files).
 - `unavailable()` refuses to trust a folder that cannot be read, or that lacks a required mount marker, so an unmounted volume is not mistaken for "nothing to move". A fresh install with nothing to move is marked done at once.
 - On an error (a name that exists on both sides, a full disk) the move stops, keeps what already moved, and shows the reason. Asking again resumes from where it stopped.
 - State lives in the config folder: `household.json` (done marker), `.household-move` (request) and `household-move.json` (a started move, with its error).
