@@ -466,16 +466,28 @@ def _transfer_is_complete(response: Any, written: int) -> bool:
     return served is not None and served == written
 
 
-def _finalize_download(photo: Any, partial: str, destination_path: str) -> None:
-    """Move a verified transfer into place and stamp the photo's added date."""
-    os.replace(partial, destination_path)
+def _file_time(photo: Any, file_size: str) -> float:
+    """The photo's added date, or for an edit when the photo was last changed.
 
-    # Set file modification time to photo's added date.
+    An edit can take its original's name, so it needs another time than the
+    original had, or a program watching the folder may miss that it changed.
+    """
+    if file_size == "full":
+        record = getattr(photo, "_asset_record", None)
+        changed = (record.get("modified") or {}).get("timestamp") if isinstance(record, dict) else None
+        if changed:
+            return changed / 1000
     # iCloudPy returns added_date as an aware UTC datetime; replace() is a
     # safe no-op here because tzinfo is already UTC. If it ever returns a
     # naive datetime, replace(tzinfo=utc) correctly treats it as UTC.
-    local_modified_time = photo.added_date.replace(tzinfo=UTC).timestamp()
-    os.utime(destination_path, (local_modified_time, local_modified_time))
+    return photo.added_date.replace(tzinfo=UTC).timestamp()
+
+
+def _finalize_download(photo: Any, file_size: str, partial: str, destination_path: str) -> None:
+    """Move a verified transfer into place and set its file time."""
+    os.replace(partial, destination_path)
+    modified_time = _file_time(photo, file_size)
+    os.utime(destination_path, (modified_time, modified_time))
 
 
 def download_photo_from_server(
@@ -543,7 +555,7 @@ def download_photo_from_server(
                 # complete transfer, so keep it rather than downloading it
                 # again on every sync; anything less complete stays a failure.
                 if _transfer_is_complete(download, written):
-                    _finalize_download(photo, partial, destination_path)
+                    _finalize_download(photo, file_size, partial, destination_path)
                     key = _ledger_key(photo, file_size)
                     if key is not None:
                         served_size_ledger.record(*key, expected, written)
@@ -562,7 +574,7 @@ def download_photo_from_server(
                         "Will retry on the next sync.",
                     )
                 return False
-            _finalize_download(photo, partial, destination_path)
+            _finalize_download(photo, file_size, partial, destination_path)
             # The declared size matches again: drop any acceptance exception
             # recorded for this rendition so it cannot outlive its cause.
             key = _ledger_key(photo, file_size)

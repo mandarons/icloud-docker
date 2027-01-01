@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Photos: an edited version is stamped with the time the photo was changed,
+  not the time it was added. With `preserve_originals_as_bak` the edit takes
+  the original's name, and a program watching the folder could miss that the
+  file had changed.
+
 ## [2.6.0] 2026-12-29
 
 ### Added
