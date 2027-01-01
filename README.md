@@ -775,7 +775,7 @@ app:
     failure: "https://hc-ping.com/<uuid>/fail"    # the cycle failed, or finished with errors
 ```
 
-Each URL is optional and independent — set only `failure` if that is all you want. The URLs above are the Healthchecks.io ping endpoints for one check, so the three together give you run duration, a failure alert, and an alert when the container stops pinging at all. Any service that accepts a GET works the same way (Uptime Kuma push monitors, Better Stack heartbeats, your own endpoint).
+Each URL is optional and independent — set only `failure` if that is all you want. The URLs above are the Healthchecks.io ping endpoints for one check, so the three together give you run duration, a failure alert, and an alert when the container stops pinging at all. Any service that accepts a GET works the same way (Uptime Kuma push monitors, Better Stack heartbeats, [Heartbell](https://heartbell.dev/?ref=icloud-docker), which takes the same `/start` and `/fail` suffixes, or your own endpoint).
 
 | Event | Fires when |
 |-------|-----------|
